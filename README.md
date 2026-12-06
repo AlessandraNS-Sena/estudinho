@@ -52,7 +52,7 @@ The tabs are grouped by what the student is doing, with the same URLs as before 
 ## Architecture
 
 ```
-Browser (index.html)                       Vercel
+Browser (index.html, app.js)                       Vercel
 ┌───────────────────────────┐      ┌──────────────────────────┐      ┌──────────────┐
 │ UI + logic (vanilla JS)   │      │ /api/progress (Node)     │      │ Upstash      │
 │ modulos/m8.js (content)   │ ───► │ - checks x-sync-code     │ ───► │ Redis        │
@@ -61,7 +61,7 @@ Browser (index.html)                       Vercel
 └───────────────────────────┘      └──────────────────────────┘      └──────────────┘
 ```
 
-- **Front end:** a single `index.html` with no framework and no build. The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
+- **Front end:** `index.html` (markup), `styles.css` and `app.js`, with no framework and no build. There are no inline scripts, so the Content-Security-Policy in `vercel.json` allows scripts only from this site and Google sign-in (inline styles are still allowed). The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
 - **Sync layer:** the app talks to storage through a tiny interface (`collection(name).get()` and `collection(name).doc(id).set(data)`). The same code runs against a different backend when the page is opened inside Claude, which is where the first version lived.
 - **API:** `api/progress.js` keeps one Redis hash per collection (`sm:respostas`, `sm:resumos`, `sm:pomodoros`).
 - **Merge rule:** on load, the device merges cloud and local data. Answers are a union by id, summary status keeps the newest timestamp, and pomodoro counts keep the higher number for each day. Then the device uploads whatever the cloud is missing or has older (a newer local summary status or a higher pomodoro count is sent too). The app shows when answers are not yet confirmed in the cloud or the device is offline.

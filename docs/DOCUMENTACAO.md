@@ -200,7 +200,7 @@ Cada resposta confirmada guarda: questão, assunto, eixo, se acertou, tipo da al
 ```mermaid
 flowchart LR
     subgraph NAV["Navegador da aluna"]
-        UI["index.html<br/>interface e regras (JavaScript puro)"]
+        UI["index.html, styles.css, app.js<br/>interface e regras (JavaScript puro)"]
         MOD["modulos/m8.js<br/>conteúdo do módulo"]
         LS[("localStorage<br/>progresso e ajustes")]
         UI --- MOD
@@ -224,7 +224,7 @@ flowchart LR
 
 **Decisões principais**
 
-- **Sem framework e sem build.** Um `index.html` e um arquivo de conteúdo. Menos peças para quebrar e para explicar.
+- **Sem framework e sem build.** Um `index.html` com `styles.css` e `app.js`, e um arquivo de conteúdo. Menos peças para quebrar e para explicar.
 - **O navegador é a fonte da verdade.** O banco é uma cópia: se a rede cair, nada se perde.
 - **Mesma interface de armazenamento para dois bancos.** O código chama `collection(nome).get()` e `collection(nome).doc(id).set(dados)`. No site publicado isso vai para a API da Vercel; dentro do Claude, para o banco do próprio artifact.
 - **Conteúdo separado da lógica.** Para criar o Módulo 9, copia-se `modulos/m8.js`.
