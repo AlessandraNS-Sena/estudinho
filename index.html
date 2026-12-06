@@ -397,7 +397,53 @@ function readEvents(result){let p=result&&result.payload;if(typeof p==="string")
   let st,et,all=false;if(s.dateTime){st=new Date(s.dateTime);et=en.dateTime?new Date(en.dateTime):new Date(st.getTime()+36e5)}else if(s.date){all=true;st=new Date(s.date+"T00:00:00");et=new Date((en.date||s.date)+"T00:00:00")}else return;
   if(isNaN(st))return;const d=ymd(st);(by[d]=by[d]||[]).push({id:String(e.id||""),title:String(e.summary||"(sem título)"),st,et,all})});
  Object.values(by).forEach(l=>l.sort((a,b)=>a.st-b.st));return by}
-const DENY=["needs_reauth","server_not_connected","selection_required","server_not_found","not_in_manifest","blocked_by_policy","not_granted","capability_disabled","capability_removed","consent_required"];
+
+/* ---------- agenda direta: Google Calendar API fora do Claude ----------
+   O token fica só na memória desta página (some ao recarregar ou fechar) e vai só do navegador ao Google.
+   Pede primeiro a leitura; a permissão de criar eventos só é pedida quando você toca em "Pôr na agenda". */
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const GCAL={token:null,exp:0,write:false,busy:false,poll:null,
+ SC_R:"https://www.googleapis.com/auth/calendar.events.readonly",SC_W:"https://www.googleapis.com/auth/calendar.events",
+ id:()=>String(lsGet("gcal-client-id","")||""),
+ ready:()=>!!(window.google&&window.google.accounts&&window.google.accounts.oauth2),
+ valid:()=>!!GCAL.token&&Date.now()<GCAL.exp};
+const GCAL_ID_RE=/^[A-Za-z0-9._-]{10,200}\.apps\.googleusercontent\.com$/;
+function gcalPreload(){if(IN_CLAUDE||!GCAL.id()||GCAL.ready()||document.getElementById("gsi"))return;
+ const sc=document.createElement("script");sc.id="gsi";sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=()=>calRefresh();document.head.append(sc)}
+function gcalToken(scope){return new Promise((ok,no)=>{
+ const c=google.accounts.oauth2.initTokenClient({client_id:GCAL.id(),scope,
+  callback:r=>{if(r&&r.access_token){GCAL.token=r.access_token;GCAL.exp=Date.now()+(+r.expires_in||3600)*1000-60000;if(scope===GCAL.SC_W)GCAL.write=true;ok()}
+   else no(Object.assign(new Error((r&&r.error)||"negado"),{code:"consent_required"}))},
+  error_callback:e=>no(Object.assign(new Error((e&&e.type)||"erro"),{code:e&&e.type==="popup_closed"?"cancelled":"consent_required"}))});
+ c.requestAccessToken({prompt:""})})}
+async function gcalFetch(url,opt){if(!GCAL.valid())throw {code:"needs_reauth"};
+ const r=await fetch(url,{...opt,headers:{Authorization:"Bearer "+GCAL.token,...(opt&&opt.headers||{})}});
+ if(r.status===401){GCAL.token=null;throw {code:"needs_reauth"}}
+ if(r.status===403)throw {code:"api_negada"}
+ if(!r.ok)throw {code:"upstream_error"}
+ return r.json()}
+const directCal={
+ async callTool(_,name,input){
+  if(name==="list_events"){
+   const q=new URLSearchParams({timeMin:new Date(input.startTime).toISOString(),timeMax:new Date(input.endTime).toISOString(),singleEvents:"true",orderBy:"startTime",maxResults:"250"});
+   const j=await gcalFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?"+q);
+   return {payload:{events:Array.isArray(j.items)?j.items:[]},cache:{storedAt:Date.now()}}}
+  if(name==="create_event"){
+   if(!GCAL.write)await gcalToken(GCAL.SC_W);
+   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+   return gcalFetch("https://www.googleapis.com/calendar/v3/calendars/primary/events",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({summary:input.summary,description:input.description,start:{dateTime:input.startTime,timeZone:tz},end:{dateTime:input.endTime,timeZone:tz}})})}
+  throw {code:"not_in_manifest"}},
+ async invalidate(){try{const r=await directCal.callTool(GC,"list_events",CAL_INPUT());onCalEvent({type:"data",result:r})}catch(e){onCalEvent({type:"error",error:e})}}};
+function gcalConnect(){
+ if(!GCAL.id()){CAL.state="sem_id";calRefresh();return}
+ if(!GCAL.ready()){gcalPreload();CAL.state="falhou";CAL.msg="";calRefresh();return}
+ GCAL.busy=true;CAL.state="carregando";calRefresh();
+ gcalToken(GCAL.SC_R).then(()=>{mcp=directCal;GCAL.busy=false;calAsk();clearInterval(GCAL.poll);GCAL.poll=setInterval(()=>{if(mcp===directCal&&GCAL.valid())directCal.invalidate()},5*60e3)})
+  .catch(e=>{GCAL.busy=false;if(e&&e.code==="cancelled"){CAL.state="off";calRefresh()}else onCalEvent({type:"error",error:e})})}
+function gcalDisconnect(){if(GCAL.token&&GCAL.ready()){try{google.accounts.oauth2.revoke(GCAL.token,()=>{})}catch(e){}}
+ GCAL.token=null;GCAL.write=false;GCAL.exp=0;clearInterval(GCAL.poll);if(mcp===directCal)mcp=null;CAL.state="off";CAL.byDay={};CAL.added={};render()}
+const DENY=["api_negada","needs_reauth","server_not_connected","selection_required","server_not_found","not_in_manifest","blocked_by_policy","not_granted","capability_disabled","capability_removed","consent_required"];
 function onCalEvent(ev){
  if(ev.type==="data"){CAL.byDay=readEvents(ev.result);CAL.state="ok";CAL.stored=(ev.result.cache&&ev.result.cache.storedAt)||Date.now();CAL.msg=""}
  else{const c=ev.error&&ev.error.code;
@@ -417,11 +463,20 @@ const CAL_TXT={
  blocked_by_policy:"A sua organização bloqueou o acesso à agenda por esta página.",
  aprovar:"Falta você liberar a leitura da agenda para esta página.",
  falhou:"Não consegui ler a agenda agora. Tente atualizar daqui a pouco.",
- off:"A agenda só conecta quando a página está aberta no Claude (claude.ai ou no app).",
+ off:"A agenda do Google ainda não está conectada.",
+ sem_id:"Falta o ID de cliente do Google. Cole em Ajustes → Agenda (o passo a passo está em docs/CONECTAR-GOOGLE-AGENDA.md).",
+ api_negada:"O Google recusou o pedido. Confira se a API do Google Calendar está ligada no projeto e se você é usuária de teste.",
  carregando:"Lendo sua agenda…"};
 function calStatus(){if(CAL.state==="ok"){const t=new Date(CAL.stored);return `Agenda do Google conectada · atualizada às ${pad(t.getHours())}:${pad(t.getMinutes())}${CAL.msg?" · "+CAL.msg:""}`}
- if(!mcp&&CAL.state!=="carregando")return CAL_TXT.off;return CAL_TXT[CAL.state]||CAL_TXT.falhou}
-function calBar(){const btn=mcp&&CAL.state!=="ok"&&CAL.state!=="carregando"&&!["server_not_connected","needs_reauth","blocked_by_policy"].includes(CAL.state)?`<button class="btn alt sm" data-act="calask">${CAL.state==="aprovar"||CAL.state==="not_in_manifest"||CAL.state==="consent_required"?"Liberar acesso à agenda":"Tentar de novo"}</button>`:"";
+ if(!IN_CLAUDE&&CAL.state==="needs_reauth")return "A conexão com o Google expirou (dura cerca de 1 hora). Conecte de novo.";
+ if(!mcp&&CAL.state==="carregando"&&!GCAL.busy)return CAL_TXT.carregando;
+ if(!mcp&&CAL.state!=="carregando"){if(IN_CLAUDE)return "A agenda só conecta quando a página está aberta no Claude (claude.ai ou no app).";return CAL_TXT[CAL.state]&&CAL.state!=="falhou"?CAL_TXT[CAL.state]:(CAL.state==="falhou"?(GCAL.id()&&!GCAL.ready()?"Não consegui carregar o login do Google. Verifique a conexão ou bloqueadores e tente de novo.":CAL_TXT.falhou):CAL_TXT.off)}
+ return CAL_TXT[CAL.state]||CAL_TXT.falhou}
+function calBtn(){
+ if(!IN_CLAUDE){if(CAL.state==="carregando")return"";
+  if(!mcp||CAL.state==="needs_reauth")return GCAL.id()?`<button class="btn alt sm" data-act="gconnect" type="button">${CAL.state==="needs_reauth"?"Conectar de novo":"Conectar agenda"}</button>`:`<a class="btn alt sm" href="#ajustes">Configurar</a>`}
+ return mcp&&CAL.state!=="ok"&&CAL.state!=="carregando"&&!["server_not_connected","needs_reauth","blocked_by_policy"].includes(CAL.state)?`<button class="btn alt sm" data-act="calask">${CAL.state==="aprovar"||CAL.state==="not_in_manifest"||CAL.state==="consent_required"?"Liberar acesso à agenda":"Tentar de novo"}</button>`:""}
+function calBar(){const btn=calBtn();
  return `<div class="calbar ${CAL.state==="ok"?"on":""}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${esc(calStatus())}</span>${btn}</div>`}
 function parseBlock(d,t){const m=String(t).split(/[–-]/).map(x=>x.trim());const st=new Date(d+"T"+m[0]+":00");const et=m[1]?new Date(d+"T"+m[1]+":00"):null;return{st,et}}
 function matchBlock(d,b){const evs=CAL.byDay[d]||[];const {st,et}=parseBlock(d,b[0]);const ti=norm(b[2]);const w=ti.split(" ").find(x=>x.length>=4)||ti;
@@ -434,7 +489,10 @@ async function calAdd(d,i){const day=DAYS.find(x=>x.d===d);const b=day&&day.b[i]
  const hm=x=>pad(x.getHours())+":"+pad(x.getMinutes());
  try{await mcp.callTool(GC,"create_event",{summary:b[2],startTime:`${d}T${hm(st)}:00`,endTime:`${d}T${hm(et)}:00`,description:(b[3]?b[3]+"\n\n":"")+"Criado pela página de estudos do "+M.nome+"."});
   CAL.added[key]="ok";try{await mcp.invalidate(GC,"list_events")}catch(e){}}
- catch(e){const c=e&&e.code;CAL.added[key]=(c==="server_unavailable"||c==="upstream_error"||c==="cancelled")?"talvez":c==="approval_required"?"aprovar":"erro"}
+ catch(e){const c=e&&e.code;
+  if(mcp===directCal&&c==="needs_reauth"){CAL.state="needs_reauth";delete CAL.added[key]}
+  else if(mcp===directCal)CAL.added[key]=(c==="cancelled"||c==="consent_required")?"aprovar":"erro";
+  else CAL.added[key]=(c==="server_unavailable"||c==="upstream_error"||c==="cancelled")?"talvez":c==="approval_required"?"aprovar":"erro"}
  render()}
 function calChip(d,i,b){if(CAL.state!=="ok")return"";const {same,conf}=matchBlock(d,b);const key=d+"|"+i;const st=CAL.added[key];let h="";
  if(same||st==="ok")h+=`<span class="chip ok"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Na sua agenda</span>`;
@@ -596,7 +654,10 @@ function vAjustes(){const t=lsGet("tema","auto");const c=pomoCfg();
  ${[["foco","Foco",5,90],["pausa","Pausa curta",1,30],["longa","Pausa longa",5,60],["ciclo","Pausa longa a cada",2,8]].map(([k,n,mi,ma])=>`<label><span>${n}</span><span class="numw"><input type="number" min="${mi}" max="${ma}" data-pc="${k}" value="${c[k]}"><em>${k==="ciclo"?"focos":"min"}</em></span></label>`).join("")}</div>
  <label class="row" style="margin-top:10px"><input type="checkbox" id="pomoSom" ${c.som?"checked":""} style="width:22px;height:22px"> Tocar um sino quando o tempo acabar</label></div>
  <div class="set"><h3>Simulado completo</h3>${M.duracaoCompleto!=null?`<p class="note">Este módulo define o limite: ${+M.duracaoCompleto>0?M.duracaoCompleto+" minutos":"sem limite"}.</p>`:`<div class="nums"><label><span>Limite de tempo</span><span class="numw"><input type="number" min="0" max="240" id="fullMin" value="${lsGet("full-min",90)}"><em>min</em></span></label></div><p class="note">0 = sem limite. Ao acabar o tempo, o simulado é encerrado e só valem as questões já respondidas. Ajuste para a duração real da sua prova.</p>`}</div>
- <div class="set"><h3>Agenda</h3>${calBar()}<p class="note">A página lê os eventos da semana da prova para mostrar o que já está marcado, avisar quando algo choca com um bloco de estudo e criar o evento quando você toca em "Pôr na agenda". Ela nunca apaga nem altera eventos.</p></div>
+ <div class="set"><h3>Agenda</h3>${calBar()}<p class="note">A página lê os eventos da semana da prova para mostrar o que já está marcado, avisar quando algo choca com um bloco de estudo e criar o evento quando você toca em "Pôr na agenda". Ela nunca apaga nem altera eventos.</p>${IN_CLAUDE?"":`<p class="note" style="margin-top:12px">Fora do Claude, a agenda usa o login do Google direto no seu navegador. O acesso dura cerca de 1 hora, fica só na memória da página e nunca passa pelo servidor do site. Pede-se só leitura; a permissão para criar eventos só aparece quando você toca em "Pôr na agenda".</p>
+ <div class="row" style="flex-wrap:wrap;gap:8px;align-items:flex-end"><label style="flex:1;min-width:220px"><span class="note" style="display:block">ID de cliente do Google (público, não é senha)</span><input type="text" id="gcalId" value="${esc(GCAL.id())}" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false" style="width:100%"></label>
+ <button class="btn alt sm" type="button" data-act="gsave">Salvar ID</button>${mcp===directCal?`<button class="btn alt sm" type="button" data-act="gdisc">Desconectar</button>`:""}</div>
+ <p class="note" id="gcalMsg" role="status"></p><p class="note">Passo a passo para criar o ID: <code>docs/CONECTAR-GOOGLE-AGENDA.md</code>.</p>`}</div>
  ${window.claude?"":`<div class="set"><h3>Banco de dados</h3>${syncHtml()}</div>`}
  <div class="set"><h3>Módulo</h3><label class="row"><select id="modSel" aria-label="Módulo">${CATALOGO.map(m=>`<option value="${esc(m.id)}" ${m.id===M.id?"selected":""}>${esc(m.nome)}</option>`).join("")}</select></label>
  <p class="note">Cada módulo tem seus assuntos, questões, resumos e cronograma num arquivo próprio, e o seu progresso fica separado por módulo.</p>
@@ -707,6 +768,9 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b
   else m.textContent=r==="codigo"?"Código errado. Confira e tente de novo.":r==="desligado"?"O código está certo, mas o banco ainda não foi ligado na Vercel.":"Não consegui falar com o servidor agora. Tente de novo em instantes."})}
  else if(a==="syncoff"){localStorage.removeItem("sync-code");location.reload()}
  else if(a==="calask")calAsk();
+ else if(a==="gconnect")gcalConnect();
+ else if(a==="gdisc")gcalDisconnect();
+ else if(a==="gsave"){const v=($("#gcalId").value||"").trim();const m=$("#gcalMsg");if(v&&!GCAL_ID_RE.test(v)){m.textContent="Esse ID não parece válido: ele termina em .apps.googleusercontent.com.";return}lsSet("gcal-client-id",v);const msg=v?"ID salvo neste navegador.":"ID removido.";if(v)gcalPreload();calRefresh();const m2=$("#gcalMsg");if(m2)m2.textContent=msg}
  else if(a==="pomoopen"){if($("#pomoPanel").hidden)$("#pomoBtn").click();else $("#pomoGo").focus()}
  else if(a==="modtpl")modTemplate();
  else if(a==="modrm"){if(confirm(`Remover o ${M.nome} deste navegador? As respostas dele continuam guardadas, caso você importe de novo.`)){lsSet("modulos-importados",lsGet("modulos-importados",[]).filter(x=>x&&x.id!==M.id));localStorage.removeItem("modulo-ativo");location.hash="ajustes";location.reload()}}
@@ -744,7 +808,8 @@ paintThemeBtn();window.addEventListener("online",paintSync);window.addEventListe
  mcp=await claude.use("mcp");if(!mcp){CAL.state="off";calRefresh();return}
  mcp.watchTool(GC,"list_events",CAL_INPUT(),onCalEvent,{refetchInterval:5*60e3,cache:{staleTime:60e3,gcTime:24*36e5}})}
  catch(e){CAL.state="off";calRefresh()}})();
-setTimeout(()=>{if(!mcp&&CAL.state==="carregando"){CAL.state="off";calRefresh()}},12000);
+setTimeout(()=>{if(!mcp&&CAL.state==="carregando"&&!GCAL.busy){CAL.state="off";calRefresh()}},12000);
+gcalPreload();
 }
 
 </script>

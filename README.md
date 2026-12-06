@@ -91,6 +91,10 @@ vercel dev             # site + API, needs KV_REST_API_URL, KV_REST_API_TOKEN an
 
 To enable sync in production, connect an Upstash Redis database to the Vercel project (Storage tab), add `SYNC_CODE` (`vercel env add SYNC_CODE production`), and enter the code under **Ajustes → Banco de dados** on each device.
 
+## Calendar
+
+Inside Claude, the schedule reads and writes Google Calendar through Claude's connector. Outside Claude (the Vercel site) it talks to the Google Calendar API directly from the browser with Google Identity Services: read-only first, and the create-event permission is requested only when you tap "Pôr na agenda". The access token lives only in page memory (about one hour, never stored or sent to this site's server). It needs your own OAuth client ID; see [docs/CONECTAR-GOOGLE-AGENDA.md](docs/CONECTAR-GOOGLE-AGENDA.md) (in Portuguese).
+
 ## Adding a module
 
 A module without a schedule (`dias: []`) is supported: Cronograma shows an empty state. Copy `modulos/m8.js` to `modulos/m9.js`, change the id, name, exam date, topics, schedule, questions and summaries, and add `<script src="modulos/m9.js"></script>` to `index.html`. The module shows up under **Ajustes → Módulo**, with separate progress.

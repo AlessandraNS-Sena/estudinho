@@ -61,7 +61,7 @@ function send(method, params = {}) {
 }
 async function ev(expr) {
   const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
-  if (r.result.exceptionDetails) throw new Error("avaliação falhou: " + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text));
+  if (r.result.exceptionDetails) throw new Error("avaliação falhou: " + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text) + " | " + String(expr).slice(0, 120));
   return r.result.result.value;
 }
 async function waitFor(expr, what, ms = 5000) {
@@ -75,7 +75,7 @@ async function open(hash = "hoje", { clear = true } = {}) {
   if (clear) { await ev("localStorage.clear();1"); await send("Page.navigate", { url: base + "?t=" + Date.now() + "#" + hash }); await waitFor("document.readyState==='complete'&&!!document.querySelector('main h2, main .ph, main .card')", "recarregar"); }
   await ev("window.confirm=()=>true;1");
 }
-const click = (sel) => ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)throw new Error('sem elemento ${sel}');e.click();return 1})()`);
+const click = (sel) => ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)throw new Error(${JSON.stringify('sem elemento ' + sel)});e.click();return 1})()`);
 const text = () => ev("document.querySelector('main').innerText.replace(/\\s+/g,' ')");
 
 /* responde a questão aberta: revela (se estiver coberta), escolhe a alternativa `n`, marca confiança e confirma */
@@ -190,6 +190,74 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     await sleep(500);
     await waitFor("document.readyState==='complete'&&!!document.querySelector('main h2')", "recarregar");
     assert.match(await text(), /1\s*que você domina/);
+  });
+
+  await t.test("agenda do Google direta: conecta, mostra eventos, aponta choque e cria evento (Google simulado)", async () => {
+    // Simula o Google (login e API) e congela o relógio em 07/12/2026, antes da página carregar.
+    const mock = `(()=>{
+      const R=Date,fixed=new R("2026-12-07T08:00:00").getTime();
+      class D extends R{constructor(...a){a.length?super(...a):super(fixed)} static now(){return fixed}}
+      window.Date=D;
+      window.__scopes=[];window.__calls=[];
+      window.google={accounts:{oauth2:{
+        initTokenClient:(c)=>({requestAccessToken:()=>{window.__scopes.push(c.scope);setTimeout(()=>c.callback({access_token:"TOKEN-FALSO",expires_in:3600}),10)}}),
+        revoke:(t,cb)=>{window.__revoked=t;cb&&cb()}}}};
+      const of=window.fetch.bind(window);
+      const at=(h,m)=>{const d=new R(fixed);d.setHours(h,m,0,0);return d.toISOString()};
+      window.fetch=async(u,o)=>{u=String(u);
+        if(u.startsWith("https://www.googleapis.com/calendar/v3/")){
+          window.__calls.push({u,method:(o&&o.method)||"GET",auth:o&&o.headers&&o.headers.Authorization,body:o&&o.body});
+          if(o&&o.method==="POST")return new Response(JSON.stringify({id:"novo"}),{status:200});
+          return new Response(JSON.stringify({items:[
+            {id:"e1",summary:"Matemática: k-means",start:{dateTime:at(7,30)},end:{dateTime:at(8,15)}},
+            {id:"e2",summary:"Dentista",start:{dateTime:at(10,50)},end:{dateTime:at(11,20)}},
+            {id:"e3",summary:"Reunião de grupo",start:{dateTime:at(15,0)},end:{dateTime:at(15,30)}}]}),{status:200});}
+        return of(u,o)};
+    })();`;
+    const { result: { identifier } } = await send("Page.addScriptToEvaluateOnNewDocument", { source: mock }).then((r) => r);
+    try {
+      await open("ajustes");
+      await waitFor("!!document.getElementById('gcalId')", "campo do ID de cliente");
+      // ID inválido é recusado
+      await ev("document.getElementById('gcalId').value='abc';document.querySelector('[data-act=gsave]').click();1");
+      assert.match(await ev("document.getElementById('gcalMsg').textContent"), /não parece válido/);
+      assert.strictEqual(await ev("localStorage.getItem('gcal-client-id')"), null);
+      // ID válido é salvo
+      await ev("document.getElementById('gcalId').value='1234567890-teste.apps.googleusercontent.com';document.querySelector('[data-act=gsave]').click();1");
+      assert.match(await ev("document.getElementById('gcalMsg').textContent"), /ID salvo/);
+      // Cronograma: conectar
+      await ev("location.hash='cronograma';1");
+      await waitFor("!!document.querySelector('[data-act=gconnect]')", "botão Conectar agenda");
+      await click("[data-act=day][data-d='2026-12-07']");
+      await click("[data-act=gconnect]");
+      await waitFor("/Agenda do Google conectada/.test(document.querySelector('main').innerText)", "agenda conectada");
+      assert.deepStrictEqual(await ev("window.__scopes"), ["https://www.googleapis.com/auth/calendar.events.readonly"], "pede só leitura ao conectar");
+      const list = await ev("window.__calls[0]");
+      assert.match(list.u, /calendars\/primary\/events\?/);
+      assert.strictEqual(list.auth, "Bearer TOKEN-FALSO");
+      // evento igual ao bloco, choque e evento extra
+      const body = await text();
+      assert.match(body, /Na sua agenda/);
+      assert.match(body, /Choca com "Dentista"/);
+      // token só na memória: nada em localStorage nem em sessionStorage
+      assert.doesNotMatch(await ev("JSON.stringify(localStorage)+JSON.stringify(sessionStorage)"), /TOKEN-FALSO/);
+      // criar evento: só aí pede a permissão de escrita
+      await ev("(()=>{const b=document.querySelector('[data-act=caladd]');if(!b)throw new Error('sem botão Pôr na agenda');b.click();return 1})()");
+      await waitFor("window.__calls.some(c=>c.method==='POST')", "POST de criação");
+      assert.deepStrictEqual(await ev("window.__scopes"), ["https://www.googleapis.com/auth/calendar.events.readonly", "https://www.googleapis.com/auth/calendar.events"]);
+      const post = await ev("window.__calls.find(c=>c.method==='POST')");
+      const sent = JSON.parse(post.body);
+      assert.ok(sent.summary && sent.start.dateTime && sent.end.dateTime && sent.start.timeZone);
+      assert.match(sent.description, /Criado pela página de estudos/);
+      // desconectar revoga e limpa
+      await ev("location.hash='ajustes';1");
+      await waitFor("!!document.querySelector('[data-act=gdisc]')", "botão Desconectar");
+      await click("[data-act=gdisc]");
+      assert.strictEqual(await ev("window.__revoked"), "TOKEN-FALSO");
+      assert.doesNotMatch(await text(), /Agenda do Google conectada/);
+    } finally {
+      await send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+    }
   });
 
   await t.test("sem erros de JavaScript em todo o percurso", async () => {
