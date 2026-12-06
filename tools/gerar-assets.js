@@ -1,4 +1,4 @@
-/* Gera os logos, o favicon e os PNGs da identidade (v1.2) a partir de js/mascotes.js e do lettering em tools/lettering-estudinho.json.
+/* Gera os logos, o favicon e os PNGs da identidade (v1.2) a partir do rosto oficial (assets/mascotes/rosto-320.webp) e do lettering em tools/lettering-estudinho.json.
    Uso: node tools/gerar-assets.js        (precisa de Chrome/Edge só para os PNGs; defina CHROME_PATH se não achar)
    Saída: assets/logo/estudinho-logo.svg, -compacto, -simbolo (+ versões -escuro), assets/icones/favicon.svg, favicon-16/32/48.png, assets/icones/apple-touch-icon.png (180), assets/icones/icon-512.png. */
 const fs = require("fs"), path = require("path"), cp = require("child_process");

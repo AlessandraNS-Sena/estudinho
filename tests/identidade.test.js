@@ -106,3 +106,20 @@ test("Cubinho e Lumi são as ilustrações oficiais (WebP do GIF aprovado), sem 
   for (const n of nomes) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", n + ".webp")), "falta assets/mascotes/" + n + ".webp");
   for (const g of ["cubinho-lumi-1.gif", "cubinho-lumi-2.gif"]) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", "originais", g)), "o GIF original fica guardado: " + g);
 });
+
+test("toda referência local (src, href, srcset) dos HTML e as imagens montadas pelo JS apontam para arquivos que existem", () => {
+  for (const f of ["index.html", "identidade.html"]) {
+    const h = lerArq(f);
+    for (const m of h.matchAll(/(?:src|href)="([^"#?]+)"/g)) {
+      const u = m[1]; if (/^(https?:|data:|mailto:)/.test(u)) continue;
+      assert.ok(fs.existsSync(path.join(raiz, u)), `${f}: ${u} não existe (caminho quebrado depois de mover pastas?)`);
+    }
+    for (const m of h.matchAll(/srcset="([^"]+)"/g)) for (const p of m[1].split(",")) { const u = p.trim().split(/\s+/)[0]; assert.ok(fs.existsSync(path.join(raiz, u)), `${f}: srcset ${u} não existe`); }
+  }
+  // o cabeçalho não pode desenhar o mascote: só cenário (arco-íris, nuvens, estrelas) + a imagem oficial
+  const idx = lerArq("index.html"); assert.ok(!/class="cb-eyes"|class="nuvem"/.test(idx), "index.html desenha o mascote em SVG");
+  // a aba ativa precisa de contraste nos dois temas: usa a cor de texto semântica, não o azul fixo
+  assert.ok(/\.tabs a\[aria-current=page\][^{]*\{@apply text-texto/.test(idx), "aba ativa deve usar text-texto");
+  const css = lerArq("css/styles.css"); assert.ok(!/url\(/.test(css), "css com url() relativo quebra se a pasta mudar");
+  const vi = lerArq(".vercelignore"); assert.ok(vi.includes("assets/mascotes/originais"), "as artes originais (21 MB) não devem ir para a produção");
+});
