@@ -188,6 +188,7 @@ svg .cl .f *{fill:light-dark(#ffffff,#E3EEF6)}
 .chipsf button[aria-pressed=true]{background:var(--c-icy);border-color:var(--outline);color:#203F9A}
 .search{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:44px;flex:1 1 240px;max-width:340px;color:var(--mut)}
 .search:focus-within{border-color:var(--dviolet)}
+input[type=text],input[type=password]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card,var(--bg));color:var(--ink)}
 .search input{border:0;background:transparent;color:var(--ink);font:inherit;width:100%;outline:none;min-height:40px}
 .rt{border:2px solid var(--line);border-radius:22px;background:var(--card);margin:0 0 10px;overflow:hidden;transition:box-shadow .2s}
 .rt.open{box-shadow:var(--shadow);border-color:var(--c-mauve)}
@@ -336,6 +337,7 @@ function remoteDb(code){const call=async(q,opt={})=>{const r=await fetch("/api/p
 async function syncPing(code){try{const r=await fetch("/api/progress?ping=1",{headers:{"x-sync-code":code}});if(r.status===401)return"codigo";if(!r.ok)return"falha";const j=await r.json();return j.configured?"ok":"desligado"}catch(e){return"falha"}}
 let cover=lsGet(K("cover"),true);
 let S=null,U=null,selDay=null;
+addEventListener("beforeunload",e=>{if(S&&S.i>0&&S.i<S.ids.length){e.preventDefault();e.returnValue=""}});
 let resOpen=null,resFilt="all",resQ="";const flipped=new Set();
 
 function validQ(q){return q&&typeof q.id==="string"&&typeof q.q==="string"&&TOP[q.t]&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=5&&q.o.every(o=>Array.isArray(o)&&typeof o[0]==="string"&&typeof o[2]==="string"&&(o[1]==="ok"||TRAP[o[1]]))&&q.o.filter(o=>o[1]==="ok").length===1}
@@ -779,7 +781,7 @@ app.addEventListener("input",e=>{if(e.target.id==="rq"){resQ=e.target.value;$("#
 app.addEventListener("change",e=>{const t=e.target;
  if(t.id==="cov"){cover=t.checked;lsSet(K("cover"),cover)}
  else if(t.dataset.pc){const c=pomoCfg();const v=Math.round(+t.value);if(v>=+t.min&&v<=+t.max){c[t.dataset.pc]=v;lsSet("pomo-cfg",c);if(!P.run&&t.dataset.pc===P.ph)pomoSet(P.ph)}else t.value=c[t.dataset.pc]}
- else if(t.id==="fullMin"){const v=Math.round(+t.value);if(v>=0&&v<=240)lsSet("full-min",v);else t.value=lsGet("full-min",90)}
+ else if(t.id==="fullMin"){const raw=String(t.value).trim(),v=Math.round(+raw);if(raw!==""&&v>=0&&v<=240){lsSet("full-min",v);t.value=v}else t.value=lsGet("full-min",90)}
  else if(t.id==="pomoSom"){const c=pomoCfg();c.som=t.checked;lsSet("pomo-cfg",c)}
  else if(t.id==="modSel"){lsSet("modulo-ativo",t.value);location.hash="hoje";location.reload()}
  else if(t.id==="modImp"&&t.files&&t.files[0])modImport(t.files[0])});

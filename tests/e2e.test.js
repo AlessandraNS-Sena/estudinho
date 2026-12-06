@@ -260,6 +260,39 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     }
   });
 
+  await t.test("QA: limite de tempo vazio ou inválido não vira 'sem limite'", async () => {
+    await open("ajustes");
+    await waitFor("!!document.getElementById('fullMin')", "campo do limite");
+    for (const v of ["", "abc", "-5", "999"]) {
+      await ev(`(()=>{const f=document.getElementById('fullMin');f.value=${JSON.stringify(v)};f.dispatchEvent(new Event('change',{bubbles:true}));return 1})()`);
+      assert.strictEqual(await ev("document.getElementById('fullMin').value"), "90", `valor ${JSON.stringify(v)} deve voltar a 90 no campo`);
+      assert.notStrictEqual(await ev("localStorage.getItem('full-min')"), "0", `valor ${JSON.stringify(v)} não pode gravar 0`);
+    }
+    await ev("(()=>{const f=document.getElementById('fullMin');f.value='0';f.dispatchEvent(new Event('change',{bubbles:true}));return 1})()");
+    assert.strictEqual(await ev("localStorage.getItem('full-min')"), "0", "0 explícito continua sendo 'sem limite'");
+  });
+
+  await t.test("QA: recarregar no meio de um simulado pede confirmação", async () => {
+    await open("simulado");
+    await click("[data-act=start][data-mode=topics]");
+    await answer(0, 0);
+    await click("[data-act=next]");
+    await waitFor("!!document.querySelector('[data-act=quit]')", "no meio do simulado");
+    assert.strictEqual(await ev("(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented})()"), true, "deve avisar ao sair no meio");
+    await ev("window.confirm=()=>true;1");
+    await click("[data-act=quit]");
+    await waitFor("!document.querySelector('[data-act=quit]')", "sair");
+    assert.strictEqual(await ev("(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented})()"), false, "fora de um simulado não avisa");
+  });
+
+  await t.test("QA: campos de texto têm fonte de 16 px e altura de toque (evita zoom no iPhone)", async () => {
+    await open("ajustes");
+    await waitFor("!!document.getElementById('syncCode')", "campo do código");
+    const r = await ev("[...document.querySelectorAll('input[type=text],input[type=password]')].map(e=>({id:e.id,fs:parseFloat(getComputedStyle(e).fontSize),h:e.getBoundingClientRect().height}))");
+    assert.ok(r.length >= 2);
+    for (const x of r) { assert.ok(x.fs >= 16, `${x.id}: fonte ${x.fs}px`); assert.ok(x.h >= 44, `${x.id}: altura ${x.h}px`); }
+  });
+
   await t.test("sem erros de JavaScript em todo o percurso", async () => {
     assert.deepStrictEqual(pageErrors, []);
   });
