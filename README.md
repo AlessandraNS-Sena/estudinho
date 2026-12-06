@@ -69,12 +69,12 @@ Browser (index.html)                       Vercel
 - **API probes:** missing or wrong code returns 401, an invalid collection 400, a non-object body 400, an unsupported method 405, and a valid write followed by a read returns the document.
 - **Two-device test:** answered questions on one browser, opened a clean browser with only the sync code, and saw the same answers and summary status appear.
 
-Automated tests (`node --test tests/*.test.js`, no dependencies) cover the API (auth, validation, size cap, write/read) and the module data format (exactly one `ok` option per question, valid topics, axis weights). The merge rule and the answer flow are still checked by hand.
+Automated tests (`node --test tests/*.test.js`, no dependencies) cover the API (auth, validation, size cap, write/read) and the module data format (exactly one `ok` option per question, valid topics, axis weights). The merge rules (`lib/merge.js`, pure functions loaded by the page and by the tests) have 16 unit tests: answers by id, newest summary status, highest pomodoro count, what gets uploaded, and idempotence. The answer flow is still checked by hand.
 
 ## Trade-offs and next steps
 
 - **Shared secret instead of accounts.** It is enough for a single user and keeps the stack tiny. For more users, I would add real authentication and a key per user.
-- **Merge and end-to-end tests.** The merge rule lives inside `index.html`; extracting it into a pure function would let it be unit tested, and one browser test of the answer flow is still missing.
+- **End-to-end test.** One browser test of the answer flow is still missing.
 - **Last write wins** for summary status. That is fine for one person on two devices, but not for collaboration.
 - **Content is hand-written.** The question bank (82 questions) and the 20 summaries were written by hand for this module, so a new module needs its own data file.
 

@@ -280,6 +280,7 @@ main{padding-bottom:110px}
 <button class="pomo-pill" id="pomoBtn" type="button" aria-expanded="false" aria-controls="pomoPanel" aria-label="Abrir pomodoro"><span class="dot"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff" stroke="#203F9A" stroke-width="2"/><path d="M12 9v4l2.5 2" stroke="#203F9A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9.5 3h5" stroke="#203F9A" stroke-width="2" stroke-linecap="round"/></svg></span><span id="pomoT">25:00</span><span class="pomo-ph" id="pomoPh">Foco</span></button>
 </div>
 <p class="sr" id="pomoLive" aria-live="polite"></p>
+<script src="lib/merge.js"></script>
 <script src="modulos/m8.js"></script>
 <script>/* Módulos importados neste navegador (Ajustes → Módulo → Importar). Os arquivos da pasta modulos/ têm prioridade. */
 try{const L=JSON.parse(localStorage.getItem("modulos-importados")||"[]");window.MODULOS=window.MODULOS||{};(Array.isArray(L)?L:[]).forEach(m=>{if(m&&typeof m.id==="string"&&!window.MODULOS[m.id])window.MODULOS[m.id]=Object.assign({},m,{importado:true})})}catch(e){}</script>
@@ -724,16 +725,14 @@ paintThemeBtn();window.addEventListener("online",paintSync);window.addEventListe
 (async()=>{try{const inClaude=!!(window.claude&&claude.use);const code=lsGet("sync-code","");if(!inClaude&&!code)return;const d=inClaude?await claude.use("db"):remoteDb(code);if(!d)return;db=d;
  const timer=setTimeout(()=>{sync="local";paintSync()},10000);
  const [rs,xs,rz,pzs]=await Promise.all([db.collection(COL("respostas")).get(),db.collection(COL("extras")).get().catch(()=>null),db.collection(COL("resumos")).get().catch(()=>null),db.collection(COL("pomodoros")).get().catch(()=>null)]);clearTimeout(timer);
- const have=new Set(R.map(r=>r.id));const remote=new Set();
- rs.docs.forEach(doc=>{const r=doc.data();if(!r)return;remote.add(doc.id);if(!have.has(doc.id))R.push({up:1,id:doc.id,q:String(r.q),t:String(r.t),ax:String(r.ax),ok:!!r.ok,trap:String(r.trap),conf:String(r.conf),elimOk:!!r.elimOk,ch:Number.isInteger(r.ch)?r.ch:null,mode:String(r.mode),ts:+r.ts||0})});
+ const ma=Merge.mergeAnswers(R,rs.docs);R.splice(0,R.length,...ma.merged);
  if(xs)xs.docs.forEach(doc=>{const q=doc.data();if(validQ(q)&&!Q.some(x=>x.id===q.id))EXTRA.push(q)});
- if(rz)rz.docs.forEach(doc=>{const v=doc.data();if(v&&TOP[doc.id]&&STS[v.st]&&(!RS[doc.id]||RS[doc.id].ts<(+v.ts||0)))RS[doc.id]={st:v.st,ts:+v.ts||0}});lsSet(K("resumos"),RS);
- if(pzs){const L=pomoLog();pzs.docs.forEach(doc=>{const v=doc.data();if(v&&/^\d{4}-\d\d-\d\d$/.test(doc.id)&&(+v.n||0)>((L[doc.id]||{}).n||0))L[doc.id]={n:+v.n||0,min:+v.min||0}});lsSet(K("pomolog"),L)}
+ const mr=Merge.mergeResumos(RS,rz?rz.docs:[],{isTopic:t=>!!TOP[t],isStatus:st=>!!STS[st]});for(const t in RS)delete RS[t];Object.assign(RS,mr.merged);lsSet(K("resumos"),RS);
+ const mp=Merge.mergePomos(pomoLog(),pzs?pzs.docs:[]);lsSet(K("pomolog"),mp.merged);
  sync=inClaude?"db":"remote";persist();
- const rzTs=new Map(rz?rz.docs.map(d=>[d.id,+((d.data()||{}).ts)||0]):[]);for(const t in RS)if(!rzTs.has(t)||rzTs.get(t)<RS[t].ts)cloudSet("resumos",t,{t,st:RS[t].st,ts:RS[t].ts});
- const pzN=new Map(pzs?pzs.docs.map(d=>[d.id,+((d.data()||{}).n)||0]):[]);const PL=pomoLog();for(const d in PL)if(!pzN.has(d)||pzN.get(d)<PL[d].n)cloudSet("pomodoros",d,{d,n:PL[d].n,min:PL[d].min});
- R.forEach(r=>{if(remote.has(r.id))r.up=1});persist();
- for(const r of R.filter(r=>!remote.has(r.id))){try{await db.collection(COL("respostas")).doc(r.id).set({id:r.id,q:r.q,t:r.t,ax:r.ax,ok:r.ok,trap:r.trap,conf:r.conf,elimOk:r.elimOk,ch:Number.isInteger(r.ch)?r.ch:null,mode:r.mode,ts:r.ts});r.up=1}catch(e){sync="erro";break}}persist();
+ mr.upload.forEach(t=>cloudSet("resumos",t,{t,st:RS[t].st,ts:RS[t].ts}));
+ mp.upload.forEach(d=>cloudSet("pomodoros",d,{d,n:mp.merged[d].n,min:mp.merged[d].min}));
+ for(const r of ma.toUpload){const x=R.find(y=>y.id===r.id);try{await db.collection(COL("respostas")).doc(r.id).set({id:r.id,q:r.q,t:r.t,ax:r.ax,ok:r.ok,trap:r.trap,conf:r.conf,elimOk:r.elimOk,ch:Number.isInteger(r.ch)?r.ch:null,mode:r.mode,ts:r.ts});if(x)x.up=1}catch(e){sync="erro";break}}persist();
  if(!S)render();else paintSync()}catch(e){sync="local";paintSync()}})();
 
 /* ---------- agenda: conecta quando a página roda dentro do Claude ---------- */
