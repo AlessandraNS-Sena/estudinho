@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<script src="https://cdn.tailwindcss.com"></script>
+<script src="vendor/tailwindcss-3.4.17.js"></script>
 <script src="tailwind.config.js"></script>
 <style type="text/tailwindcss">
 @layer base{
@@ -90,7 +90,7 @@
  .k.estudo{@apply border-nuvem}.k.simulado{@apply border-chiclete}.k.revisao{@apply border-lilas}.k.prep{border-color:var(--ld25)}.k.comp,.k.fixo{@apply border-menta}
  .blk .btn{@apply mt-2.5 px-4 py-[7px] min-h-[40px] text-[14px] shadow-none border-2 text-texto;background:var(--ld26);border-color:var(--ld27)}
  .blk .btn:hover:not(:disabled){@apply bg-chiclete text-tinta border-contorno transform-none filter-none}
- @media(pointer:coarse){.btn.sm,.blk .btn{@apply min-h-[44px]}}
+ @media(pointer:coarse){.btn.sm,.blk .btn,.chip.btnc{@apply min-h-[44px]}}
  .warn{@apply bg-whybg border-2 border-solid rounded-[20px] px-[18px] py-3.5 mb-[18px];border-color:var(--ld28)}
  .calbar{@apply flex items-center flex-wrap gap-x-2.5 gap-y-2 text-[14px] text-suave bg-areia rounded-2xl px-3 py-2 mt-2 mb-3.5}
  .calbar.on{@apply text-texto;background:var(--ld34)}

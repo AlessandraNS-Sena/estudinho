@@ -62,7 +62,7 @@ function buildPlan(h){
  for(let i=0;i<n;i++){const d=new Date(start);d.setDate(start.getDate()+i);const b=[];const last=i===n-1,before=i===n-2&&n>=2,mixDay=i===n-3&&n>=4;
   if(last){b.push(["Manhã","prep","Revisão leve","Leia só os resumos marcados como confuso ou quase lá. Nada de assunto novo hoje.",null]);
    b.push(["Antes de sair","comp","Documento, água e chegar com folga",""]);
-   b.push([String(exam.getHours()).padStart(2,"0")+"h","fixo","Hora da prova",""])}
+   b.push([((String(M.prova).match(/T(\d\d):/)||[])[1]||String(exam.getHours()).padStart(2,"0"))+"h","fixo","Hora da prova",""])}
   else if(before){b.push(["Dia","simulado","Simulado completo (22 questões: 20 objetivas e 2 discursivas, cronometrado)","Correção só no final, como na prova.",["full45"]]);
    b.push(["Fim do dia","revisao","Revisão dos erros","Refaça as que errou no simulado completo.",null]);
    b.push(["Noite","comp","Descanso e sono","Dormir bem rende mais do que mais uma hora de estudo.",null].slice(0,4))}

@@ -21,7 +21,11 @@ const USER_CODE_RE = /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){3}$/;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem I, O, 0 e 1, para não confundir ao digitar
 const MAX_BODY = 16 * 1024;
 const MAX_USERS = 2000;       // teto de pessoas cadastradas
-const MAX_DOCS = 4000;        // teto de documentos por coleção de uma pessoa
+const MAX_DOCS = 3000;        // teto de documentos por coleção de uma pessoa
+const MAX_COLS = 24;          // teto de coleções por pessoa (uma por tipo de dado e por módulo)
+const MAX_USER_DOC = 4 * 1024; // tamanho máximo de um documento de uma pessoa cadastrada
+// Pessoas cadastradas só gravam os tipos de dado que o site usa (opcionalmente com prefixo de módulo).
+const USER_COL_RE = /^(?:[a-z0-9]{1,20}-)?(respostas|extras|resumos|pomodoros)$/;
 const REG_PER_HOUR = 5;       // cadastros por IP por hora
 
 function sameCode(given) {
@@ -118,7 +122,7 @@ module.exports = async (req, res) => {
     if (req.query.ping) return send(200, { ok: true, configured, owner: me.owner, nome: me.nome });
 
     const col = String(req.query.col || "");
-    if (!COL_RE.test(col)) return send(400, { error: "colecao" });
+    if (!COL_RE.test(col) || (!me.owner && !USER_COL_RE.test(col))) return send(400, { error: "colecao" });
     const key = me.prefix + col;
 
     if (req.method === "GET") {
@@ -135,8 +139,15 @@ module.exports = async (req, res) => {
       const data = await readBody(req);
       if (!data || typeof data !== "object" || Array.isArray(data)) return send(400, { error: "corpo" });
       const json = JSON.stringify(data);
-      if (json.length > MAX_BODY) return send(413, { error: "grande" });
-      if (!me.owner && !(await redis(["HEXISTS", key, id])) && (await redis(["HLEN", key])) >= MAX_DOCS) return send(429, { error: "limite" });
+      if (json.length > (me.owner ? MAX_BODY : MAX_USER_DOC)) return send(413, { error: "grande" });
+      if (!me.owner) {
+        const reg = `${me.prefix}_cols`; // coleções já usadas por esta pessoa
+        if (!(await redis(["HEXISTS", reg, col])) ) {
+          if ((await redis(["HLEN", reg])) >= MAX_COLS) return send(429, { error: "limite" });
+          await redis(["HSET", reg, col, "1"]);
+        }
+        if (!(await redis(["HEXISTS", key, id])) && (await redis(["HLEN", key])) >= MAX_DOCS) return send(429, { error: "limite" });
+      }
       await redis(["HSET", key, id, json]);
       return send(200, { ok: true });
     }

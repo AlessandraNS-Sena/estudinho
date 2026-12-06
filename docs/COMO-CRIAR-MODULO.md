@@ -58,7 +58,7 @@ Em Ajustes → Módulo, o botão **Baixar modelo** gera um JSON de exemplo já n
 | `dias` | não | Cronograma. Tipos de bloco: `estudo`, `simulado`, `revisao`, `fixo` (compromisso), `comp` (rotina). O último item do bloco lista os tópicos do mini-simulado. |
 | `resumos` | não | Um por tópico. Todos os campos internos são opcionais. |
 | `discursivas` | não | Perguntas abertas do simulado completo (o app sorteia 2). Cada uma tem `id`, `t` (tópico), `q` (enunciado), `modelo` (resposta de referência) e `criterios` (lista dos pontos que a resposta precisa cobrir). Sem elas, o simulado completo tem 22 objetivas. |
-| `cronogramaDe` | não | `"dono"` quando o `dias` do arquivo é o cronograma de uma pessoa só: só a dona do site (código `SYNC_CODE`) o vê. Os demais usuários recebem um plano gerado de hoje até a prova, com 1 a 5 blocos de estudo por dia à escolha. Omitido, todos veem o `dias` do arquivo. |
+| `cronogramaDe` | não | `"dono"` quando o `dias` do arquivo é o cronograma de uma pessoa só: só a dona do site (código `SYNC_CODE`) o vê na tela. É uma escolha de exibição, não de privacidade: o arquivo do módulo é público, então não coloque nele nada que deva ficar secreto. Os demais usuários recebem um plano gerado de hoje até a prova, com 1 a 5 blocos de estudo por dia à escolha. Omitido, todos veem o `dias` do arquivo. |
 | `subtitulo`, `formatoProva`, `notaCronograma`, `notaIntercalado`, `duracaoCompleto` | não | Textos de apoio; `duracaoCompleto` é o limite em minutos do simulado completo. |
 
 **Tipos de armadilha** nas alternativas erradas: `viz` (conceito vizinho), `par` (meia-verdade), `inv` (inversão), `abs` (generalização) e `ctx` (fora de contexto). A explicação de cada alternativa diz por que ela está certa ou errada.

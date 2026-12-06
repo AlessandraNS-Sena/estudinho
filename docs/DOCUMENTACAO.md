@@ -225,7 +225,7 @@ flowchart LR
 **Decisões principais**
 
 - **Sem framework e sem build.** Um `index.html` com `styles.css` e `app.js`, e um arquivo de conteúdo. Menos peças para quebrar e para explicar.
-- **Estilo com Tailwind CSS (Play CDN).** O tema (cores, fontes, raios, sombras) está em `tailwind.config.js`; os componentes (botões, cartões, abas, questões, pomodoro) são classes que o JavaScript já usava, mapeadas para utilitários do Tailwind com `@apply` no bloco `<style type="text/tailwindcss">` do `index.html`. O *preflight* do Tailwind fica desligado para não mudar o comportamento de botões, títulos e SVGs. `styles.css` guarda só o que o Tailwind não cobre: as variáveis de cor claro/escuro, os desenhos SVG (ursinhos, nuvens, arco-íris), as cenas do pomodoro e os `@keyframes`.
+- **Estilo com Tailwind CSS (build Play, hospedado no próprio site em `vendor/tailwindcss-3.4.17.js`).** O tema (cores, fontes, raios, sombras) está em `tailwind.config.js`; os componentes (botões, cartões, abas, questões, pomodoro) são classes que o JavaScript já usava, mapeadas para utilitários do Tailwind com `@apply` no bloco `<style type="text/tailwindcss">` do `index.html`. O *preflight* do Tailwind fica desligado para não mudar o comportamento de botões, títulos e SVGs. `styles.css` guarda só o que o Tailwind não cobre: as variáveis de cor claro/escuro, os desenhos SVG (ursinhos, nuvens, arco-íris), as cenas do pomodoro e os `@keyframes`.
 - **Paleta (anos 80, Ursinhos Carinhosos):** fundo `#FFFDF7` (creme) e `#F0F8FF` (azul céu), rosa chiclete `#FF9CEE`, azul nuvem `#85D7FF`, amarelo sol `#FFE66D`, lilás mágico `#C5A3FF`, menta `#9BF6FF`, texto `#2D234A`. Fontes: Fredoka (títulos) e Nunito (texto). O tema escuro usa a mesma paleta à noite.
 - **O navegador é a fonte da verdade.** O banco é uma cópia: se a rede cair, nada se perde.
 - **Mesma interface de armazenamento para dois bancos.** O código chama `collection(nome).get()` e `collection(nome).doc(id).set(dados)`. No site publicado isso vai para a API da Vercel; dentro do Claude, para o banco do próprio artifact.
@@ -895,7 +895,7 @@ Toda resposta traz `Cache-Control: no-store`.
 | Limitação | Evolução possível |
 |---|---|
 | Cadastro por código pessoal, sem e-mail nem senha (quem perde o código perde os dados) | Login por conta, com recuperação |
-| Tailwind pelo Play CDN: depende da rede e é indicado só para protótipos | Compilar o CSS com o Tailwind CLI (sem mexer no HTML) e remover o CDN do CSP |
+| Tailwind no build Play (gera o CSS no navegador, ~400 KB de script) | Compilar o CSS com o Tailwind CLI (sem mexer no HTML) |
 | Sem testes automatizados | Testes unitários da pontuação, da revisão espaçada e da mescla; um teste de ponta a ponta do simulado |
 | Em conflito, o resumo mais novo vence ("último que escreve ganha") | Modelo de mesclagem por campo, se houver mais de uma pessoa |
 | Banco de questões escrito à mão (82 questões, 20 resumos) | Importação de questões por arquivo; geração assistida com revisão humana |

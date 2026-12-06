@@ -120,3 +120,18 @@ test("no máximo 5 cadastros por hora por IP; outro IP continua livre", async ()
   assert.strictEqual((await call("POST", { register: "1" }, ip, { nome: "x" })).code, 429);
   assert.strictEqual((await call("POST", { register: "1" }, novoIp(), { nome: "x" })).code, 200);
 });
+
+test("pessoa cadastrada só grava os tipos de dado do site; documento grande é recusado", async () => {
+  const a = await cadastrar("Dani"), h = { "x-sync-code": a.code };
+  assert.strictEqual((await call("PUT", { col: "qualquer-coisa", id: "x" }, h, { a: 1 })).code, 400);
+  assert.strictEqual((await call("GET", { col: "qualquer-coisa" }, h)).code, 400);
+  assert.strictEqual((await call("PUT", { col: "modulo1-respostas", id: "x" }, h, { a: 1 })).code, 200, "prefixo de módulo importado vale");
+  assert.strictEqual((await call("PUT", { col: "respostas", id: "grande" }, h, { t: "x".repeat(5000) })).code, 413);
+  assert.strictEqual((await call("PUT", { col: "qualquer-coisa", id: "x" }, ok, { a: 1 })).code, 200, "a dona continua livre");
+});
+test("no máximo 24 coleções por pessoa", async () => {
+  const a = await cadastrar("Edu"), h = { "x-sync-code": a.code };
+  for (let i = 0; i < 24; i++) assert.strictEqual((await call("PUT", { col: `m${i}-resumos`, id: "x" }, h, { a: 1 })).code, 200);
+  assert.strictEqual((await call("PUT", { col: "m99-resumos", id: "x" }, h, { a: 1 })).code, 429);
+  assert.strictEqual((await call("PUT", { col: "m0-resumos", id: "y" }, h, { a: 1 })).code, 200, "coleção já usada continua aceitando");
+});
