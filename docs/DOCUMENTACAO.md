@@ -1141,7 +1141,7 @@ Toda resposta traz `Cache-Control: no-store`.
 
 **Melhorias feitas na última rodada:** link para pular ao conteúdo, foco no título ao navegar, descrição da página, cor do tema do navegador e pré-visualização ao compartilhar o link, além dos cabeçalhos de segurança.
 
-**Testes automatizados:** `node --test src/tests/api.test.js src/tests/modulos.test.js src/tests/merge.test.js src/tests/e2e.test.js src/tests/identidade.test.js` (67 testes: API, conteúdo dos módulos, mescla do progresso, ponta a ponta no navegador e identidade visual, incluindo a existência de todas as imagens dos mascotes). O teste de ponta a ponta que depende da data (dias até a prova) só vale até 11/12/2026.
+**Testes automatizados:** `node --test src/tests/api.test.js src/tests/modulos.test.js src/tests/merge.test.js src/tests/e2e.test.js src/tests/identidade.test.js src/tests/dias.test.js` (75 testes: API, conteúdo dos módulos, mescla do progresso, cálculo dos dias até a prova, ponta a ponta no navegador e identidade visual, incluindo a existência de todas as imagens dos mascotes). O teste de ponta a ponta que depende da data (dias até a prova) só vale até 11/12/2026.
 
 ---
 
