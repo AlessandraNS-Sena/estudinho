@@ -1,10 +1,10 @@
 # Estudinho (Simulados Módulo 8): exam practice platform
 
-[![Live on Vercel](https://img.shields.io/badge/live-simulados--modulo--8.vercel.app-E4C1F9?logo=vercel&logoColor=black)](https://simulados-modulo-8.vercel.app)
+[![Live on Vercel](https://img.shields.io/badge/live-estudinho.vercel.app-E4C1F9?logo=vercel&logoColor=black)](https://estudinho.vercel.app)
 
 A study platform I built for my university's Module 8 exam (Information Systems, Inteli). It plans the week before the test, runs practice exams that diagnose *why* an answer was wrong, and keeps progress in sync between my laptop and my phone.
 
-**Live:** https://simulados-modulo-8.vercel.app (the interface is in Portuguese). Repository: https://github.com/AlessandraNS-Sena/estudinho
+**Live:** https://estudinho.vercel.app (the interface is in Portuguese). Repository: https://github.com/AlessandraNS-Sena/estudinho
 
 **Full documentation (in Portuguese):** [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md): site elements, business rules, UML class, activity and entity-relationship diagrams, API reference, and the study-method research behind each design choice.
 
@@ -99,4 +99,4 @@ Question format: `{id, t, q, o: [[text, type, explanation], ...]}`, with exactly
 
 ---
 
-**Em português:** plataforma de estudo para a prova do Módulo 8, com cronograma, simulados com correção por tipo de armadilha, resumos interativos, pomodoro e progresso sincronizado na nuvem (Vercel + Upstash Redis). No ar em https://simulados-modulo-8.vercel.app
+**Em português:** plataforma de estudo para a prova do Módulo 8, com cronograma, simulados com correção por tipo de armadilha, resumos interativos, pomodoro e progresso sincronizado na nuvem (Vercel + Upstash Redis). No ar em https://estudinho.vercel.app
