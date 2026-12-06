@@ -172,17 +172,18 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     await click("[data-act=start][data-mode=full]");
     assert.strictEqual(await ev("window.__asked.length"), 1);
     assert.match(await ev("window.__asked[0]"), /90 min/);
+    assert.match(await ev("window.__asked[0]"), /22 questões \(20 objetivas e 2 discursivas\)/);
     assert.ok(!(await ev("!!document.querySelector('[data-act=quit]')")), "não começou ao recusar");
     await ev("window.confirm=()=>true;1");
     await click("[data-act=start][data-mode=full]");
     await waitFor("!!document.getElementById('clock')", "relógio");
     assert.match(await ev("document.getElementById('clock').textContent"), /^restam \d+:\d\d$/);
     await answer(0, 0);   // no modo completo a correção só vem no fim: já passa para a próxima
-    await waitFor("/2 de 45/.test(document.querySelector('main').innerText)", "segunda questão sem feedback");
+    await waitFor("/2 de 22/.test(document.querySelector('main').innerText)", "segunda questão sem feedback");
     assert.doesNotMatch(await text(), /Acertou!|Você caiu em:/);
     await ev("(()=>{const d=Date.now;Date.now=()=>d()+91*60000;return 1})()");
     await waitFor("/O tempo acabou/.test(document.querySelector('main').innerText)", "encerrar por tempo", 4000);
-    assert.match(await text(), /respondeu 1 de 45/);
+    assert.match(await text(), /respondeu 1 de 20/);
   });
 
   await t.test("resumo: marcar o status fica salvo e aparece no recarregar", async () => {
@@ -294,6 +295,78 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     const r = await ev("[...document.querySelectorAll('input[type=text],input[type=password]')].map(e=>({id:e.id,fs:parseFloat(getComputedStyle(e).fontSize),h:e.getBoundingClientRect().height}))");
     assert.ok(r.length >= 2);
     for (const x of r) { assert.ok(x.fs >= 16, `${x.id}: fonte ${x.fs}px`); assert.ok(x.h >= 44, `${x.id}: altura ${x.h}px`); }
+  });
+
+  await t.test("simulado completo: 20 objetivas + 2 discursivas, com referência e pontos no final", async () => {
+    await open("simulado");
+    await ev("window.confirm=()=>true;1");
+    await click("[data-act=start][data-mode=full]");
+    for (let i = 0; i < 20; i++) await answer(0, 0);
+    await waitFor("!!document.getElementById('discTxt')", "primeira discursiva");
+    assert.match(await text(), /21 de 22 · discursiva/);
+    assert.strictEqual(await ev("document.querySelectorAll('[data-act=sel]').length"), 0, "sem alternativas na discursiva");
+    await ev("(()=>{const t=document.getElementById('discTxt');t.value='minha resposta um';t.dispatchEvent(new Event('input',{bubbles:true}));return 1})()");
+    await click("[data-act=discnext]");
+    await waitFor("/22 de 22 · discursiva/.test(document.querySelector('main').innerText)", "segunda discursiva");
+    assert.strictEqual(await ev("document.getElementById('discTxt').value"), "", "campo novo em branco");
+    await ev("(()=>{const t=document.getElementById('discTxt');t.value='minha resposta dois';t.dispatchEvent(new Event('input',{bubbles:true}));return 1})()");
+    await click("[data-act=discnext]");
+    await waitFor("/Discursivas: compare/.test(document.querySelector('main').innerText)", "resultado com discursivas");
+    const r = await text();
+    assert.match(r, /de 20 objetivas/);
+    assert.match(r, /minha resposta um/); assert.match(r, /minha resposta dois/);
+    assert.strictEqual(await ev("document.querySelectorAll('details .crit input[type=checkbox]').length >= 6"), true);
+    await ev("document.querySelector('input[data-dc]').click();1");
+    await waitFor("/1 de \\d+ pontos cobertos/.test(document.querySelector('main').innerText)", "pontuação marcada");
+    const log = await ev("JSON.parse(localStorage.getItem('m8-disc'))");
+    assert.strictEqual(Object.keys(log).length, 2, "as duas respostas ficam guardadas");
+    assert.ok(Object.values(log).some((x) => Array.isArray(x.got) && x.got.length === 1));
+  });
+
+  await t.test("sair no meio das discursivas pede confirmação", async () => {
+    await open("simulado");
+    await ev("window.confirm=()=>true;1");
+    await click("[data-act=start][data-mode=full]");
+    for (let i = 0; i < 20; i++) await answer(0, 0);
+    await waitFor("!!document.getElementById('discTxt')", "discursiva");
+    assert.strictEqual(await ev("(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented})()"), true, "recarregar avisa");
+  });
+
+  await t.test("o botão de tema recebe o clique de verdade (nada cobre) e troca as cores, em tela larga e no celular", async () => {
+    for (const [w, h] of [[1440, 900], [1920, 1000], [390, 844]]) {
+      await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
+      await open("hoje");
+      const hit = await ev(`(()=>{const b=document.getElementById('themeBtn');const r=b.getBoundingClientRect();const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return b.contains(e)})()`);
+      assert.strictEqual(hit, true, `${w}px: algo cobre o botão de tema`);
+      const before = await ev("getComputedStyle(document.body).backgroundColor");
+      await click("#themeBtn");
+      const after = await ev("getComputedStyle(document.body).backgroundColor");
+      assert.notStrictEqual(after, before, `${w}px: o clique não trocou o tema`);
+    }
+    await send("Emulation.clearDeviceMetricsOverride");
+    const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.ok(!/light-dark\(/.test(css), "light-dark() não funciona em celulares mais antigos");
+  });
+
+  await t.test("pomodoro rodando trava as trocas (fase e animação), e liberam ao pausar", async () => {
+    await open("hoje");
+    await click("#pomoBtn");
+    await waitFor("!!document.getElementById('pomoGo')", "painel");
+    assert.strictEqual(await ev("[...document.querySelectorAll('[data-pph]')].every(b=>!b.disabled)"), true);
+    await click("#pomoGo");
+    await waitFor("document.getElementById('pomo').classList.contains('run')", "rodando");
+    assert.strictEqual(await ev("[...document.querySelectorAll('[data-pph]')].every(b=>b.disabled)"), true, "fases travadas");
+    await ev("document.querySelector('[data-pph=pausa]').click();1");
+    assert.strictEqual(await ev("document.getElementById('pomo').dataset.ph"), "foco", "clique forçado não troca a fase");
+    await open("ajustes", { clear: false });
+    await waitFor("!!document.querySelector('[data-act=pomoanim]')", "ajustes");
+    assert.strictEqual(await ev("[...document.querySelectorAll('[data-act=pomoanim],[data-pc],#pomoSom')].every(e=>e.disabled)"), true, "opções travadas");
+    assert.match(await text(), /Pause-o para mudar/);
+    await ev("document.querySelector('[data-act=pomoanim][data-v=vela]').click();1");
+    assert.notStrictEqual(await ev("(JSON.parse(localStorage.getItem('pomo-cfg')||'{}')).anim"), "vela", "não troca a animação rodando");
+    await ev("localStorage.setItem('pomo',JSON.stringify({ph:'foco',run:false,end:0,left:1500000,done:0}));1");
+    await open("ajustes", { clear: false });
+    assert.strictEqual(await ev("[...document.querySelectorAll('[data-act=pomoanim],[data-pc],#pomoSom')].every(e=>!e.disabled)"), true, "pausado: libera");
   });
 
   await t.test("pomodoro: ursinho por padrão; vela e gelo derretem com o tempo; 'nada' tira o desenho", async () => {

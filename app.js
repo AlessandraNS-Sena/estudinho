@@ -19,6 +19,7 @@ let modId=lsGet("modulo-ativo",CATALOGO[0]&&CATALOGO[0].id);
 const M=MODS[modId]||CATALOGO[0];
 if(!M){app.innerHTML='<p class="warn">Não encontrei os dados do módulo (arquivo em modulos/).</p>';throw new Error("sem módulo")}
 const AX=M.eixos,TOP=M.topicos,DAYS=M.dias||[],D0=DAYS[0]||{d:"9999-12-31",l:"Sem cronograma",dd:"",b:[]},Q=M.questoes,RES=M.resumos||{};
+const DISC=Array.isArray(M.discursivas)?M.discursivas:[];
 const DEADLINE=new Date(M.prova);
 const K=s=>M.id+"-"+s;                         /* chaves locais: m8-resp, m8-cover... */
 const COL=n=>M.id==="m8"?n:M.id+"-"+n;         /* coleções na nuvem, separadas por módulo */
@@ -48,7 +49,8 @@ function remoteDb(code){const call=async(q,opt={})=>{const r=await fetch("/api/p
 async function syncPing(code){try{const r=await fetch("/api/progress?ping=1",{headers:{"x-sync-code":code}});if(r.status===401)return"codigo";if(!r.ok)return"falha";const j=await r.json();return j.configured?"ok":"desligado"}catch(e){return"falha"}}
 let cover=lsGet(K("cover"),true);
 let S=null,U=null,selDay=null;
-addEventListener("beforeunload",e=>{if(S&&S.i>0&&S.i<S.ids.length){e.preventDefault();e.returnValue=""}});
+const inProgress=()=>!!S&&!S.finished&&(S.i>0||!!S.inDisc);
+addEventListener("beforeunload",e=>{if(inProgress()){e.preventDefault();e.returnValue=""}});
 let resOpen=null,resFilt="all",resQ="";const flipped=new Set();
 
 function validQ(q){return q&&typeof q.id==="string"&&typeof q.q==="string"&&TOP[q.t]&&Array.isArray(q.o)&&q.o.length>=2&&q.o.length<=5&&q.o.every(o=>Array.isArray(o)&&typeof o[0]==="string"&&typeof o[2]==="string"&&(o[1]==="ok"||TRAP[o[1]]))&&q.o.filter(o=>o[1]==="ok").length===1}
@@ -61,7 +63,11 @@ function score(q){const h=hist(q.id);let s=AX[axOf(q)].w*4;
  return s+Math.random()*1.2}
 function pick(n,f){return shuffle(allQ().filter(f).map(q=>[score(q),q]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>x[1].id))}
 function miniN(ts){return Math.min(ts.length>1?10:8,allQ().filter(q=>ts.includes(q.t)).length)}
-function mix(n){let out=[];Object.keys(AX).forEach(k=>{out=out.concat(pick(Math.max(1,Math.round(n*AX[k].w)),q=>axOf(q)===k))});return shuffle(out).slice(0,n)}
+function mix(n){const ks=Object.keys(AX),raw=ks.map(k=>n*AX[k].w),cnt=raw.map(Math.floor);let rem=n-cnt.reduce((a,b)=>a+b,0);
+ raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rem>0){cnt[i]++;rem--}});
+ let out=[];ks.forEach((k,i)=>{if(cnt[i])out=out.concat(pick(cnt[i],q=>axOf(q)===k))});
+ if(out.length<n)out=out.concat(pick(n-out.length,q=>!out.includes(q.id)));
+ return shuffle(out).slice(0,n)}
 function dueReview(){const out=[];allQ().forEach(q=>{const h=hist(q.id);if(!h.length)return;let streak=0;for(let i=h.length-1;i>=0&&h[i].ok;i--)streak++;const wrongs=h.filter(x=>!x.ok);if(!wrongs.length)return;
  if(streak===0||(streak<2&&dayOf(h[h.length-1].ts)!==todayStr())){const sure=wrongs.some(x=>x.conf==="certeza");out.push([(streak===0?2:0)+(sure?1:0),q.id])}});
  return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
@@ -245,22 +251,50 @@ function vModes(){const due=dueReview().length;const todays=(findDay(todayStr())
  <div class="card"><h3>Mini do dia</h3><p>${miniN([...new Set(todays)])} questões dos assuntos de hoje, com correção na hora.</p><button class="btn" data-act="start" data-mode="topics" data-t="${[...new Set(todays)].join(",")}">Começar</button></div>
  <div class="card"><h3>Refazer erros</h3><p>${due?`${due} questões que você errou, as de "tenho certeza" primeiro.`:"Nenhum erro pendente. Ótimo sinal!"}</p><button class="btn alt" data-act="start" data-mode="review" ${due?"":"disabled"}>Começar</button></div>
  <div class="card"><h3>Simulado misto</h3><p>30 questões de todos os eixos, com mais peso nos eixos e assuntos onde você mais erra. Correção na hora.</p><button class="btn pink" data-act="start" data-mode="mix">Começar</button></div>
- <div class="card"><h3>Simulado completo</h3><p>45 questões cronometradas. Correção só no final, como na prova.</p><button class="btn pink" data-act="start" data-mode="full">Começar</button></div></div>
+ <div class="card"><h3>Simulado completo</h3><p>${fullDesc()}, cronometrado. Correção só no final, como na prova.</p><button class="btn pink" data-act="start" data-mode="full">Começar</button></div></div>
  <h3 style="font-size:20px;margin-bottom:8px">Por assunto</h3>
  <table><thead><tr><th>Assunto</th><th>Eixo</th><th class="n">Acerto</th><th></th></tr></thead><tbody>
  ${Object.keys(TOP).map(t=>{const a=topicAcc(t);return `<tr><td>${esc(TOP[t])}</td><td>${esc(AX[t.split("-")[0]].n)}</td><td class="n">${a.n?pct(a.ok,a.n)+"%":"–"}</td><td><button class="btn alt sm" data-act="start" data-mode="topics" data-t="${t}">Treinar</button></td></tr>`}).join("")}
  </tbody></table>`}
-function startSession(mode,topics){let ids=[],fb="now",title="";
+function startSession(mode,topics){let ids=[],fb="now",title="",extra={};
  if(mode==="topics"){const ts=topics.split(",").filter(Boolean);ids=pick(miniN(ts),q=>ts.includes(q.t));title=ts.length===1?TOP[ts[0]]:"Mini do dia"}
  else if(mode==="review"){ids=shuffle(dueReview().slice(0,15));title="Refazer erros"}
  else if(mode==="mix"){ids=mix(30);title="Simulado misto"}
- else if(mode==="full"){ids=mix(45);fb="end";title="Simulado completo"}
- if(!ids.length)return;S={mode,ids,i:0,fb,title,start:Date.now(),res:[],limit:mode==="full"?fullLimit():0};newU();location.hash="simulado";render()}
+ else if(mode==="full"){const disc=pickDisc(2);ids=mix(22-disc.length);fb="end";title="Simulado completo";extra={disc,di:0,dans:{},inDisc:false}}
+ if(!ids.length)return;S=Object.assign({mode,ids,i:0,fb,title,start:Date.now(),res:[],limit:mode==="full"?fullLimit():0},extra);newU();location.hash="simulado";render()}
 function newU(){const q=qById(S.ids[S.i]);U={rev:!cover,sel:null,struck:new Set(),conf:null,done:false,order:fixedOrder(q)?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i))}}
 function fixedOrder(q){return /^(As asserções|I, apenas)/.test(q.o[0][0])}
+/* ---------- discursivas do simulado completo ---------- */
+const discLog=()=>lsGet(K("disc"),{});
+const axK=d=>d.t.split("-")[0];
+function pickDisc(n){const log=discLog(),pool=DISC.filter(d=>TOP[d.t]&&d.q&&d.modelo),out=[],usedAx=new Set();
+ for(let k=0;k<n;k++){const rest=pool.filter(d=>!out.includes(d));if(!rest.length)break;
+  const diff=rest.filter(d=>!usedAx.has(axK(d)));const src=diff.length?diff:rest;const unseen=src.filter(d=>!log[d.id]);const base=unseen.length?unseen:src;
+  const wt=d=>(AX[axK(d)]&&AX[axK(d)].w)||.1;let r=Math.random()*base.reduce((a,d)=>a+wt(d),0),ch=base[0];for(const d of base){r-=wt(d);if(r<=0){ch=d;break}}
+  out.push(ch);usedAx.add(axK(ch))}
+ return out}
+const fullDesc=()=>{const nd=Math.min(2,DISC.length);return `22 questões (${22-nd} objetivas${nd?` e ${nd} discursivas`:""})`};
+function vDisc(){const d=S.disc[S.di],tot=S.ids.length+S.disc.length,idx=S.ids.length+S.di+1,ax=AX[axK(d)]||{n:""},last=S.di>=S.disc.length-1;
+ const text=(S.dans[d.id]&&S.dans[d.id].text)||"";
+ const el=S.limit?` · <span id="clock">restam ${fmtT(Math.max(0,S.limit-(Date.now()-S.start)))}</span>`:` · <span id="clock">${fmtT(Date.now()-S.start)}</span>`;
+ return `<div class="prog"><i style="width:${pct(idx-1,tot)}%"></i></div>
+ <div class="card pop"><div class="qhead"><span class="pill">${esc(S.title)} · ${idx} de ${tot} · discursiva${el}</span><span class="note">${esc(ax.n)} · ${esc(TOP[d.t])}</span></div>
+ <p class="qtext">${esc(d.q)}</p>
+ <label for="discTxt" class="note" style="display:block;margin:0 0 6px">Sua resposta (com suas palavras; a comparação com a resposta de referência vem no final)</label>
+ <textarea id="discTxt" rows="9" maxlength="4000" data-d="${esc(d.id)}">${esc(text)}</textarea>
+ <p style="margin:12px 0 0"><button class="btn" data-act="discnext">${last?"Terminar o simulado":"Próxima discursiva"}</button></p></div>
+ <p style="margin-top:14px"><button class="btn alt" data-act="quit">Sair do simulado</button></p>`}
+function discResult(){if(!S.disc||!S.disc.length)return"";const log=discLog();
+ return `<h3 style="font-size:20px;margin:22px 0 6px">Discursivas: compare com a resposta de referência</h3><p class="note">Não há correção automática. Leia a referência e marque os pontos que a sua resposta cobriu.</p>
+ ${S.disc.map(d=>{const mine=((S.dans[d.id]||{}).text||"").trim(),got=(log[d.id]&&log[d.id].got)||[];
+  return `<details open><summary>${esc(d.q)}</summary><p><span class="pill">${esc(TOP[d.t])}</span></p>
+  <p><b>Sua resposta:</b><br>${mine?esc(mine).replace(/\n/g,"<br>"):"<span class=note>(em branco)</span>"}</p>
+  <p><b>Resposta de referência:</b><br>${esc(d.modelo)}</p>
+  <fieldset class="crit"><legend>O que a resposta precisava cobrir</legend>${d.criterios.map((c,i)=>`<label class="row"><input type="checkbox" data-dc="${esc(d.id)}" data-i="${i}" ${got.includes(i)?"checked":""} style="width:22px;height:22px"> ${esc(c)}</label>`).join("")}</fieldset>
+  <p class="note" id="dsum-${esc(d.id)}" role="status">${got.length} de ${d.criterios.length} pontos cobertos</p></details>`}).join("")}`}
 const fullLimit=()=>{const m=M.duracaoCompleto!=null?+M.duracaoCompleto:+lsGet("full-min",90);return m>0?m*60000:0};
 const fmtT=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+pad(s%60)};
-function vQuestion(){const q=qById(S.ids[S.i]);const ax=AX[axOf(q)];const n=S.ids.length;
+function vQuestion(){const q=qById(S.ids[S.i]);const ax=AX[axOf(q)];const n=S.ids.length+(S.disc?S.disc.length:0);
  const showRes=U.done&&S.fb==="now";
  let opts="";if(!U.rev)opts=`<div class="cover"><p style="margin:0 0 10px">Antes de ver as alternativas, responda mentalmente em uma frase.</p><button class="btn" data-act="reveal">Pensei. Mostrar alternativas</button></div>`;
  else opts=U.order.map((oi,pos)=>{const o=q.o[oi];const L="ABCDE"[pos];let cls="opt";if(U.struck.has(oi))cls+=" struck";
@@ -282,14 +316,14 @@ function vQuestion(){const q=qById(S.ids[S.i]);const ax=AX[axOf(q)];const n=S.id
 function confirmAns(){const q=qById(S.ids[S.i]);const o=q.o[U.sel];const okIdx=q.o.findIndex(x=>x[1]==="ok");
  const rec={id:Date.now().toString(36)+"-"+q.id,q:q.id,t:q.t,ax:axOf(q),ok:o[1]==="ok",trap:o[1],conf:U.conf,elimOk:U.struck.has(okIdx),ch:U.sel,mode:S.mode,ts:Date.now()};
  S.res.push(rec);U.done=true;saveRec(rec);if(S.fb==="end")nextQ();else render()}
-function nextQ(){S.i++;if(S.i>=S.ids.length){S.finished=true;render();return}newU();render();window.scrollTo({top:0})}
+function nextQ(){S.i++;if(S.i>=S.ids.length){if(S.disc&&S.disc.length){S.inDisc=true;S.di=0;render();window.scrollTo({top:0});return}S.finished=true;render();return}newU();render();window.scrollTo({top:0})}
 function vResult(){const res=S.res;const ok=res.filter(r=>r.ok).length;const wrong=res.filter(r=>!r.ok);
  const traps={};wrong.forEach(r=>{if(TRAP[r.trap])traps[r.trap]=(traps[r.trap]||0)+1});const top=Object.entries(traps).sort((a,b)=>b[1]-a[1])[0];
- return `<div class="card pop"><h2 style="font-size:30px">${esc(S.title)}: ${ok} de ${res.length} (${pct(ok,res.length)}%)</h2>
+ return `<div class="card pop"><h2 style="font-size:30px">${esc(S.title)}: ${ok} de ${res.length}${S.disc&&S.disc.length?" objetivas":""} (${pct(ok,res.length)}%)</h2>
  ${S.timeout?`<div class="warn" role="status"><b>O tempo acabou.</b> Você respondeu ${res.length} de ${S.ids.length} questões; as que ficaram sem resposta não entram na nota.</div>`:""}${S.fb==="end"?`<p class="note">Tempo: ${fmtT(S.timeout?S.limit:Date.now()-S.start)}${S.limit&&!S.timeout?" de "+fmtT(S.limit):""}</p>`:""}
  ${top?`<p>Armadilha que mais pegou você aqui: <b>${esc(TRAP[top[0]].n)}</b> (${top[1]}×). ${esc(TRAP[top[0]].tip)}</p>`:(res.length?"<p>Nenhum erro. Excelente!</p>":"")}
  <div class="row"><button class="btn" data-act="start" data-mode="review" ${dueReview().length?"":"disabled"}>Refazer erros agora</button><button class="btn alt" data-act="quit">Voltar</button></div></div>
- ${wrong.length?`<h3 style="font-size:20px;margin:22px 0 6px">Correção das que você errou</h3>${wrong.map(errDetail).join("")}`:""}`}
+ ${wrong.length?`<h3 style="font-size:20px;margin:22px 0 6px">Correção das que você errou</h3>${wrong.map(errDetail).join("")}`:""}${discResult()}`}
 function errDetail(r){const q=qById(r.q);if(!q)return"";const right=q.o.find(o=>o[1]==="ok");
  const chosen=Number.isInteger(r.ch)&&q.o[r.ch]?[q.o[r.ch]]:q.o.filter(o=>o[1]===r.trap);
  return `<details><summary>${esc(q.q)}</summary><p><span class="pill">${esc(TOP[q.t])}</span> <span class="pill">${esc(CONF[r.conf]||"")}</span></p>
@@ -364,9 +398,9 @@ function vAjustes(){const t=lsGet("tema","auto");const c=pomoCfg();
  return `${ph("Ajustes","Tema, pomodoro, agenda e módulo.","var(--c-bear)","lua")}
  <div class="set"><h3>Tema</h3><div class="seg" role="group" aria-label="Tema">${[["auto","Automático","segue o sistema"],["light","Claro","céu de dia"],["dark","Escuro","céu de noite"]].map(([k,n,d])=>`<button data-act="theme" data-v="${k}" aria-pressed="${t===k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div></div>
  <div class="set"><h3>Pomodoro</h3><div class="nums">
- ${[["foco","Foco",5,90],["pausa","Pausa curta",1,30],["longa","Pausa longa",5,60],["ciclo","Pausa longa a cada",2,8]].map(([k,n,mi,ma])=>`<label><span>${n}</span><span class="numw"><input type="number" min="${mi}" max="${ma}" data-pc="${k}" value="${c[k]}"><em>${k==="ciclo"?"focos":"min"}</em></span></label>`).join("")}</div>
- <label class="row" style="margin-top:10px"><input type="checkbox" id="pomoSom" ${c.som?"checked":""} style="width:22px;height:22px"> Tocar um sino quando o tempo acabar</label></div>
- <div class="set"><h3>Animação do pomodoro</h3><div class="seg" role="group" aria-label="Animação do pomodoro">${Object.entries(PomoCena.KINDS).map(([k,n])=>`<button data-act="pomoanim" data-v="${k}" aria-pressed="${PomoCena.kind(c.anim)===k}"><b>${n}</b><span>${PomoCena.DESC[k]}</span></button>`).join("")}</div></div>
+ ${[["foco","Foco",5,90],["pausa","Pausa curta",1,30],["longa","Pausa longa",5,60],["ciclo","Pausa longa a cada",2,8]].map(([k,n,mi,ma])=>`<label><span>${n}</span><span class="numw"><input type="number" min="${mi}" max="${ma}" data-pc="${k}" value="${c[k]}"${P.run?" disabled":""}><em>${k==="ciclo"?"focos":"min"}</em></span></label>`).join("")}</div>
+ <label class="row" style="margin-top:10px"><input type="checkbox" id="pomoSom" ${c.som?"checked":""}${P.run?" disabled":""} style="width:22px;height:22px"> Tocar um sino quando o tempo acabar</label>${P.run?`<p class="note" role="status">O pomodoro está rodando. Pause-o para mudar estas opções.</p>`:""}</div>
+ <div class="set"><h3>Animação do pomodoro</h3><div class="seg" role="group" aria-label="Animação do pomodoro">${Object.entries(PomoCena.KINDS).map(([k,n])=>`<button data-act="pomoanim" data-v="${k}" aria-pressed="${PomoCena.kind(c.anim)===k}"${P.run?" disabled":""}><b>${n}</b><span>${PomoCena.DESC[k]}</span></button>`).join("")}</div></div>
  <div class="set"><h3>Simulado completo</h3>${M.duracaoCompleto!=null?`<p class="note">Este módulo define o limite: ${+M.duracaoCompleto>0?M.duracaoCompleto+" minutos":"sem limite"}.</p>`:`<div class="nums"><label><span>Limite de tempo</span><span class="numw"><input type="number" min="0" max="240" id="fullMin" value="${lsGet("full-min",90)}"><em>min</em></span></label></div><p class="note">0 = sem limite. Ao acabar o tempo, o simulado é encerrado e só valem as questões já respondidas. Ajuste para a duração real da sua prova.</p>`}</div>
  <div class="set"><h3>Agenda</h3>${calBar()}<p class="note">A página lê os eventos da semana da prova para mostrar o que já está marcado, avisar quando algo choca com um bloco de estudo e criar o evento quando você toca em "Pôr na agenda". Ela nunca apaga nem altera eventos.</p>${IN_CLAUDE?"":`<p class="note" style="margin-top:12px">Fora do Claude, a agenda usa o login do Google direto no seu navegador. O acesso dura cerca de 1 hora, fica só na memória da página e nunca passa pelo servidor do site. Pede-se só leitura; a permissão para criar eventos só aparece quando você toca em "Pôr na agenda".</p>
  <div class="row" style="flex-wrap:wrap;gap:8px;align-items:flex-end"><label style="flex:1;min-width:220px"><span class="note" style="display:block">ID de cliente do Google (público, não é senha)</span><input type="text" id="gcalId" value="${esc(GCAL.id())}" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false" style="width:100%"></label>
@@ -392,6 +426,7 @@ function modCheck(m){if(!m||typeof m!=="object"||Array.isArray(m))return"O arqui
  for(const k of Object.keys(m.topicos))if(!m.eixos[k.split("-")[0]])return`O assunto ${k} começa com um eixo que não existe em eixos.`;
  if(m.dias!=null){if(!Array.isArray(m.dias))return"O campo dias precisa ser uma lista.";for(const d of m.dias){if(!d||typeof d.d!=="string"||!/^\d{4}-\d\d-\d\d$/.test(d.d)||typeof d.l!=="string"||typeof d.dd!=="string"||!Array.isArray(d.b))return"Cada dia de dias precisa de d (AAAA-MM-DD), l, dd e uma lista b de blocos.";for(const b of d.b)if(!Array.isArray(b)||b.length<3||b.slice(0,3).some(x=>typeof x!=="string")||(b[4]!=null&&!Array.isArray(b[4])))return`Um bloco do dia ${d.d} está incompleto: use [horário, tipo, título, descrição, assuntos].`}}
  if(m.resumos!=null&&(typeof m.resumos!=="object"||Array.isArray(m.resumos)))return"O campo resumos precisa ser um objeto com um resumo por assunto.";
+ if(m.discursivas!=null){if(!Array.isArray(m.discursivas))return"O campo discursivas precisa ser uma lista.";for(const d of m.discursivas){if(!d||typeof d.id!=="string"||typeof d.q!=="string"||typeof d.modelo!=="string"||!m.topicos[d.t]||!Array.isArray(d.criterios)||!d.criterios.length||!d.criterios.every(c=>typeof c==="string"))return`A discursiva ${d&&d.id||"?"} precisa de id, t (assunto que existe em topicos), q, modelo e criterios (lista de textos).`}}
  if(MODS[m.id]&&!MODS[m.id].importado)return`Já existe um módulo do site com o id "${m.id}". Troque o id no arquivo.`;
  return""}
 function modImport(file){const fr=new FileReader();fr.onload=()=>{let m;try{m=JSON.parse(fr.result)}catch(e){modMsg="Esse arquivo não é um JSON válido.";render();return}
@@ -418,33 +453,34 @@ const pSave=()=>lsSet("pomo",P);
 const pLeft=()=>P.run?Math.max(0,P.end-Date.now()):P.left;
 let actx=null;
 function chime(){if(!pomoCfg().som)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[659,784,1047].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;const t=actx.currentTime+i*.22;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.65)})}catch(e){}}
-function pomoStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}P.end=Date.now()+P.left;P.run=true;pSave();paintPomo()}
-function pomoPause(){P.left=pLeft();P.run=false;pSave();paintPomo()}
-function pomoSet(ph){P={ph,run:false,end:0,left:pomoCfg()[ph]*6e4,done:P.done};pSave();paintPomo()}
+function pomoStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}P.end=Date.now()+P.left;P.run=true;pSave();paintPomo();rerenderLock()}
+function pomoPause(){P.left=pLeft();P.run=false;pSave();paintPomo();rerenderLock()}
+function rerenderLock(){if((location.hash.slice(1)||"hoje")==="ajustes")render()}
+function pomoSet(ph){P={ph,run:false,end:0,left:pomoCfg()[ph]*6e4,done:P.done};pSave();paintPomo();rerenderLock()}
 function pomoFinish(skip){const c=pomoCfg();let msg;
  if(P.ph==="foco"){if(!skip){const L=pomoLog();const d=todayStr();L[d]=L[d]||{n:0,min:0};L[d].n++;L[d].min+=c.foco;lsSet(K("pomolog"),L);cloudSet("pomodoros",d,{d,n:L[d].n,min:L[d].min})}
   P.done=(P.done||0)+1;const nx=P.done%c.ciclo===0?"longa":"pausa";msg=skip?"Foco pulado.":`Foco concluído! Hora da ${PH[nx].toLowerCase()}.`;P={ph:nx,run:false,end:0,left:c[nx]*6e4,done:P.done}}
  else{msg=skip?"Pausa pulada.":"Pausa acabou. Bora para mais um foco?";P={ph:"foco",run:false,end:0,left:c.foco*6e4,done:P.done}}
  pSave();if(!skip)chime();const live=$("#pomoLive");if(live)live.textContent=msg;$("#pomoMsg")&&($("#pomoMsg").textContent=msg);
  if(!skip){$("#pomo").classList.add("ding");setTimeout(()=>$("#pomo").classList.remove("ding"),2400)}
- paintPomo();if((location.hash.slice(1)||"hoje")==="hoje")render()}
+ paintPomo();if(["hoje","ajustes"].includes(location.hash.slice(1)||"hoje"))render()}
 function paintPomo(){const l=pLeft();const mm=Math.floor(l/6e4),ss=Math.floor(l%6e4/1e3);const txt=pad(mm)+":"+pad(ss);
  const c=pomoCfg();const tot=c[P.ph]*6e4;
  $("#pomoT").textContent=txt;$("#pomoPh").textContent=PH[P.ph];$("#pomo").dataset.ph=P.ph;$("#pomo").classList.toggle("run",P.run);
  const big=$("#pomoBig");if(big){big.textContent=txt;$("#pomoBar").style.width=(100-pct(l,tot))+"%";
   const st=$("#pomoStage");if(st)PomoCena.paint(st,tot?1-l/tot:0);
   $("#pomoGo").textContent=P.run?"Pausar":(l<tot?"Continuar":"Começar");
-  document.querySelectorAll("[data-pph]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pph===P.ph));
+  document.querySelectorAll("[data-pph]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.pph===P.ph);b.disabled=P.run});
   const L=pomoLog()[todayStr()]||{n:0,min:0};$("#pomoDots").innerHTML=Array.from({length:c.ciclo},(_,i)=>`<i class="${i<(P.done%c.ciclo)?"on":""}"></i>`).join("")+`<span class="note">Hoje: ${L.n} ${L.n===1?"pomodoro":"pomodoros"} · ${L.min} min de foco</span>`}
  document.title=P.run?`${txt} · ${PH[P.ph]} — ${BASE_TITLE}`:BASE_TITLE}
 function buildPomo(){$("#pomoPanel").innerHTML=`<div class="pp-head">${bear("var(--c-pink)","relogio","mini")}<div><h3>Pomodoro</h3><p class="note">${pomoCfg().foco} min de foco, ${pomoCfg().pausa} de pausa.</p></div><button class="pp-x" data-pact="close" aria-label="Fechar pomodoro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
- <div class="seg sm" role="group" aria-label="Fase">${Object.entries(PH).map(([k,v])=>`<button data-pph="${k}" aria-pressed="${P.ph===k}">${v}</button>`).join("")}</div>
+ <div class="seg sm" role="group" aria-label="Fase">${Object.entries(PH).map(([k,v])=>`<button data-pph="${k}" aria-pressed="${P.ph===k}"${P.run?" disabled":""}>${v}</button>`).join("")}</div>
  ${PomoCena.html(pomoCfg().anim)}<div class="pp-big" id="pomoBig" aria-hidden="true"></div><div class="pp-bar"><i id="pomoBar"></i></div>
  <div class="row" style="justify-content:center"><button class="btn" id="pomoGo" data-pact="go"></button><button class="btn alt" data-pact="reset">Zerar</button><button class="btn alt" data-pact="skip">Pular</button></div>
  <div class="pp-dots" id="pomoDots"></div><p class="note" id="pomoMsg" style="text-align:center;margin:6px 0 0"></p>`;paintPomo()}
 $("#pomoBtn").addEventListener("click",()=>{const p=$("#pomoPanel");const open=p.hidden;p.hidden=!open;$("#pomoBtn").setAttribute("aria-expanded",open);if(open){buildPomo();$("#pomoGo").focus()}});
 $("#pomoPanel").addEventListener("click",e=>{const b=e.target.closest("[data-pact],[data-pph]");if(!b)return;
- if(b.dataset.pph){pomoSet(b.dataset.pph);return}
+ if(b.dataset.pph){if(!P.run)pomoSet(b.dataset.pph);return}
  const a=b.dataset.pact;if(a==="go")P.run?pomoPause():pomoStart();else if(a==="reset")pomoSet(P.ph);else if(a==="skip")pomoFinish(true);else if(a==="close"){$("#pomoPanel").hidden=true;$("#pomoBtn").setAttribute("aria-expanded","false");$("#pomoBtn").focus()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pomoPanel").hidden){$("#pomoPanel").hidden=true;$("#pomoBtn").setAttribute("aria-expanded","false");$("#pomoBtn").focus()}});
 setInterval(()=>{if(P.run&&pLeft()<=0)pomoFinish(false);else if(P.run)paintPomo();if(S&&S.limit&&!S.finished&&Date.now()-S.start>=S.limit){S.finished=true;S.timeout=true;render();return}const c=$("#clock");if(c&&S)c.textContent=S.limit?"restam "+fmtT(Math.max(0,S.limit-(Date.now()-S.start))):fmtT(Date.now()-S.start)},500);
@@ -453,7 +489,7 @@ setInterval(()=>{if(P.run&&pLeft()<=0)pomoFinish(false);else if(P.run)paintPomo(
 function render(){const h=location.hash.slice(1)||"hoje";
  {const ok=[...document.querySelectorAll("#tabs a")].map(a=>a.getAttribute("href").slice(1));const cur=ok.includes(h)?h:"hoje";document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+cur?"page":"false"))}
  {const tb=$("#tabs"),c=tb&&tb.querySelector("[aria-current=page]");if(c){const r=c.getBoundingClientRect(),t=tb.getBoundingClientRect();tb.scrollLeft+=r.left-t.left-(t.width-r.width)/2}}
- if(h==="simulado")app.innerHTML=S?(S.finished?vResult():vQuestion()):vModes();
+ if(h==="simulado")app.innerHTML=S?(S.finished?vResult():(S.inDisc?vDisc():vQuestion())):vModes();
  else if(h==="cronograma")app.innerHTML=vCron();
  else if(h==="resumos"){const y=window.scrollY;const foc=document.activeElement&&document.activeElement.id==="rq";app.innerHTML=vResumos();if(foc){const i=$("#rq");i.focus();i.setSelectionRange(i.value.length,i.value.length)}window.scrollTo(0,y)}
  else if(h==="erros")app.innerHTML=vErros();
@@ -462,7 +498,7 @@ function render(){const h=location.hash.slice(1)||"hoje";
  else app.innerHTML=vHoje();
  paintSync()}
 app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
- if(a==="start"){if(b.dataset.mode==="full"&&!confirm("Começar o simulado completo (45 questões)? A correção só aparece no final e o tempo corre sem pausa"+(fullLimit()?" (limite de "+Math.round(fullLimit()/60000)+" min; ao acabar, o simulado é encerrado).":".")))return;startSession(b.dataset.mode,b.dataset.t||"");}
+ if(a==="start"){if(b.dataset.mode==="full"&&!confirm("Começar o simulado completo ("+fullDesc()+")? A correção só aparece no final e o tempo corre sem pausa"+(fullLimit()?" (limite de "+Math.round(fullLimit()/60000)+" min; ao acabar, o simulado é encerrado).":".")))return;startSession(b.dataset.mode,b.dataset.t||"");}
  else if(a==="day"){selDay=b.dataset.d;render()}
  else if(a==="reveal"){U.rev=true;render()}
  else if(a==="sel"){U.sel=+b.dataset.i;U.struck.delete(U.sel);render()}
@@ -470,14 +506,15 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b
  else if(a==="conf"){U.conf=b.dataset.c;render()}
  else if(a==="confirm")confirmAns();
  else if(a==="next")nextQ();
- else if(a==="quit"){if(S&&S.i>0&&S.i<S.ids.length&&!confirm("Sair do simulado? As respostas já confirmadas ficam salvas."))return;S=null;render()}
+ else if(a==="discnext"){const ta=$("#discTxt");if(ta)saveDiscText(ta);if(S.di>=S.disc.length-1){S.finished=true;S.inDisc=false}else{S.di++}render();window.scrollTo({top:0})}
+ else if(a==="quit"){if(inProgress()&&!confirm("Sair do simulado? As respostas já confirmadas ficam salvas."))return;S=null;render()}
  else if(a==="ropen"){const t=b.dataset.t;resOpen=resOpen===t?null:t;$("#rlist").innerHTML=resList();const el=$("#rt-"+t);if(el&&resOpen)el.scrollIntoView({block:"nearest"});const nb=document.querySelector(`[data-act="ropen"][data-t="${t}"]`);nb&&nb.focus()}
  else if(a==="flip"){const k=b.dataset.k;flipped.has(k)?flipped.delete(k):flipped.add(k);$("#rlist").innerHTML=resList();const nb=document.querySelector(`[data-k="${k}"]`);nb&&nb.focus()}
  else if(a==="flipall"){const t=b.dataset.t;const ks=RES[t].conceitos.map((_,i)=>t+":c"+i);const all=ks.every(k=>flipped.has(k));ks.forEach(k=>all?flipped.delete(k):flipped.add(k));$("#rlist").innerHTML=resList()}
  else if(a==="rst"){setRS(b.dataset.t,b.dataset.v);render()}
  else if(a==="rfilt"){resFilt=b.dataset.e;render()}
  else if(a==="goresumo"){resOpen=b.dataset.t;resFilt="all";resQ="";S=null;location.hash="resumos";setTimeout(()=>{const el=$("#rt-"+resOpen);el&&el.scrollIntoView({block:"start"})},30)}
- else if(a==="pomoanim"){const c=pomoCfg();c.anim=PomoCena.kind(b.dataset.v);lsSet("pomo-cfg",c);render();if(!$("#pomoPanel").hidden)buildPomo()}
+ else if(a==="pomoanim"){if(P.run)return;const c=pomoCfg();c.anim=PomoCena.kind(b.dataset.v);lsSet("pomo-cfg",c);render();if(!$("#pomoPanel").hidden)buildPomo()}
  else if(a==="theme"){setTheme(b.dataset.v);render()}
  else if(a==="syncon"){const v=($("#syncCode").value||"").trim();const m=$("#syncMsg");if(!v){m.textContent="Digite o código.";return}b.disabled=true;m.textContent="Conferindo…";syncPing(v).then(r=>{b.disabled=false;
   if(r==="ok"){lsSet("sync-code",v);location.reload()}
@@ -491,12 +528,14 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b
  else if(a==="modtpl")modTemplate();
  else if(a==="modrm"){if(confirm(`Remover o ${M.nome} deste navegador? As respostas dele continuam guardadas, caso você importe de novo.`)){lsSet("modulos-importados",lsGet("modulos-importados",[]).filter(x=>x&&x.id!==M.id));localStorage.removeItem("modulo-ativo");location.hash="ajustes";location.reload()}}
  else if(a==="caladd")calAdd(b.dataset.d,+b.dataset.i)});
-app.addEventListener("input",e=>{if(e.target.id==="rq"){resQ=e.target.value;$("#rlist").innerHTML=resList()}});
+function saveDiscText(ta){const id=ta.dataset.d;S.dans[id]=Object.assign(S.dans[id]||{},{text:ta.value});if(ta.value.trim()){const L=discLog();L[id]=Object.assign(L[id]||{},{ts:Date.now(),text:ta.value.slice(0,4000)});lsSet(K("disc"),L)}}
+app.addEventListener("input",e=>{if(e.target.id==="rq"){resQ=e.target.value;$("#rlist").innerHTML=resList()}else if(e.target.id==="discTxt"&&S&&S.inDisc)saveDiscText(e.target)});
 app.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset&&t.dataset.dc){const id=t.dataset.dc,i=+t.dataset.i,L=discLog();const cur=new Set((L[id]&&L[id].got)||[]);t.checked?cur.add(i):cur.delete(i);L[id]=Object.assign(L[id]||{ts:Date.now()},{got:[...cur].sort()});lsSet(K("disc"),L);const d=DISC.find(x=>x.id===id);const o=$("#dsum-"+id);if(o&&d)o.textContent=cur.size+" de "+d.criterios.length+" pontos cobertos";return}
  if(t.id==="cov"){cover=t.checked;lsSet(K("cover"),cover)}
- else if(t.dataset.pc){const c=pomoCfg();const v=Math.round(+t.value);if(v>=+t.min&&v<=+t.max){c[t.dataset.pc]=v;lsSet("pomo-cfg",c);if(!P.run&&t.dataset.pc===P.ph)pomoSet(P.ph)}else t.value=c[t.dataset.pc]}
+ else if(t.dataset.pc){if(P.run){render();return}const c=pomoCfg();const v=Math.round(+t.value);if(v>=+t.min&&v<=+t.max){c[t.dataset.pc]=v;lsSet("pomo-cfg",c);if(!P.run&&t.dataset.pc===P.ph)pomoSet(P.ph)}else t.value=c[t.dataset.pc]}
  else if(t.id==="fullMin"){const raw=String(t.value).trim(),v=Math.round(+raw);if(raw!==""&&v>=0&&v<=240){lsSet("full-min",v);t.value=v}else t.value=lsGet("full-min",90)}
- else if(t.id==="pomoSom"){const c=pomoCfg();c.som=t.checked;lsSet("pomo-cfg",c)}
+ else if(t.id==="pomoSom"){if(P.run){render();return}const c=pomoCfg();c.som=t.checked;lsSet("pomo-cfg",c)}
  else if(t.id==="modSel"){lsSet("modulo-ativo",t.value);location.hash="hoje";location.reload()}
  else if(t.id==="modImp"&&t.files&&t.files[0])modImport(t.files[0])});
 $("#themeBtn").addEventListener("click",()=>{setTheme(themeNow()==="dark"?"light":"dark");if(location.hash==="#ajustes")render()});

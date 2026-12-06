@@ -22,6 +22,16 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".js"))) {
         for (const o of q.o) assert.ok(TIPOS.has(o[1]) && o[0] && o[2], q.id);
       }
     });
+    test(`${id}: discursivas (se houver) têm assunto, enunciado, referência e critérios`, () => {
+      const ids = new Set();
+      for (const d of m.discursivas || []) {
+        assert.ok(d.id && !ids.has(d.id), "id repetido ou vazio"); ids.add(d.id);
+        assert.ok(m.topicos[d.t], "assunto inexistente em " + d.id);
+        assert.ok(d.q && d.modelo, d.id);
+        assert.ok(Array.isArray(d.criterios) && d.criterios.length >= 2 && d.criterios.every((c) => typeof c === "string" && c), d.id);
+      }
+      if (m.id === "m8") assert.ok((m.discursivas || []).length >= 4, "o simulado completo precisa de discursivas para sortear 2 de eixos diferentes");
+    });
     test(`${id}: os pesos dos eixos somam 1`, () => {
       const soma = Object.values(m.eixos).reduce((a, e) => a + e.w, 0);
       assert.ok(Math.abs(soma - 1) < 1e-9, String(soma));
