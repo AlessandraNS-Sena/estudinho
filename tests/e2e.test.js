@@ -39,7 +39,7 @@ async function startAll() {
 
   profile = fs.mkdtempSync(path.join(os.tmpdir(), "estudinho-e2e-"));
   const port = 9300 + Math.floor(Math.random() * 500);
-  chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+  chrome = spawn(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", ...(process.env.CI ? ["--no-sandbox"] : []),
     `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=420,900", "about:blank"], { stdio: "ignore" });
   let target;
   for (let i = 0; i < 60 && !target; i++) {
@@ -101,6 +101,12 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
       await waitFor("!!document.querySelector('main h2')", "título da aba " + h);
       assert.ok((await text()).length > 40, "aba " + h + " vazia");
     }
+    const grupos = await ev("[...document.querySelectorAll('#tabs .grp')].map(g=>g.getAttribute('aria-label')+':'+[...g.children].map(a=>a.getAttribute('href')).join(','))");
+    assert.deepStrictEqual(grupos, ["Planejar:#cronograma", "Praticar:#simulado,#erros", "Aprender:#resumos,#tecnica"]);
+    await ev("location.hash='tecnica';1");
+    await waitFor("!!document.querySelector('[data-act=pomoopen]')", "atalho do pomodoro");
+    await click("[data-act=pomoopen]");
+    assert.ok(await ev("!document.getElementById('pomoPanel').hidden"), "painel do pomodoro abriu");
     assert.deepStrictEqual(pageErrors, []);
   });
 

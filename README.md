@@ -45,6 +45,10 @@ The exam is multiple choice across five areas (Math, UX, Computing, Business and
 | NFR-05 | Accessible | Labelled buttons and inputs, an `aria-live` region for the timer, keyboard support, light and dark themes, reduced-motion support |
 | NFR-06 | Zero cost and no build step | Static files plus one serverless function on Vercel's free tier and Upstash Redis's free tier |
 
+## Navigation
+
+The tabs are grouped by what the student is doing, with the same URLs as before (`#hoje`, `#cronograma`, `#simulado`, `#erros`, `#resumos`, `#tecnica`, `#ajustes`): **Hoje** (where to start), **Planejar** (Cronograma), **Praticar** (Simulados, Meus erros), **Aprender** (Resumos, Técnica) and **Ajustes**. Técnica links to the Pomodoro, which stays in one place (the floating button).
+
 ## Architecture
 
 ```
@@ -74,7 +78,7 @@ Automated tests (`node --test tests/*.test.js`, no dependencies) cover the API (
 ## Trade-offs and next steps
 
 - **Shared secret instead of accounts.** It is enough for a single user and keeps the stack tiny. For more users, I would add real authentication and a key per user.
-- **No CI yet.** The tests run locally with `node --test tests/*.test.js`; wiring them to run on every push is the next step. Cloud sync is not covered end to end, only its merge rules.
+- **CI runs the tests** on every push and pull request (`.github/workflows/test.yml`, Node 22 and the Chrome on the GitHub runner). Cloud sync is not covered end to end, only its merge rules.
 - **Last write wins** for summary status. That is fine for one person on two devices, but not for collaboration.
 - **Content is hand-written.** The question bank (82 questions) and the 20 summaries were written by hand for this module, so a new module needs its own data file.
 

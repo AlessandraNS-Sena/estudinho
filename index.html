@@ -56,6 +56,7 @@ svg .ht{fill:var(--c-pink);stroke:var(--outline);stroke-width:1.8;stroke-linejoi
 .sky .sp{fill:light-dark(#ffffff,#EFE8E0)}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(4vw,16px));padding:4px max(4vw,16px);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;display:flex;align-items:center;color:var(--ink);text-decoration:none;padding:8px 18px;border:2px solid transparent;border-radius:99px;font-family:Fredoka,Nunito,sans-serif;font-weight:500;font-size:17px;min-height:44px;transition:background-color .15s,border-color .15s}
+.tabs .grp{display:flex;gap:6px;flex:none}.tabs .sep{flex:none;width:2px;height:24px;align-self:center;border-radius:2px;background:var(--line);margin:0 2px}
 .tabs a:hover{background:light-dark(rgb(255 255 255 / .55),rgb(255 255 255 / .1))}
 .tabs a[aria-current=page],.tabs a[aria-current=page]:hover{background:light-dark(#ffffff,var(--c-mauve));color:#203F9A;border-color:var(--outline);font-weight:600;box-shadow:0 3px 10px light-dark(rgb(32 63 154 / .18),rgb(0 0 0 / .4))}
 main{max-width:980px;margin:0 auto;padding:12px max(4vw,16px) 72px}
@@ -271,7 +272,7 @@ main{padding-bottom:110px}
 <h1 id="mtitle">Módulo 8: plano e simulados</h1>
 <p id="msub">Prova na sexta, 11/12, às 14h.</p>
 <div class="navrow"><nav class="tabs" id="tabs" aria-label="Seções">
-<a href="#hoje">Hoje</a><a href="#cronograma">Cronograma</a><a href="#simulado">Simulados</a><a href="#resumos">Resumos</a><a href="#erros">Meus erros</a><a href="#tecnica">Técnica</a><a href="#ajustes" class="gear">Ajustes</a>
+<a href="#hoje">Hoje</a><span class="sep" aria-hidden="true"></span><span class="grp" role="group" aria-label="Planejar"><a href="#cronograma">Cronograma</a></span><span class="sep" aria-hidden="true"></span><span class="grp" role="group" aria-label="Praticar"><a href="#simulado">Simulados</a><a href="#erros">Meus erros</a></span><span class="sep" aria-hidden="true"></span><span class="grp" role="group" aria-label="Aprender"><a href="#resumos">Resumos</a><a href="#tecnica">Técnica</a></span><span class="sep" aria-hidden="true"></span><a href="#ajustes" class="gear">Ajustes</a>
 </nav><button class="ibtn" id="themeBtn" type="button"></button></div>
 </div></header>
 <main id="app" tabindex="-1"><p class="note">Carregando…</p></main>
@@ -550,7 +551,8 @@ function vTecnica(){return `${ph('Como fugir da "quase certa"',"",  "var(--c-lem
  <li><b>Marque sua certeza.</b> Errar com "tenho certeza" mostra um conceito trocado na cabeça. Esses vão primeiro na revisão.</li></ol>
  <h3 style="font-size:20px;margin-top:20px">As cinco armadilhas</h3>
  ${Object.values(TRAP).map(t=>`<div class="trap"><h3>${esc(t.n)}</h3><p style="margin:4px 0">${esc(t.d)}</p><p class="note" style="margin:0">${esc(t.tip)}</p></div>`).join("")}
- ${M.notaIntercalado?`<h3 style="font-size:20px;margin-top:20px">Por que intercalado</h3><p>${esc(M.notaIntercalado)}</p>`:""}`}
+ ${M.notaIntercalado?`<h3 style="font-size:20px;margin-top:20px">Por que intercalado</h3><p>${esc(M.notaIntercalado)}</p>`:""}
+ <h3 style="font-size:20px;margin-top:20px">Estude em blocos</h3><p>Alterne ${pomoCfg().foco} minutos de foco com pausas curtas. O mesmo cronômetro fica no botão flutuante, em qualquer aba.</p><p><button class="btn alt" data-act="pomoopen" type="button">Abrir o pomodoro</button></p>`}
 
 /* ---------- resumos ---------- */
 const STS={confuso:"Ainda confuso",quase:"Quase lá",domino:"Domino"};
@@ -674,6 +676,7 @@ setInterval(()=>{if(P.run&&pLeft()<=0)pomoFinish(false);else if(P.run)paintPomo(
 /* ---------- roteamento e eventos ---------- */
 function render(){const h=location.hash.slice(1)||"hoje";
  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h?"page":"false"));
+ {const tb=$("#tabs"),c=tb&&tb.querySelector("[aria-current=page]");if(c){const r=c.getBoundingClientRect(),t=tb.getBoundingClientRect();tb.scrollLeft+=r.left-t.left-(t.width-r.width)/2}}
  if(h==="simulado")app.innerHTML=S?(S.finished?vResult():vQuestion()):vModes();
  else if(h==="cronograma")app.innerHTML=vCron();
  else if(h==="resumos"){const y=window.scrollY;const foc=document.activeElement&&document.activeElement.id==="rq";app.innerHTML=vResumos();if(foc){const i=$("#rq");i.focus();i.setSelectionRange(i.value.length,i.value.length)}window.scrollTo(0,y)}
@@ -704,6 +707,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b
   else m.textContent=r==="codigo"?"Código errado. Confira e tente de novo.":r==="desligado"?"O código está certo, mas o banco ainda não foi ligado na Vercel.":"Não consegui falar com o servidor agora. Tente de novo em instantes."})}
  else if(a==="syncoff"){localStorage.removeItem("sync-code");location.reload()}
  else if(a==="calask")calAsk();
+ else if(a==="pomoopen"){if($("#pomoPanel").hidden)$("#pomoBtn").click();else $("#pomoGo").focus()}
  else if(a==="modtpl")modTemplate();
  else if(a==="modrm"){if(confirm(`Remover o ${M.nome} deste navegador? As respostas dele continuam guardadas, caso você importe de novo.`)){lsSet("modulos-importados",lsGet("modulos-importados",[]).filter(x=>x&&x.id!==M.id));localStorage.removeItem("modulo-ativo");location.hash="ajustes";location.reload()}}
  else if(a==="caladd")calAdd(b.dataset.d,+b.dataset.i)});
