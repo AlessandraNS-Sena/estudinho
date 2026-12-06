@@ -610,8 +610,10 @@ function modCheck(m){if(!m||typeof m!=="object"||Array.isArray(m))return"O arqui
  if(!Array.isArray(m.questoes)||!m.questoes.length)return"Falta a lista de questoes.";
  for(const q of m.questoes){if(!q||typeof q.id!=="string"||typeof q.q!=="string"||!m.topicos[q.t]||!Array.isArray(q.o)||q.o.length<2)return`A questão ${q&&q.id||"?"} está incompleta ou usa um assunto que não existe em topicos.`;
   if(q.o.filter(o=>Array.isArray(o)&&o[1]==="ok").length!==1)return`A questão ${q.id} precisa de exatamente uma alternativa "ok".`;
-  if(!q.o.every(o=>Array.isArray(o)&&typeof o[0]==="string"&&["ok","viz","par","inv","abs","ctx"].includes(o[1])))return`A questão ${q.id} tem uma alternativa com tipo inválido (use ok, viz, par, inv, abs ou ctx).`}
+  if(!q.o.every(o=>Array.isArray(o)&&typeof o[0]==="string"&&typeof o[2]==="string"&&["ok","viz","par","inv","abs","ctx"].includes(o[1])))return`A questão ${q.id} tem uma alternativa com tipo inválido ou sem explicação (cada alternativa é [texto, tipo, explicação]; tipos: ok, viz, par, inv, abs ou ctx).`}
  for(const k of Object.keys(m.topicos))if(!m.eixos[k.split("-")[0]])return`O assunto ${k} começa com um eixo que não existe em eixos.`;
+ if(m.dias!=null){if(!Array.isArray(m.dias))return"O campo dias precisa ser uma lista.";for(const d of m.dias){if(!d||typeof d.d!=="string"||!/^\d{4}-\d\d-\d\d$/.test(d.d)||typeof d.l!=="string"||typeof d.dd!=="string"||!Array.isArray(d.b))return"Cada dia de dias precisa de d (AAAA-MM-DD), l, dd e uma lista b de blocos.";for(const b of d.b)if(!Array.isArray(b)||b.length<3||b.slice(0,3).some(x=>typeof x!=="string")||(b[4]!=null&&!Array.isArray(b[4])))return`Um bloco do dia ${d.d} está incompleto: use [horário, tipo, título, descrição, assuntos].`}}
+ if(m.resumos!=null&&(typeof m.resumos!=="object"||Array.isArray(m.resumos)))return"O campo resumos precisa ser um objeto com um resumo por assunto.";
  if(MODS[m.id]&&!MODS[m.id].importado)return`Já existe um módulo do site com o id "${m.id}". Troque o id no arquivo.`;
  return""}
 function modImport(file){const fr=new FileReader();fr.onload=()=>{let m;try{m=JSON.parse(fr.result)}catch(e){modMsg="Esse arquivo não é um JSON válido.";render();return}
