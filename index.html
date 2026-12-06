@@ -4,14 +4,250 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Plataforma de estudo para a prova do Módulo 8: cronograma, simulados com correção por tipo de armadilha, resumos interativos e pomodoro.">
-<meta name="theme-color" content="#FBF8F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1B45" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFDF7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1433" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website"><meta property="og:title" content="Estudinho"><meta property="og:description" content="Cronograma, simulados que mostram em qual armadilha você caiu, resumos interativos e pomodoro.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><title>Estudinho</title>
 <script src="theme-init.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="tailwind.config.js"></script>
+<style type="text/tailwindcss">
+@layer base{
+ :root{--tw-ready:1}
+ *,::before,::after{border-width:0;border-style:solid;border-color:currentColor}
+ *{@apply box-border min-w-0}
+ ::selection{@apply bg-chiclete text-tinta}
+ html{accent-color:var(--dpink);caret-color:var(--dpink);scrollbar-color:var(--c-mauve) var(--bg);-webkit-text-size-adjust:100%}
+ a{@apply text-violeta underline-offset-[3px] decoration-2}
+ body{@apply m-0 bg-fundo text-texto font-corpo text-[16px] leading-[1.6] overflow-x-clip}
+ h1,h2,h3{@apply font-titulo font-semibold leading-[1.12] m-0 text-balance}
+ h2{font-size:clamp(24px,3.2vw,30px)}
+ b,strong{@apply font-bold}
+ button{font:inherit;@apply cursor-pointer}
+ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{@apply outline outline-[3px] outline-offset-2 outline-rosa}
+ main{@apply max-w-[1280px] mx-auto pt-3 pb-[110px];padding-inline:max(4vw,16px)}
+ #app:focus,#app h2:focus{@apply outline-none}
+ table{@apply border-collapse w-full text-[15px]}
+ th,td{@apply text-left px-1.5 py-2 border-b-2 border-dotted border-linha}
+ th{@apply font-titulo font-semibold}
+ td.n{@apply text-right tabular-nums}
+ details{@apply border-t-2 border-dotted border-linha py-2.5}
+ summary{@apply cursor-pointer font-extrabold whitespace-pre-line py-1}
+ summary:hover{@apply text-violeta}
+ input[type=text],input[type=password]{font:inherit;@apply text-[16px] min-h-[44px] px-3 py-2 border-2 border-solid border-texto rounded-xl bg-cartao text-texto}
+ select{font:inherit;@apply font-bold text-texto bg-cartao border-2 border-solid border-linha rounded-[14px] px-3 py-2 min-h-[44px]}
+ textarea{font:inherit;@apply block w-full text-[16px] leading-normal min-h-[160px] px-3 py-2.5 border-2 border-solid border-contorno rounded-xl bg-cartao text-texto resize-y}
+ .sr{@apply absolute w-px h-px overflow-hidden whitespace-nowrap;clip:rect(0 0 0 0)}
+}
+@layer components{
+ /* céu com arco-íris */
+ .top{@apply relative text-texto pb-10;background:var(--sky)}
+ .wrap{@apply relative max-w-[1280px] mx-auto pt-[clamp(22px,3.5vw,36px)] pb-0;padding-inline:max(4vw,16px)}
+ .top .brand{@apply -mt-1.5 mb-1 -ml-1.5 leading-[0]}
+ .top .brand img{@apply block h-auto w-[clamp(128px,15vw,168px)]}
+ .top h1{@apply font-bold tracking-[-.01em] text-[clamp(30px,4.6vw,48px)];max-width:calc(100% - 320px)}
+ .top p{@apply mt-2.5 mb-[22px] font-semibold;color:var(--ld19);max-width:min(58ch,calc(100% - 320px))}
+ .sky{@apply absolute top-1 w-[320px] h-auto overflow-visible;right:max(4vw,16px)}
+ /* abas */
+ .tabs{@apply flex gap-1.5 overflow-x-auto}
+ .tabs a{@apply flex flex-none items-center text-texto no-underline px-[18px] py-2 border-2 border-solid border-transparent rounded-full font-titulo font-medium text-[17px] min-h-[44px] transition-colors duration-150}
+ .tabs .grp{@apply flex gap-1.5 flex-none}
+ .tabs .sep{@apply flex-none w-0.5 h-6 self-center rounded-sm bg-linha mx-0.5}
+ .tabs a:hover{background:var(--ld21)}
+ .tabs a[aria-current=page],.tabs a[aria-current=page]:hover{@apply text-tinta border-contorno font-semibold shadow-aba;background:var(--ld22)}
+ .tabs a.gear{@apply gap-1.5}
+ .navrow{@apply flex items-center gap-1.5}
+ .navrow .tabs{@apply flex-1 min-w-0 mr-0 pr-2}
+ .ibtn{@apply flex-none grid place-items-center w-11 h-11 rounded-full border-2 border-solid border-transparent text-texto cursor-pointer transition-colors duration-150;background:var(--ld33)}
+ .ibtn:hover{@apply border-contorno}
+ /* texto e rótulos */
+ .note{@apply text-[14px] text-suave}
+ .pill{@apply inline-block text-[13px] px-3 py-[3px] rounded-full bg-lilas text-tinta font-bold}
+ /* botões */
+ .btn{@apply border-2 border-solid border-contorno rounded-full px-5 py-2.5 min-h-[44px] bg-chiclete text-tinta font-extrabold shadow-btn transition duration-150}
+ .btn.alt{@apply bg-cartao text-texto shadow-none}
+ .btn.pink{@apply bg-chiclete}
+ .btn:hover:not(:disabled){@apply brightness-105 saturate-[1.1] -translate-y-px}
+ .btn:active:not(:disabled){@apply translate-y-px}
+ .btn.alt:hover:not(:disabled){@apply bg-sol text-tinta filter-none}
+ .btn:disabled{@apply opacity-45 cursor-not-allowed}
+ .btn.sm{@apply px-3.5 py-1.5 min-h-[36px] text-[14px] shadow-none}
+ .row{@apply flex flex-wrap gap-2.5 items-center}
+ /* cronograma */
+ .days{@apply flex gap-2 overflow-x-auto px-0.5 pt-1 pb-2 mt-1 mb-[18px]}
+ .days button{@apply flex-none border-2 border-solid border-linha bg-cartao text-texto rounded-bolha px-4 py-2 min-h-[44px] font-extrabold transition-colors duration-150}
+ .days button:hover{@apply border-violeta}
+ .days button[aria-pressed=true]{@apply bg-nuvem text-tinta border-contorno}
+ .days small{@apply block font-semibold text-[13px] opacity-85}
+ .blk{@apply grid grid-cols-[100px_minmax(0,1fr)] gap-3.5 py-3.5 border-t-2 border-dotted border-linha}
+ .blk time{@apply font-titulo font-semibold text-[16px] whitespace-nowrap text-azul tabular-nums pt-px}
+ .blk h3{@apply text-[18px] font-semibold}
+ .blk p{@apply mt-[3px] mb-0 text-[15px] text-suave}
+ .blk .k{@apply border-l-[6px] border-solid border-linha pl-3.5}
+ .k.estudo{@apply border-nuvem}.k.simulado{@apply border-chiclete}.k.revisao{@apply border-lilas}.k.prep{border-color:var(--ld25)}.k.comp,.k.fixo{@apply border-menta}
+ .blk .btn{@apply mt-2.5 px-4 py-[7px] min-h-[40px] text-[14px] shadow-none border-2 text-texto;background:var(--ld26);border-color:var(--ld27)}
+ .blk .btn:hover:not(:disabled){@apply bg-chiclete text-tinta border-contorno transform-none filter-none}
+ @media(pointer:coarse){.btn.sm,.blk .btn{@apply min-h-[44px]}}
+ .warn{@apply bg-whybg border-2 border-solid rounded-[20px] px-[18px] py-3.5 mb-[18px];border-color:var(--ld28)}
+ .calbar{@apply flex items-center flex-wrap gap-x-2.5 gap-y-2 text-[14px] text-suave bg-areia rounded-2xl px-3 py-2 mt-2 mb-3.5}
+ .calbar.on{@apply text-texto;background:var(--ld34)}
+ .calbar svg{@apply flex-none text-violeta}.calbar.on svg{@apply text-verde}
+ .calbar .btn{@apply ml-auto}
+ .chips{@apply flex flex-wrap gap-1.5 mt-2 mb-0}
+ .chip{@apply inline-flex items-center gap-[5px] text-[13px] font-bold px-2.5 py-[3px] rounded-full bg-areia text-texto border-2 border-solid border-transparent}
+ .chip.ok{@apply text-verde;background:var(--ld12)}
+ .chip.warnc{@apply bg-whybg font-semibold}
+ .chip.btnc{font-family:inherit;@apply border-linha bg-cartao cursor-pointer min-h-[32px]}
+ .chip.btnc:hover{@apply border-violeta}
+ .extra{@apply mt-[18px] mb-0 px-4 py-3.5 border-2 border-dashed border-linha rounded-[20px]}
+ .extra h3{@apply text-[17px] mb-1.5}
+ .ev{@apply grid grid-cols-[110px_1fr] gap-2.5 py-1 text-[15px]}
+ .ev time{@apply text-azul font-bold tabular-nums}
+ .legend{@apply flex flex-wrap items-center gap-x-2 gap-y-1}
+ .lg{@apply inline-block w-3.5 h-3.5 rounded-[5px] ml-1.5}
+ .lg.estudo{@apply bg-nuvem}.lg.simulado{@apply bg-chiclete}.lg.revisao{@apply bg-lilas}.lg.prep{background:var(--ld25)}.lg.comp{@apply bg-menta}
+ /* cartões e questões */
+ .card{@apply bg-cartao border-2 border-solid border-linha rounded-nuvem shadow-soft p-[clamp(18px,3vw,30px)]}
+ .qhead{@apply flex justify-between items-center gap-x-2.5 gap-y-1.5 flex-wrap mb-3}
+ .qtext{@apply text-[clamp(16px,1.9vw,18px)] font-semibold leading-[1.6] mt-1.5 mb-[18px] whitespace-pre-line max-w-[75ch]}
+ .opt{@apply grid grid-cols-[minmax(0,1fr)_auto] gap-2 items-stretch my-[9px]}
+ .opt button.ch{@apply text-left border-2 border-solid border-linha bg-cartao text-texto rounded-bolha px-4 py-3 min-h-[50px] transition-colors duration-150}
+ .opt button.ch b{@apply font-titulo font-semibold text-violeta}
+ .opt:not(.res) button.ch:hover{@apply border-lilas;background:var(--ld29)}
+ .opt button.ch[aria-pressed=true]{@apply border-violeta;background:var(--ld30)}
+ .opt.struck button.ch{@apply line-through opacity-50}
+ .opt button.x{@apply border-2 border-solid border-linha bg-transparent text-suave rounded-2xl w-[50px] grid place-items-center transition-colors duration-150}
+ .opt button.x:hover{@apply text-rosa border-chiclete}
+ .opt.res button.ch{@apply cursor-default}
+ .opt.right button.ch{@apply border-verde bg-okbg}
+ .opt.wrong button.ch{@apply border-rosa bg-badbg}
+ .why{@apply col-span-full text-[15px] text-texto bg-whybg rounded-2xl px-3.5 py-2.5}
+ .why b{@apply font-extrabold}
+ .cover{@apply border-2 border-dashed border-lilas rounded-[20px] p-5 text-center text-suave;background:var(--ld31)}
+ .conf{@apply flex gap-2 flex-wrap my-4}
+ .conf button{@apply border-2 border-solid border-linha bg-cartao text-texto rounded-full px-4 py-2 min-h-[44px] font-bold transition-colors duration-150}
+ .conf button:hover{@apply border-chiclete}
+ .conf button[aria-pressed=true]{@apply bg-sol border-contorno text-tinta}
+ .bar{@apply h-3.5 bg-areia rounded-full overflow-hidden border-2 border-solid border-linha}
+ .bar i{@apply block h-full bg-nuvem rounded-full}
+ .bar i.p{@apply bg-chiclete}
+ .prog{@apply h-2.5 bg-areia rounded-full mt-0 mb-[18px] overflow-hidden}
+ .prog i{@apply block h-full;background:linear-gradient(90deg,var(--c-pink),var(--c-lemon),var(--c-mint),var(--c-icy),var(--c-mauve))}
+ /* números e eixos */
+ .stat{@apply grid grid-cols-3 mt-1 mb-[30px] border-y-2 border-dotted border-linha}
+ .stat div{@apply py-3.5 pr-4 pl-0 text-[14px] text-suave leading-[1.35] font-semibold}
+ .stat div+div{@apply pl-4 border-l-2 border-dotted border-linha}
+ .stat b{@apply block font-titulo font-semibold text-[clamp(30px,4.4vw,40px)] leading-none mb-1.5 tabular-nums text-violeta}
+ .stat div:nth-child(2) b{@apply text-azul}.stat div:nth-child(3) b{@apply text-rosa}
+ .stat:has(> div:nth-child(4)){@apply grid-cols-4}
+ .stat div:nth-child(4) b{@apply text-verde}
+ .ax{@apply grid grid-cols-[160px_minmax(0,1fr)_56px] gap-3 items-center my-2.5}
+ .ax span:last-child{@apply text-right tabular-nums font-extrabold}
+ .trap{@apply border-t-2 border-dotted border-linha py-3.5}
+ .trap h3{@apply text-[18px]}
+ .modes{@apply grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3.5 mt-3.5 mb-[26px]}
+ .modes .card h3{@apply text-[20px] mb-1}
+ .modes .card p{@apply mt-0 mb-3.5 text-suave text-[15px]}
+ .ph{@apply flex justify-between items-end gap-4 mb-4}
+ .ph h2{@apply mb-1}.ph .note{@apply m-0}
+ .pbear{@apply w-[104px] h-auto flex-none -mt-2 -mb-2.5 overflow-visible}
+ .pbear.mini{@apply w-16 m-0}
+ /* resumos */
+ .rtools{@apply flex flex-wrap gap-2.5 items-center justify-between mt-0 mb-3.5}
+ .chipsf{@apply flex flex-wrap gap-1.5}
+ .chipsf button{@apply border-2 border-solid border-linha bg-cartao text-texto rounded-full px-3.5 py-1.5 min-h-[40px] font-bold}
+ .chipsf button:hover{@apply border-violeta}
+ .chipsf button[aria-pressed=true]{@apply bg-nuvem border-contorno text-tinta}
+ .search{@apply flex items-center gap-2 border-2 border-solid border-linha bg-cartao rounded-full px-3.5 min-h-[44px] flex-[1_1_240px] max-w-[340px] text-suave}
+ .search:focus-within{@apply border-violeta}
+ .search input{font:inherit;@apply border-0 bg-transparent text-texto w-full outline-none min-h-[40px]}
+ .rt{@apply border-2 border-solid border-linha rounded-[22px] bg-cartao mb-2.5 overflow-hidden transition-shadow duration-200}
+ .rt.open{@apply shadow-soft border-lilas}
+ .rh{@apply flex items-center gap-3 w-full text-left bg-transparent border-0 text-texto px-[18px] py-3.5 min-h-[60px]}
+ .rh:hover{background:var(--ld29)}
+ .rti{@apply flex flex-col flex-1}.rti b{@apply font-titulo font-semibold text-[18px]}
+ .rti .note{@apply text-[13px]}
+ .chev{@apply flex-none text-suave transition-transform duration-200}.rt.open .chev{@apply rotate-180}
+ .st-pill{@apply flex-none text-[12.5px] font-extrabold px-2.5 py-[3px] rounded-full bg-areia text-suave}
+ .st-pill.confuso{@apply bg-badbg text-rosa}.st-pill.quase{@apply bg-whybg;color:var(--ld35)}.st-pill.domino{@apply bg-okbg text-verde}
+ .rb2{@apply px-[18px] pb-[18px] pt-0}
+ .ideia{@apply font-titulo text-[clamp(18px,2.2vw,21px)] font-medium leading-[1.4] mt-0 mb-1.5 px-[18px] py-3.5 rounded-bolha text-pretty;background:var(--ld36)}
+ .rsec{@apply border-t-2 border-dotted border-linha pt-3.5 pb-1 mt-3}
+ .rsec h3{@apply text-[18px] mt-0 mb-1.5}
+ .fcs{@apply grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2.5 mt-2}
+ .fc{@apply flex flex-col gap-1.5 text-left border-2 border-solid border-linha text-texto rounded-bolha px-3.5 py-3 min-h-[92px] transition-colors duration-200;background:var(--ld37)}
+ .fc:hover{@apply border-lilas}
+ .fc b{@apply font-titulo font-semibold text-[16.5px] text-violeta}
+ .fc.on{@apply border-lilas;background:var(--ld30)}
+ .fc span{@apply text-[15px] leading-normal}
+ .fms{@apply flex flex-wrap gap-2.5}
+ .fm{@apply flex flex-col gap-0.5 bg-areia rounded-[14px] px-3.5 py-2.5}
+ .fm code{@apply font-mono text-[15px] text-texto}
+ .cf{@apply pt-1.5 pb-2}.cf p{@apply mt-1 mb-0 text-[15px] text-suave}
+ .cfh{@apply flex flex-wrap items-center gap-1.5 font-extrabold}
+ .cfh span{@apply bg-sol text-tinta rounded-[10px] px-2.5 py-0.5}.cfh span:last-child{@apply bg-menta}
+ .cfh i{@apply not-italic text-rosa font-extrabold}
+ .qa{@apply pt-1.5 pb-2.5}.qa p{@apply mt-0 mb-1.5 font-semibold}
+ .qa .ans{@apply font-semibold text-verde bg-okbg rounded-xl px-3 py-2}
+ .rfoot{@apply flex flex-wrap gap-3.5 items-end justify-between}
+ .rfoot .conf{@apply my-1.5}
+ /* ajustes */
+ .set{@apply border-t-2 border-dotted border-linha pt-4 pb-[18px]}
+ .set h3{@apply text-[19px] mt-0 mb-2.5}
+ .seg{@apply grid grid-cols-3 gap-2 max-w-[560px]}
+ .seg button{@apply flex flex-col items-start gap-0.5 border-2 border-solid border-linha bg-cartao text-texto rounded-bolha px-3.5 py-2.5 min-h-[48px] text-left transition-colors duration-150}
+ .seg button:hover{@apply border-violeta}
+ .seg button span{@apply text-[13px] text-suave}
+ .seg button[aria-pressed=true]{@apply bg-lilas border-contorno text-tinta}.seg button[aria-pressed=true] span{@apply text-tinta}
+ .seg.sm button{@apply items-center px-2 py-1.5 min-h-[40px] font-bold text-[14px]}
+ .nums{@apply grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 max-w-[680px]}
+ .nums label{@apply flex flex-col gap-1 font-bold text-[14px]}
+ .numw{@apply flex items-center gap-1.5 border-2 border-solid border-linha rounded-[14px] bg-cartao px-2.5}
+ .numw:focus-within{@apply border-violeta}
+ .numw input{font:inherit;@apply w-full border-0 bg-transparent text-texto font-extrabold text-[18px] min-h-[42px] outline-none}
+ .numw em{@apply not-italic text-suave font-semibold}
+ .seg button:disabled,.numw input:disabled,input[type=checkbox]:disabled{@apply opacity-50 cursor-not-allowed}
+ .seg button:disabled:hover{@apply border-linha}
+ fieldset.crit{@apply border-2 border-dashed border-linha rounded-[14px] px-3 pt-2 pb-2.5 mt-3 mb-1.5}
+ fieldset.crit legend{@apply px-1.5 font-bold}
+ fieldset.crit .row{@apply items-start my-1.5}
+ /* pomodoro */
+ .pomo{@apply fixed z-20 flex flex-col items-end gap-2.5;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+ .pomo-pill{@apply flex items-center gap-2 border-2 border-solid border-contorno bg-cartao text-texto rounded-full py-1.5 pr-3.5 pl-2 min-h-[48px] shadow-pilula font-extrabold}
+ .pomo-pill .dot{@apply grid place-items-center w-8 h-8 rounded-full bg-chiclete}
+ .pomo[data-ph=pausa] .pomo-pill .dot,.pomo[data-ph=longa] .pomo-pill .dot{@apply bg-menta}
+ #pomoT{@apply font-titulo text-[18px] tabular-nums min-w-[4.2ch]}
+ .pomo-ph{@apply text-[12.5px] text-suave font-bold}
+ .pomo-panel{@apply w-[min(340px,calc(100vw_-_32px))] bg-cartao border-2 border-solid border-contorno rounded-nuvem p-4 shadow-painel}
+ .pp-head{@apply flex items-center gap-2.5 mb-2.5}.pp-head h3{@apply text-[20px]}.pp-head .note{@apply mt-0.5 mb-0 text-[13px]}
+ .pp-x{@apply ml-auto self-start grid place-items-center w-10 h-10 rounded-full border-2 border-solid border-linha bg-transparent text-suave}
+ .pp-x:hover{@apply border-contorno text-texto}
+ .pp-big{@apply font-titulo font-semibold text-[56px] leading-none text-center mt-3.5 mb-2.5 tabular-nums}
+ .pp-bar{@apply h-3 rounded-full bg-areia border-2 border-solid border-linha overflow-hidden mt-0 mb-3.5}
+ .pp-bar i{@apply block h-full bg-chiclete rounded-full transition-[width] duration-500 ease-linear}
+ .pomo[data-ph=pausa] .pp-bar i,.pomo[data-ph=longa] .pp-bar i{@apply bg-menta}
+ .pp-dots{@apply flex items-center justify-center flex-wrap gap-1.5 mt-3}
+ .pp-dots i{@apply w-3 h-3 rounded-full border-2 border-solid border-contorno bg-transparent}.pp-dots i.on{@apply bg-chiclete}
+ .pp-dots .note{@apply w-full text-center mt-1 mb-0 text-[13px]}
+ .pp-stage{@apply mt-3 mb-0 rounded-bolha border-2 border-solid border-linha pt-1 overflow-hidden;background:var(--ld40)}
+ .skip{@apply absolute left-3 -top-[60px] z-50 bg-white text-tinta border-2 border-solid border-tinta rounded-full px-[18px] py-2.5 font-bold no-underline}.skip:focus{@apply top-2.5}
+ /* telas pequenas */
+ @media(max-width:760px){.sky{@apply w-[170px] top-0.5 right-1.5}.top h1,.top p{max-width:none}.top h1{@apply pr-[158px]}}
+ @media(max-width:600px){
+  .stat div{@apply py-3 pr-2.5 pl-0 text-[13px]}.stat div+div{@apply pl-2.5}
+  .tabs a{@apply px-3.5 text-[16px]}
+  .blk{@apply grid-cols-1 gap-1}
+  .ax{@apply grid-cols-[1fr_48px]}.ax .bar{@apply col-span-full order-3}
+  table{@apply text-[13px]}
+  .stat:has(> div:nth-child(4)){@apply grid-cols-2}
+  .stat:has(> div:nth-child(4)) div:nth-child(3){@apply pl-0 border-l-0}
+  .stat:has(> div:nth-child(4)) div:nth-child(n+3){@apply border-t-2 border-dotted border-linha}
+  .pbear{@apply w-20}.seg{@apply grid-cols-1}.ev{@apply grid-cols-[90px_1fr]}.pomo-ph{@apply hidden}}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#" id="skip">Pular para o conteúdo</a>
@@ -27,7 +263,7 @@
 <main id="app" tabindex="-1"><p class="note">Carregando…</p></main>
 <div class="pomo" id="pomo" data-ph="foco">
 <div class="pomo-panel" id="pomoPanel" role="region" aria-label="Pomodoro" hidden></div>
-<button class="pomo-pill" id="pomoBtn" type="button" aria-expanded="false" aria-controls="pomoPanel" aria-label="Abrir pomodoro"><span class="dot"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff" stroke="#203F9A" stroke-width="2"/><path d="M12 9v4l2.5 2" stroke="#203F9A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9.5 3h5" stroke="#203F9A" stroke-width="2" stroke-linecap="round"/></svg></span><span id="pomoT">25:00</span><span class="pomo-ph" id="pomoPh">Foco</span></button>
+<button class="pomo-pill" id="pomoBtn" type="button" aria-expanded="false" aria-controls="pomoPanel" aria-label="Abrir pomodoro"><span class="dot"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff" stroke="#2D234A" stroke-width="2"/><path d="M12 9v4l2.5 2" stroke="#2D234A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9.5 3h5" stroke="#2D234A" stroke-width="2" stroke-linecap="round"/></svg></span><span id="pomoT">25:00</span><span class="pomo-ph" id="pomoPh">Foco</span></button>
 </div>
 <p class="sr" id="pomoLive" aria-live="polite"></p>
 <script src="lib/merge.js"></script>

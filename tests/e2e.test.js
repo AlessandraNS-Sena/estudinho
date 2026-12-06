@@ -74,8 +74,8 @@ async function waitFor(expr, what, ms = 5000) {
 }
 async function open(hash = "hoje", { clear = true } = {}) {
   await send("Page.navigate", { url: base + "?t=" + Date.now() + "#" + hash });
-  await waitFor("document.readyState==='complete'&&!!document.querySelector('main h2, main .ph, main .card')", "página carregar");
-  if (clear) { await ev("localStorage.clear();1"); await send("Page.navigate", { url: base + "?t=" + Date.now() + "#" + hash }); await waitFor("document.readyState==='complete'&&!!document.querySelector('main h2, main .ph, main .card')", "recarregar"); }
+  await waitFor("document.readyState==='complete'&&getComputedStyle(document.documentElement).getPropertyValue('--tw-ready').trim()==='1'&&!!document.querySelector('main h2, main .ph, main .card')", "página carregar");
+  if (clear) { await ev("localStorage.clear();1"); await send("Page.navigate", { url: base + "?t=" + Date.now() + "#" + hash }); await waitFor("document.readyState==='complete'&&getComputedStyle(document.documentElement).getPropertyValue('--tw-ready').trim()==='1'&&!!document.querySelector('main h2, main .ph, main .card')", "recarregar"); }
   await ev("window.confirm=()=>true;1");
 }
 const click = (sel) => ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)throw new Error(${JSON.stringify('sem elemento ' + sel)});e.click();return 1})()`);
