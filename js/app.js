@@ -261,7 +261,7 @@ function findDay(s){return DAYS.find(d=>d.d===s)}
 function saudacao(){const h=new Date().getHours();return h<5?"Boa madrugada":h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}
 function diasEstudados(){return new Set(R.map(r=>dayOf(r.ts))).size}
 function sequencia(){const ds=new Set(R.map(r=>dayOf(r.ts)));let n=0;const d=new Date();if(!ds.has(ymd(d)))d.setDate(d.getDate()-1);while(ds.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
-function vHoje(){const t=todayStr();const ms=DEADLINE-Date.now();const dia0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());const dleft=Math.round((dia0(new Date(DEADLINE))-dia0(new Date()))/864e5);/* dias de calendário: de domingo até sexta são 5, não 6 */const due=dueReview().length;const pl=pomoLog()[t]||{n:0,min:0};
+function vHoje(){const t=todayStr();const ms=DEADLINE-Date.now();const dleft=Dias.ate(DEADLINE,new Date());/* dias de calendário: de domingo até sexta são 5, não 6 */const due=dueReview().length;const pl=pomoLog()[t]||{n:0,min:0};
  const hoje=R.filter(r=>dayOf(r.ts)===t),acHoje=hoje.filter(r=>r.ok).length,seq=sequencia(),nome=PERFIL&&PERFIL.nome;
  const totTop=Object.keys(TOP).length,dom=Object.keys(TOP).filter(k=>RS[k]&&RS[k].st==="domino").length,tot=pct(R.filter(r=>r.ok).length,R.length);
  const day=findDay(t),prox=(day&&day.b.filter(b=>b[4]&&b[4][0]!=="mix30"&&b[4][0]!=="full45")[0])||null;
