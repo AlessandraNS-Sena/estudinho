@@ -132,7 +132,7 @@ Guia curto de como fugir da "quase certa": um passo a passo de leitura da quest�
 | **Pomodoro** | Foco (5 a 90 min), pausa curta (1 a 30), pausa longa (5 a 60), pausa longa a cada N focos (2 a 8) e som de sino |
 | **Agenda** | Estado da conexão com o Google Calendar (só no Claude) |
 | **Banco de dados** | Campo para o código de sincronização (só no site publicado) |
-| **Módulo** | Troca de módulo; cada um tem progresso separado |
+| **Módulo** | Troca de módulo (cada um tem progresso separado), **Importar módulo (JSON)**, **Baixar modelo** e, para um módulo importado, **Remover este módulo**. Formato em [COMO-CRIAR-MODULO.md](COMO-CRIAR-MODULO.md) |
 
 ### 2.9 **Pomodoro**
 

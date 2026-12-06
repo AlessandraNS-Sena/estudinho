@@ -32,7 +32,7 @@ The exam is multiple choice across five areas (Math, UX, Computing, Business and
 | FR-07 | Interactive summaries per topic | **Resumos**: key idea, flip cards, formulas, "don't confuse X with Y", quick self-test and a status (confused / almost / mastered) that feeds the question picker |
 | FR-08 | Pomodoro timer | Configurable focus and break lengths, optional chime, sessions counted per day |
 | FR-09 | Sync progress across devices | Answers, summary status and pomodoros are stored in a cloud database once the device is connected with a sync code |
-| FR-10 | Reuse for other modules | All exam content lives in one data file per module (`modulos/m8.js`); the app itself is generic |
+| FR-10 | Reuse for other modules | All exam content lives in one data file per module (`modulos/m8.js`); the app itself is generic. A module can also be imported as JSON under Ajustes → Módulo (validated, stored in that browser only); see [docs/COMO-CRIAR-MODULO.md](docs/COMO-CRIAR-MODULO.md) |
 
 ### Non-functional
 
