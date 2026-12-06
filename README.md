@@ -1,6 +1,6 @@
 # Simulados Módulo 8: exam practice platform
 
-[![Live on Vercel](https://img.shields.io/badge/live-simulados--modulo--8.vercel.app-e4c1f9?logo=vercel&logoColor=black)](https://simulados-modulo-8.vercel.app)
+[![Live on Vercel](https://img.shields.io/badge/live-simulados--modulo--8.vercel.app-94C2DA?logo=vercel&logoColor=black)](https://simulados-modulo-8.vercel.app)
 
 A study platform I built for my university's Module 8 exam (Information Systems, Inteli). It plans the week before the test, runs practice exams that diagnose *why* an answer was wrong, and keeps progress in sync between my laptop and my phone.
 
@@ -24,7 +24,7 @@ The exam is multiple choice across five areas (Math, UX, Computing, Business and
 | ID | Requirement | How it is met |
 |---|---|---|
 | FR-01 | Show a day-by-day plan until the exam, with study blocks between fixed commitments | **Cronograma** tab; each block can start a practice set for its topics |
-| FR-02 | Run practice sets of different sizes | Daily mini set, 30-question mixed set weighted toward weak areas, and a 45-question timed set that is only corrected at the end, like the real exam |
+| FR-02 | Run practice sets of different sizes | Daily mini set, 30-question mixed set weighted toward weak areas, and a 45-question set that is only corrected at the end, like the real exam (it shows elapsed time, with no time limit, and asks for confirmation before starting) |
 | FR-03 | Classify every wrong option by trap type | Each option is tagged `viz` (neighbouring concept), `par` (half-truth), `inv` (inversion), `abs` (generalisation) or `ctx` (out of context), and the feedback names the trap |
 | FR-04 | Capture confidence before correction | Before confirming, the student marks "sure", "torn between two" or "guessed"; wrong answers given with confidence are reviewed first |
 | FR-05 | Encourage active recall | Optional "cover the options" mode: answer in your head before the options appear |
@@ -60,7 +60,7 @@ Browser (index.html)                       Vercel
 - **Front end:** a single `index.html` with no framework and no build. The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
 - **Sync layer:** the app talks to storage through a tiny interface (`collection(name).get()` and `collection(name).doc(id).set(data)`). The same code runs against a different backend when the page is opened inside Claude, which is where the first version lived.
 - **API:** `api/progress.js` keeps one Redis hash per collection (`sm:respostas`, `sm:resumos`, `sm:pomodoros`).
-- **Merge rule:** on load, the device merges cloud and local data. Answers are a union by id, summary status keeps the newest timestamp, and pomodoro counts keep the higher number for each day. Then the device uploads whatever the cloud is missing.
+- **Merge rule:** on load, the device merges cloud and local data. Answers are a union by id, summary status keeps the newest timestamp, and pomodoro counts keep the higher number for each day. Then the device uploads whatever the cloud is missing or has older (a newer local summary status or a higher pomodoro count is sent too). The app shows when answers are not yet confirmed in the cloud or the device is offline.
 
 ## How I validated it
 
@@ -69,12 +69,12 @@ Browser (index.html)                       Vercel
 - **API probes:** missing or wrong code returns 401, an invalid collection 400, a non-object body 400, an unsupported method 405, and a valid write followed by a read returns the document.
 - **Two-device test:** answered questions on one browser, opened a clean browser with only the sync code, and saw the same answers and summary status appear.
 
-There is no automated test suite yet. That is the first item below.
+Automated tests (`node --test tests/*.test.js`, no dependencies) cover the API (auth, validation, size cap, write/read) and the module data format (exactly one `ok` option per question, valid topics, axis weights). The merge rule and the answer flow are still checked by hand.
 
 ## Trade-offs and next steps
 
 - **Shared secret instead of accounts.** It is enough for a single user and keeps the stack tiny. For more users, I would add real authentication and a key per user.
-- **No automated tests.** Next I would cover the merge rule and the API validation with unit tests, plus one end-to-end test of the answer flow.
+- **Merge and end-to-end tests.** The merge rule lives inside `index.html`; extracting it into a pure function would let it be unit tested, and one browser test of the answer flow is still missing.
 - **Last write wins** for summary status. That is fine for one person on two devices, but not for collaboration.
 - **Content is hand-written.** The question bank (82 questions) and the 20 summaries were written by hand for this module, so a new module needs its own data file.
 
@@ -89,7 +89,7 @@ To enable sync in production, connect an Upstash Redis database to the Vercel pr
 
 ## Adding a module
 
-Copy `modulos/m8.js` to `modulos/m9.js`, change the id, name, exam date, topics, schedule, questions and summaries, and add `<script src="modulos/m9.js"></script>` to `index.html`. The module shows up under **Ajustes → Módulo**, with separate progress.
+A module without a schedule (`dias: []`) is supported: Cronograma shows an empty state. Copy `modulos/m8.js` to `modulos/m9.js`, change the id, name, exam date, topics, schedule, questions and summaries, and add `<script src="modulos/m9.js"></script>` to `index.html`. The module shows up under **Ajustes → Módulo**, with separate progress.
 
 Question format: `{id, t, q, o: [[text, type, explanation], ...]}`, with exactly one option of type `"ok"`. The other types are the trap tags listed in FR-03.
 
