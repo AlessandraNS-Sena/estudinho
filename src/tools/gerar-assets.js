@@ -3,7 +3,7 @@
    Saída: assets/logo/estudinho-logo.svg, -compacto, -simbolo (+ versões -escuro), assets/icones/favicon.svg, favicon-16/32/48.png, assets/icones/apple-touch-icon.png (180), assets/icones/icon-512.png. */
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const M = { CSS_SOLTO: "" };
-const raiz = path.join(__dirname, "..");
+const raiz = path.join(__dirname, "..", ".."); /* raiz do repositório: logos e ícones ficam em assets/ */
 const L = JSON.parse(fs.readFileSync(path.join(__dirname, "lettering-estudinho.json"), "utf8"));
 const [bx0, by0, bx1, by1] = L.bbox, LW = bx1 - bx0, LH = by1 - by0;
 const azul = "#203F9A", areia = "#EFE8E0", rosaClaro = "#F7ACC6", noite = "#0F1B45";

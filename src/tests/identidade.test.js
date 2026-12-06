@@ -1,7 +1,9 @@
 // Testes da identidade visual v1.2 (sem navegador): node --test tests/identidade.test.js
 const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path");
 const raiz = path.join(__dirname, "..");
-const lerArq = f => fs.readFileSync(path.join(raiz, f), "utf8");
+const repo = path.join(raiz, "..");
+const resolve = (...p) => { const a = path.join(raiz, ...p); return fs.existsSync(a) ? a : path.join(repo, ...p); }; // código em src/, imagens em assets/ na raiz (a Vercel junta as duas)
+const lerArq = f => fs.readFileSync(resolve(f), "utf8");
 
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -51,15 +53,15 @@ test("o Estudinho é só a ilustração oficial: nenhuma pose é desenhada em SV
   for (const f of ["js/app.js", "js/pomo-cena.js", "index.html", "js/identidade.js"]) assert.ok(!/Mascotes\.(estudinho|rosto)/.test(lerArq(f)), f + " desenha o Estudinho");
   for (const p of E.POSES) {
     const tam = p === "rosto" ? [160, 320] : [320, 640];
-    for (const t of tam) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", `${p}-${t}.webp`)), `falta assets/mascotes/${p}-${t}.webp`);
+    for (const t of tam) assert.ok(fs.existsSync(resolve("assets", "mascotes", `${p}-${t}.webp`)), `falta assets/mascotes/${p}-${t}.webp`);
     assert.ok(E.ROTULOS[p], "falta rótulo acessível para " + p);
   }
-  assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", "originais", "estudinho-original.png")), "a imagem original aprovada fica guardada em originais/");
+  assert.ok(fs.existsSync(resolve("assets", "mascotes", "originais", "estudinho-original.png")), "a imagem original aprovada fica guardada em originais/");
   assert.ok(/alt=""/.test(E.img("lendo")) && /aria-hidden/.test(E.img("lendo")), "imagem decorativa sem nome");
   assert.ok(/alt="Estudinho lendo"/.test(E.img("lendo", { label: true })), "imagem com nome acessível");
 });
 
-function tamanhoPng(f) { const b = fs.readFileSync(path.join(raiz, f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
+function tamanhoPng(f) { const b = fs.readFileSync(resolve(f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
 test("logotipos, favicon e PNGs nos tamanhos pedidos (16, 32, 48, 180, 512)", () => {
   for (const f of ["assets/logo/estudinho-logo.svg", "assets/logo/estudinho-logo-escuro.svg", "assets/logo/estudinho-compacto.svg", "assets/logo/estudinho-compacto-escuro.svg", "assets/logo/estudinho-simbolo.svg", "assets/logo/estudinho-simbolo-escuro.svg", "assets/icones/favicon.svg"])
     assert.ok(/^<svg/.test(lerArq(f)) && /<title>Estudinho<\/title>/.test(lerArq(f)), f);
@@ -103,8 +105,8 @@ test("Cubinho e Lumi são as ilustrações oficiais (WebP do GIF aprovado), sem 
   assert.ok(!/<svg|Mascotes\./.test(src), "js/pomo-cena.js não pode desenhar mascotes");
   const nomes = [...src.matchAll(/"((?:cubinho|lumi)-[a-z-]+)"/g)].map(m => m[1]);
   assert.ok(nomes.length >= 8, "etapas do Cubinho e da Lumi em js/pomo-cena.js");
-  for (const n of nomes) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", n + ".webp")), "falta assets/mascotes/" + n + ".webp");
-  for (const g of ["cubinho-lumi-1.gif", "cubinho-lumi-2.gif"]) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", "originais", g)), "o GIF original fica guardado: " + g);
+  for (const n of nomes) assert.ok(fs.existsSync(resolve("assets", "mascotes", n + ".webp")), "falta assets/mascotes/" + n + ".webp");
+  for (const g of ["cubinho-lumi-1.gif", "cubinho-lumi-2.gif"]) assert.ok(fs.existsSync(resolve("assets", "mascotes", "originais", g)), "o GIF original fica guardado: " + g);
 });
 
 test("toda referência local (src, href, srcset) dos HTML e as imagens montadas pelo JS apontam para arquivos que existem", () => {
@@ -112,16 +114,16 @@ test("toda referência local (src, href, srcset) dos HTML e as imagens montadas 
     const h = lerArq(f);
     for (const m of h.matchAll(/(?:src|href)="([^"#?]+)"/g)) {
       const u = m[1]; if (/^(https?:|data:|mailto:)/.test(u)) continue;
-      assert.ok(fs.existsSync(path.join(raiz, u)), `${f}: ${u} não existe (caminho quebrado depois de mover pastas?)`);
+      assert.ok(fs.existsSync(resolve(u)), `${f}: ${u} não existe (caminho quebrado depois de mover pastas?)`);
     }
-    for (const m of h.matchAll(/srcset="([^"]+)"/g)) for (const p of m[1].split(",")) { const u = p.trim().split(/\s+/)[0]; assert.ok(fs.existsSync(path.join(raiz, u)), `${f}: srcset ${u} não existe`); }
+    for (const m of h.matchAll(/srcset="([^"]+)"/g)) for (const p of m[1].split(",")) { const u = p.trim().split(/\s+/)[0]; assert.ok(fs.existsSync(resolve(u)), `${f}: srcset ${u} não existe`); }
   }
   // o cabeçalho não pode desenhar o mascote: só cenário (arco-íris, nuvens, estrelas) + a imagem oficial
   const idx = lerArq("index.html"); assert.ok(!/class="cb-eyes"|class="nuvem"/.test(idx), "index.html desenha o mascote em SVG");
   // a aba ativa precisa de contraste nos dois temas: usa a cor de texto semântica, não o azul fixo
   assert.ok(/\.tabs a\[aria-current=page\][^{]*\{@apply text-texto/.test(idx), "aba ativa deve usar text-texto");
   const css = lerArq("css/styles.css"); assert.ok(!/url\(/.test(css), "css com url() relativo quebra se a pasta mudar");
-  const vi = lerArq(".vercelignore"); assert.ok(vi.includes("assets/mascotes/originais"), "as artes originais (21 MB) não devem ir para a produção");
+  const vi = fs.readFileSync(path.join(repo, ".vercelignore"), "utf8"); assert.ok(vi.includes("assets/mascotes/originais"), "as artes originais (21 MB) não devem ir para a produção");
 });
 
 test("Sair deste aparelho apaga as respostas, os resumos e os pomodoros locais (não vaza para a próxima conta)", () => {

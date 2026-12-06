@@ -1,4 +1,6 @@
 {
+  "buildCommand": "rm -rf dist && mkdir dist && cp -r src/. dist/ && cp -r assets dist/assets && rm -rf dist/tests dist/tools dist/assets/mascotes/originais",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",

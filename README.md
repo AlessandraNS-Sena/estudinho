@@ -32,7 +32,7 @@ The exam is multiple choice across five areas (Math, UX, Computing, Business and
 | FR-07 | Interactive summaries per topic | **Resumos**: key idea, flip cards, formulas, "don't confuse X with Y", quick self-test and a status (confused / almost / mastered) that feeds the question picker |
 | FR-08 | Pomodoro timer | Configurable focus and break lengths, optional chime, sessions counted per day, and an optional animation in the panel (a bear studying, a melting candle or a melting ice cube that is fully melted when the time ends, or none) chosen under Ajustes |
 | FR-09 | Sync progress across devices | Answers, summary status and pomodoros are stored in a cloud database once the device is connected with a sync code |
-| FR-10 | Reuse for other modules | All exam content lives in one data file per module (`modulos/m8.js`); the app itself is generic. A module can also be imported as JSON under Ajustes → Módulo (validated, stored in that browser only); see [docs/COMO-CRIAR-MODULO.md](docs/COMO-CRIAR-MODULO.md) |
+| FR-10 | Reuse for other modules | All exam content lives in one data file per module (`src/modulos/m8.js`); the app itself is generic. A module can also be imported as JSON under Ajustes → Módulo (validated, stored in that browser only); see [docs/COMO-CRIAR-MODULO.md](docs/COMO-CRIAR-MODULO.md) |
 
 ### Non-functional
 
@@ -43,7 +43,7 @@ The exam is multiple choice across five areas (Math, UX, Computing, Business and
 | NFR-03 | Public repository and site without personal data | Personal appointments in the schedule are published as "Compromisso pessoal" |
 | NFR-04 | Usable on a phone | Layout tested at 375 px wide; no horizontal overflow except the intended scrolling day picker |
 | NFR-05 | Accessible | Labelled buttons and inputs, an `aria-live` region for the timer, keyboard support, light and dark themes, reduced-motion support |
-| NFR-06 | Zero cost and no build step | Static files plus one serverless function on Vercel's free tier and Upstash Redis's free tier |
+| NFR-06 | Zero cost and no compile step (the Vercel build only copies `src/` and `assets/` into `dist/`) | Static files plus one serverless function on Vercel's free tier and Upstash Redis's free tier |
 
 ## Navigation
 
@@ -52,16 +52,16 @@ The tabs are grouped by what the student is doing, with the same URLs as before 
 ## Architecture
 
 ```
-Browser (index.html, js/app.js)                       Vercel
+Browser (src/index.html, src/js/app.js)                       Vercel
 ┌───────────────────────────┐      ┌──────────────────────────┐      ┌──────────────┐
 │ UI + logic (vanilla JS)   │      │ /api/progress (Node)     │      │ Upstash      │
-│ modulos/m8.js (content)   │ ───► │ - checks x-sync-code     │ ───► │ Redis        │
+│ src/modulos/m8.js (content)   │ ───► │ - checks x-sync-code     │ ───► │ Redis        │
 │ localStorage (always)     │ ◄─── │ - validates input        │ ◄─── │ hash per     │
 │ sync code (per device)    │      │ - GET list / PUT one doc │      │ collection   │
 └───────────────────────────┘      └──────────────────────────┘      └──────────────┘
 ```
 
-- **Front end:** `index.html` (markup and the Tailwind component layer), `js/tailwind.config.js` (theme), `css/styles.css` (colour variables, pomodoro scenes (official mascot images), keyframes), `js/app.js` and `js/pomo-cena.js` (the pomodoro scenes), with no framework and no build step. Styling uses Tailwind CSS 3.4.17 in its Play CDN build, self-hosted in `vendor/tailwindcss-3.4.17.js` (preflight off), so no third-party script runs on the page. The JavaScript still builds its markup with the same class names (`.btn`, `.card`, `[data-act]`…); `index.html` maps them to Tailwind utilities with `@apply`, so no selector the JS relies on changed. There are no inline scripts, so the Content-Security-Policy in `vercel.json` allows scripts only from this site and Google sign-in (inline styles are still allowed, which the Tailwind Play build needs). That build is meant for prototyping: it generates CSS in the browser on every visit (about 400 KB of script) and prints a console warning. Compiling the CSS with the Tailwind CLI would remove both without touching the markup. The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
+- **Front end:** `src/index.html` (markup and the Tailwind component layer), `src/js/tailwind.config.js` (theme), `src/css/styles.css` (colour variables, pomodoro scenes (official mascot images), keyframes), `src/js/app.js` and `src/js/pomo-cena.js` (the pomodoro scenes), with no framework and no build step. Styling uses Tailwind CSS 3.4.17 in its Play CDN build, self-hosted in `src/vendor/tailwindcss-3.4.17.js` (preflight off), so no third-party script runs on the page. The JavaScript still builds its markup with the same class names (`.btn`, `.card`, `[data-act]`…); `src/index.html` maps them to Tailwind utilities with `@apply`, so no selector the JS relies on changed. There are no inline scripts, so the Content-Security-Policy in `vercel.json` allows scripts only from this site and Google sign-in (inline styles are still allowed, which the Tailwind Play build needs). That build is meant for prototyping: it generates CSS in the browser on every visit (about 400 KB of script) and prints a console warning. Compiling the CSS with the Tailwind CLI would remove both without touching the markup. The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
 - **Sync layer:** the app talks to storage through a tiny interface (`collection(name).get()` and `collection(name).doc(id).set(data)`). The same code runs against a different backend when the page is opened inside Claude, which is where the first version lived.
 - **API:** `api/progress.js` keeps one Redis hash per collection (`sm:respostas`, `sm:resumos`, `sm:pomodoros`).
 - **Merge rule:** on load, the device merges cloud and local data. Answers are a union by id, summary status keeps the newest timestamp, and pomodoro counts keep the higher number for each day. Then the device uploads whatever the cloud is missing or has older (a newer local summary status or a higher pomodoro count is sent too). The app shows when answers are not yet confirmed in the cloud or the device is offline.
@@ -73,7 +73,7 @@ Browser (index.html, js/app.js)                       Vercel
 - **API probes:** missing or wrong code returns 401, an invalid collection 400, a non-object body 400, an unsupported method 405, and a valid write followed by a read returns the document.
 - **Two-device test:** answered questions on one browser, opened a clean browser with only the sync code, and saw the same answers and summary status appear.
 
-Automated tests (`node --test tests/*.test.js`, no dependencies) cover the API (auth, validation, size cap, write/read) and the module data format (exactly one `ok` option per question, valid topics, axis weights). The merge rules (`lib/merge.js`, pure functions loaded by the page and by the tests) have 16 unit tests: answers by id, newest summary status, highest pomodoro count, what gets uploaded, and idempotence. `tests/e2e.test.js` drives a real headless Chrome (through the DevTools protocol, no dependencies; set `CHROME_PATH` if it is not in a default location, and it is skipped when no browser is found) through the whole flow: every tab renders, a 30-question mixed set is answered with feedback and saved, answers survive a reload and feed Meus erros and the redo-mistakes set, quitting asks for confirmation, the full exam asks for confirmation, shows the remaining time and ends when time runs out, and a summary status persists.
+Automated tests (`node --test src/tests/*.test.js`, no dependencies) cover the API (auth, validation, size cap, write/read) and the module data format (exactly one `ok` option per question, valid topics, axis weights). The merge rules (`src/lib/merge.js`, pure functions loaded by the page and by the tests) have 16 unit tests: answers by id, newest summary status, highest pomodoro count, what gets uploaded, and idempotence. `src/tests/e2e.test.js` drives a real headless Chrome (through the DevTools protocol, no dependencies; set `CHROME_PATH` if it is not in a default location, and it is skipped when no browser is found) through the whole flow: every tab renders, a 30-question mixed set is answered with feedback and saved, answers survive a reload and feed Meus erros and the redo-mistakes set, quitting asks for confirmation, the full exam asks for confirmation, shows the remaining time and ends when time runs out, and a summary status persists.
 
 ## Trade-offs and next steps
 
@@ -94,20 +94,20 @@ To enable sync in production, connect an Upstash Redis database to the Vercel pr
 ## Folder structure
 
 ```text
-index.html, identidade.html   pages (the site and the living brand page)
-vercel.json                   cabeçalhos de segurança (CSP) da Vercel
-css/styles.css                variáveis de cor, cenas do pomodoro, animações
-js/                           app.js (lógica), estudinho.js, pomo-cena.js, icones.js, mascotes.js,
-                              tailwind.config.js, theme-init.js, identidade.js, modulos-importados.js
-lib/merge.js                  mescla do progresso (navegador e servidor)
-modulos/                      conteúdo de cada módulo (m8.js)
-api/progress.js               função serverless: cadastro e progresso (Upstash Redis)
-assets/mascotes/              ilustrações oficiais (Estudinho, Cubinho, Lumi); originais/ guarda as fontes
-assets/logo/, assets/icones/  logotipos, favicon e ícones de aplicativo
-vendor/                       Tailwind 3.4.17 (Play CDN hospedado no próprio site)
-tools/                        geradores de imagens e de estilos (rodam na máquina, não no site)
-tests/                        testes (node --test tests/*.test.js)
-docs/                         documentação
+src/                          all the site code
+  index.html, identidade.html   pages (the site and the living brand page)
+  css/styles.css                variáveis de cor, cenas do pomodoro, animações
+  js/                           app.js (lógica), estudinho.js, pomo-cena.js, icones.js, mascotes.js,
+                                tailwind.config.js, theme-init.js, identidade.js, modulos-importados.js
+  lib/                          merge.js (mescla do progresso), dias.js (dias até a prova)
+  modulos/                      conteúdo de cada módulo (m8.js)
+  vendor/                       Tailwind 3.4.17 (Play CDN hospedado no próprio site)
+  tools/                        geradores de imagens e de estilos (rodam na máquina, não no site)
+  tests/                        testes (node --test src/tests/*.test.js)
+api/progress.js               função serverless (a Vercel exige a pasta api/ na raiz): cadastro e progresso
+assets/                       imagens: mascotes (Estudinho, Cubinho, Lumi; originais/ guarda as fontes), logo, icones
+docs/                         toda a documentação
+vercel.json                   build (junta src/ + assets/ em dist/) e cabeçalhos de segurança (CSP)
 ```
 
 ## Calendar
@@ -116,7 +116,7 @@ Inside Claude, the schedule reads and writes Google Calendar through Claude's co
 
 ## Adding a module
 
-A module without a schedule (`dias: []`) is supported: Cronograma shows an empty state. Copy `modulos/m8.js` to `modulos/m9.js`, change the id, name, exam date, topics, schedule, questions and summaries, and add `<script src="modulos/m9.js"></script>` to `index.html`. The module shows up under **Ajustes → Módulo**, with separate progress.
+A module without a schedule (`dias: []`) is supported: Cronograma shows an empty state. Copy `src/modulos/m8.js` to `src/modulos/m9.js`, change the id, name, exam date, topics, schedule, questions and summaries, and add `<script src="src/modulos/m9.js"></script>` to `src/index.html`. The module shows up under **Ajustes → Módulo**, with separate progress.
 
 Question format: `{id, t, q, o: [[text, type, explanation], ...]}`, with exactly one option of type `"ok"`. The other types are the trap tags listed in FR-03.
 

@@ -1,11 +1,11 @@
 # Como criar um módulo novo no Estudinho
 
-O app (`index.html`) é o mesmo para qualquer módulo. Todo o conteúdo de uma prova (eixos, assuntos, cronograma, questões e resumos) fica num objeto de módulo. Há dois jeitos de usar um módulo novo:
+O app (`src/index.html`) é o mesmo para qualquer módulo. Todo o conteúdo de uma prova (eixos, assuntos, cronograma, questões e resumos) fica num objeto de módulo. Há dois jeitos de usar um módulo novo:
 
 | Jeito | Como | Onde aparece |
 |---|---|---|
 | **Importar (rápido)** | Ajustes → Módulo → **Importar módulo (JSON)** | Só no navegador onde foi importado |
-| **Publicar (permanente)** | Salvar `modulos/<id>.js` no repositório e acrescentar `<script src="modulos/<id>.js"></script>` no `index.html`, logo depois do `m8.js` | Em todos os aparelhos, depois do deploy |
+| **Publicar (permanente)** | Salvar `src/modulos/<id>.js` no repositório e acrescentar `<script src="src/modulos/<id>.js"></script>` no `src/index.html`, logo depois do `m8.js` | Em todos os aparelhos, depois do deploy |
 
 Em Ajustes → Módulo, o botão **Baixar modelo** gera um JSON de exemplo já no formato certo. O progresso de cada módulo fica separado.
 

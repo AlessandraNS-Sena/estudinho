@@ -4,7 +4,7 @@ import os
 from PIL import Image
 import numpy as np
 from scipy import ndimage as ndi
-raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 gif = Image.open(os.path.join(raiz, "assets", "mascotes", "originais", "cubinho-lumi-1.gif"))
 quadros = []
 for i in range(gif.n_frames):

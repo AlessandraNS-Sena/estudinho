@@ -21,7 +21,7 @@ global.fetch = async (_url, opts) => {
   if (cmd === "EXPIRE") { ttl[key] = f; return res(1); }
   return { ok: false, json: async () => ({ error: "cmd" }) };
 };
-const handler = require("../api/progress.js");
+const handler = require("../../api/progress.js");
 
 function call(method, query, headers = {}, body) {
   return new Promise((resolve) => {

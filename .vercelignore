@@ -1,7 +1,10 @@
-tests
 .github
 .gstack
-
-assets/mascotes/originais
-tools
+.vercel
+.env*
+node_modules
 docs
+dist
+src/tests
+src/tools
+assets/mascotes/originais

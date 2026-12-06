@@ -29,11 +29,12 @@ const pageErrors = [];
 async function startAll() {
   server = http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split("?")[0]);
-    const f = path.join(ROOT, u === "/" ? "index.html" : u);
-    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); }
+    let f = path.join(ROOT, u === "/" ? "index.html" : u);
+    if (u.startsWith("/assets/")) f = path.join(ROOT, "..", u); // como o build da Vercel: src/ + assets/ na mesma raiz
+    if (!(f.startsWith(ROOT) || f.startsWith(path.join(ROOT, "..", "assets"))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); }
     res.setHeader("content-type", MIME[path.extname(f)] || "application/octet-stream");
     // mesmos cabeçalhos do site publicado (vercel.json), para pegar bloqueios do CSP
-    for (const h of JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).headers[0].headers) res.setHeader(h.key, h.value);
+    for (const h of JSON.parse(fs.readFileSync(path.join(ROOT, "..", "vercel.json"), "utf8")).headers[0].headers) res.setHeader(h.key, h.value);
     fs.createReadStream(f).pipe(res);
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -515,7 +516,7 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
   });
 
   await t.test("o CSP do vercel.json não bloqueia nada na página", async () => {
-    assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).headers[0].headers.some((h) => h.key === "Content-Security-Policy"));
+    assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "..", "vercel.json"), "utf8")).headers[0].headers.some((h) => h.key === "Content-Security-Policy"));
     for (const h of ["hoje", "cronograma", "simulado", "erros", "resumos", "tecnica", "ajustes"]) { await ev(`location.hash="${h}"`); await sleep(150); }
     assert.deepStrictEqual(await ev("window.__csp"), []);
   });
