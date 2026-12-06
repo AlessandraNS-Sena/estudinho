@@ -164,6 +164,7 @@ svg .cl .f *{fill:light-dark(#ffffff,#E3EEF6)}
 .calbar svg{flex:none;color:var(--dviolet)}.calbar.on svg{color:var(--dgreen)}
 .calbar .btn{margin-left:auto}
 .btn.sm{padding:6px 14px;min-height:36px;font-size:14px;box-shadow:none}
+@media(pointer:coarse){.btn.sm,.blk .btn{min-height:44px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sand);color:var(--ink);border:2px solid transparent}
 .chip.ok{background:light-dark(#C4E87D,#2C4A24);color:light-dark(#2F6B1B,#C4E87D)}
@@ -738,7 +739,7 @@ setInterval(()=>{if(P.run&&pLeft()<=0)pomoFinish(false);else if(P.run)paintPomo(
 
 /* ---------- roteamento e eventos ---------- */
 function render(){const h=location.hash.slice(1)||"hoje";
- document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+h?"page":"false"));
+ {const ok=[...document.querySelectorAll("#tabs a")].map(a=>a.getAttribute("href").slice(1));const cur=ok.includes(h)?h:"hoje";document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+cur?"page":"false"))}
  {const tb=$("#tabs"),c=tb&&tb.querySelector("[aria-current=page]");if(c){const r=c.getBoundingClientRect(),t=tb.getBoundingClientRect();tb.scrollLeft+=r.left-t.left-(t.width-r.width)/2}}
  if(h==="simulado")app.innerHTML=S?(S.finished?vResult():vQuestion()):vModes();
  else if(h==="cronograma")app.innerHTML=vCron();
