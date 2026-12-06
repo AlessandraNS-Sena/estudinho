@@ -1,28 +1,41 @@
-# Documentação da aplicação: Estudinho (Simulados Módulo 8)
+# ESTUDINHO (SIMULADOS MÓDULO 8)
 
-**Versão:** 1.0 · **Autora:** Alessandra Nascimento Santos Sena · **Site:** https://estudinho.vercel.app · **Repositório:** https://github.com/AlessandraNS-Sena/estudinho
+**Documentação técnica da aplicação**
 
-> Os diagramas estão escritos em [Mermaid](https://mermaid.js.org/), que o GitHub desenha direto na página. Para ler o código-fonte de um diagrama, use o botão "Raw".
+Alessandra Nascimento Santos Sena
 
-## Sumário
+Brasil
+2026
 
-1. [Visão geral](#1-visão-geral)
-2. [Elementos do site](#2-elementos-do-site)
-3. [Regras de negócio](#3-regras-de-negócio)
-4. [Arquitetura](#4-arquitetura)
-5. [Diagrama de classes](#5-diagrama-de-classes)
-6. [Diagramas de atividade](#6-diagramas-de-atividade)
-7. [Diagrama de entidade e relacionamento](#7-diagrama-de-entidade-e-relacionamento)
-8. [Fundamentação das metodologias de estudo](#8-fundamentação-das-metodologias-de-estudo)
-9. [Referência da API](#9-referência-da-api)
-10. [Segurança, privacidade e acessibilidade](#10-segurança-privacidade-e-acessibilidade)
-11. [Qualidade e validação](#11-qualidade-e-validação)
-12. [Limitações e evolução](#12-limitações-e-evolução)
-13. [Referências](#13-referências)
+Versão 1.1 · Site: https://estudinho.vercel.app · Repositório: https://github.com/AlessandraNS-Sena/estudinho
+
+> **Nota de formatação.** Este documento segue a estrutura e as convenções da ABNT: numeração progressiva das seções (NBR 6024), resumo (NBR 6028), citações (NBR 10520), referências (NBR 6023) e figuras com título e fonte (NBR 14724). Os diagramas são escritos em [Mermaid](https://mermaid.js.org/), que o GitHub desenha direto na página; para ler o código de um diagrama, use o botão "Raw".
+
+## RESUMO
+
+O Estudinho é uma plataforma web de estudo para uma prova de múltipla escolha com cinco eixos de conteúdo. Reúne cronograma, simulados com correção por tipo de armadilha, revisão espaçada de erros, resumos para recuperação ativa, pomodoro e sincronização do progresso entre aparelhos, com cadastro por código pessoal. Este documento descreve os elementos do site, as regras de negócio, a arquitetura, os modelos de dados, a fundamentação nas pesquisas sobre aprendizagem, a API, a segurança, a privacidade, a acessibilidade e a validação da aplicação.
+
+**Palavras-chave:** estudo; simulados; revisão espaçada; recuperação ativa; aplicação web.
+
+## SUMÁRIO
+
+1. [VISÃO GERAL](#1-visão-geral)
+2. [ELEMENTOS DO SITE](#2-elementos-do-site)
+3. [REGRAS DE NEGÓCIO](#3-regras-de-negócio)
+4. [ARQUITETURA](#4-arquitetura)
+5. [DIAGRAMA DE CLASSES](#5-diagrama-de-classes)
+6. [DIAGRAMAS DE ATIVIDADE](#6-diagramas-de-atividade)
+7. [DIAGRAMA DE ENTIDADE E RELACIONAMENTO](#7-diagrama-de-entidade-e-relacionamento)
+8. [FUNDAMENTAÇÃO DAS METODOLOGIAS DE ESTUDO](#8-fundamentação-das-metodologias-de-estudo)
+9. [REFERÊNCIA DA API](#9-referência-da-api)
+10. [SEGURANÇA, PRIVACIDADE E ACESSIBILIDADE](#10-segurança-privacidade-e-acessibilidade)
+11. [QUALIDADE E VALIDAÇÃO](#11-qualidade-e-validação)
+12. [LIMITAÇÕES E EVOLUÇÃO](#12-limitações-e-evolução)
+13. [REFERÊNCIAS](#13-referências)
 
 ---
 
-## 1. Visão geral
+## 1. VISÃO GERAL
 
 **Estudinho** (antes, Simulados Módulo 8) é uma plataforma web de estudo para uma prova de múltipla escolha com cinco eixos de conteúdo: Matemática, User Experience, Computação, Negócios e Liderança. Nessa prova, as alternativas erradas são escritas para parecerem quase certas. O erro, portanto, quase nunca é aleatório: tem um padrão, e o padrão pode ser treinado.
 
@@ -51,7 +64,7 @@
 
 ---
 
-## 2. Elementos do site
+## 2. ELEMENTOS DO SITE
 
 O site é uma página única. A navegação é por abas (`#hoje`, `#cronograma`, `#simulado`, `#resumos`, `#erros`, `#tecnica`, `#ajustes`), e cada aba troca o conteúdo da área principal sem recarregar a página.
 
@@ -147,7 +160,7 @@ O mascote é a **ilustração oficial aprovada**, usada como imagem (`assets/mas
 
 ---
 
-## 3. Regras de negócio
+## 3. REGRAS DE NEGÓCIO
 
 ### 3.1 Prioridade de uma questão
 
@@ -195,7 +208,9 @@ Cada resposta confirmada guarda: questão, assunto, eixo, se acertou, tipo da al
 
 ---
 
-## 4. Arquitetura
+## 4. ARQUITETURA
+
+**Figura 1 – Arquitetura geral do sistema**
 
 ```mermaid
 flowchart LR
@@ -221,6 +236,9 @@ flowchart LR
     UI -.->|"se a página roda no Claude"| CDB
     UI -.->|"leitura e criação de eventos"| GCAL
 ```
+
+Fonte: elaborado pela autora (2026).
+
 
 **Decisões principais**
 
@@ -248,13 +266,15 @@ Feito uma vez, no painel da Vercel, sem mudar código:
 
 ---
 
-## 5. Diagrama de classes
+## 5. DIAGRAMA DE CLASSES
 
 O código é escrito com funções e objetos simples (sem a palavra-chave `class`). Os diagramas abaixo são o **modelo conceitual**: os tipos de dados do domínio, as sessões e os serviços, com os nomes dos campos como existem no código. Os métodos listados correspondem às funções de mesmo nome em `index.html`. Para ficarem legíveis, o modelo está dividido em três diagramas.
 
 ### 5.1 Conteúdo do módulo
 
 O que vem do arquivo `modulos/<id>.js`. É somente leitura para o aplicativo.
+
+**Figura 2 – Diagrama de classes do conteúdo do módulo**
 
 ```mermaid
 classDiagram
@@ -337,9 +357,14 @@ classDiagram
     Bloco "*" ..> "*" Assunto : treina
 ```
 
+Fonte: elaborado pela autora (2026).
+
+
 ### 5.2 Progresso da aluna e sessões de estudo
 
 O que o aplicativo cria enquanto a pessoa estuda: respostas, status dos resumos, pomodoros e a sessão em andamento.
+
+**Figura 3 – Diagrama de classes do progresso e das sessões de estudo**
 
 ```mermaid
 classDiagram
@@ -444,9 +469,14 @@ classDiagram
     PomodoroEstado ..> PomodoroDia : soma ao terminar um foco
 ```
 
+Fonte: elaborado pela autora (2026).
+
+
 ### 5.3 Armazenamento e sincronização
 
 Como o progresso chega ao banco. A interface é a mesma para os dois bancos.
+
+**Figura 4 – Diagrama de classes do armazenamento e da sincronização**
 
 ```mermaid
 classDiagram
@@ -503,6 +533,9 @@ classDiagram
     Aplicacao ..> BancoDeProgresso : grava quando conectado
 ```
 
+Fonte: elaborado pela autora (2026).
+
+
 **Nomes abreviados dos campos** (como estão no código):
 
 | Campo | Significado | Campo | Significado |
@@ -527,11 +560,13 @@ classDiagram
 
 ---
 
-## 6. Diagramas de atividade
+## 6. DIAGRAMAS DE ATIVIDADE
 
 ### 6.1 Uma sessão de simulado
 
 Cobre desde a escolha do formato até o resultado e a revisão. O trecho em que a pessoa "pensa antes de ver as alternativas" só existe quando o modo **cobrir as alternativas** está ligado (o padrão).
+
+**Figura 5 – Diagrama de atividade de uma sessão de simulado**
 
 ```mermaid
 flowchart TD
@@ -565,9 +600,14 @@ flowchart TD
     U -- não --> V(((" Fim ")))
 ```
 
+Fonte: elaborado pela autora (2026).
+
+
 ### 6.2 Abertura da página e sincronização do progresso
 
 Mostra como o navegador e o banco chegam ao mesmo estado.
+
+**Figura 6 – Diagrama de atividade da abertura da página e da sincronização do progresso**
 
 ```mermaid
 flowchart TD
@@ -592,7 +632,12 @@ flowchart TD
     K --> W
 ```
 
+Fonte: elaborado pela autora (2026).
+
+
 ### 6.3 Pomodoro
+
+**Figura 7 – Diagrama de atividade do pomodoro**
 
 ```mermaid
 flowchart TD
@@ -618,14 +663,19 @@ flowchart TD
     N --> B
 ```
 
+Fonte: elaborado pela autora (2026).
+
+
 ---
 
-## 7. Diagrama de entidade e relacionamento
+## 7. DIAGRAMA DE ENTIDADE E RELACIONAMENTO
 
 O modelo tem duas partes:
 
 - **Conteúdo do módulo** (`MODULO`, `EIXO`, `ASSUNTO`, `DIA`, `BLOCO`, `QUESTAO`, `ALTERNATIVA`, `RESUMO_CONTEUDO`): vem do arquivo `modulos/<id>.js`, é lido pelo navegador e **não é gravado no banco**.
 - **Progresso da aluna:** `RESPOSTA`, `STATUS_RESUMO` e `POMODORO_DIA`, que são gravados no `localStorage` e no banco.
+
+**Figura 8 – Diagrama de entidade e relacionamento**
 
 ```mermaid
 erDiagram
@@ -714,6 +764,9 @@ erDiagram
     }
 ```
 
+Fonte: elaborado pela autora (2026).
+
+
 ### 7.1 Como o progresso é guardado no Redis
 
 Cada coleção é um **hash** do Redis. A chave é `sm:<coleção>`, o campo é o `id` do documento e o valor é o documento em JSON.
@@ -733,7 +786,7 @@ Cada coleção é um **hash** do Redis. A chave é `sm:<coleção>`, o campo é 
 
 ---
 
-## 8. Fundamentação das metodologias de estudo
+## 8. FUNDAMENTAÇÃO DAS METODOLOGIAS DE ESTUDO
 
 As escolhas de projeto do site seguem o que a pesquisa em psicologia cognitiva e educação mostra sobre aprendizagem de longo prazo. A referência de base é a revisão de Dunlosky e colegas (2013), que avaliou dez técnicas de estudo e classificou como de **alta utilidade** a prática de recuperação (testes) e a prática distribuída, e como de **baixa utilidade** a releitura e o grifar.
 
@@ -763,13 +816,13 @@ As escolhas de projeto do site seguem o que a pesquisa em psicologia cognitiva e
 
 ### 8.5 Feedback e correção das alternativas erradas
 
-**A ideia:** num teste de múltipla escolha, ver alternativas erradas pode deixar a pessoa lembrar delas como se fossem verdade; o **feedback com a resposta correta** reduz esse efeito negativo e aumenta o benefício do teste (Butler & Roediger, 2008).
+**A ideia:** num teste de múltipla escolha, ver alternativas erradas pode deixar a pessoa lembrar delas como se fossem verdade; o **feedback com a resposta correta** reduz esse efeito negativo e aumenta o benefício do teste (Butler e Roediger, 2008).
 
 **No site:** a **correção explica cada alternativa**, não só a certa; o simulado completo, que adia a correção para o fim, mostra tudo no resultado.
 
 ### 8.6 Confiança, metacognição e hipercorreção
 
-**A ideia:** as pessoas nem sempre sabem o que sabem. Erros cometidos com **alta confiança** são, paradoxalmente, os mais bem corrigidos quando há feedback, o chamado **efeito de hipercorreção** (Butterfield & Metcalfe, 2001). Isso torna esses erros os mais valiosos de revisar.
+**A ideia:** as pessoas nem sempre sabem o que sabem. Erros cometidos com **alta confiança** são, paradoxalmente, os mais bem corrigidos quando há feedback, o chamado **efeito de hipercorreção** (Butterfield e Metcalfe, 2001). Isso torna esses erros os mais valiosos de revisar.
 
 **No site:** a marcação **Tenho certeza / Dúvida entre 2 / Chutei** antes de confirmar; a aba **Meus erros** mostra quantos erros vieram com certeza e a taxa de acerto quando ficou em dúvida; a fila de **Refazer erros** dá prioridade aos erros de "certeza".
 
@@ -793,7 +846,7 @@ As escolhas de projeto do site seguem o que a pesquisa em psicologia cognitiva e
 
 ### 8.10 Sono
 
-**A ideia:** o sono ajuda a consolidar memórias recém-aprendidas (Diekelmann & Born, 2010). Cortar o sono na véspera para estudar mais tende a prejudicar mais do que ajudar.
+**A ideia:** o sono ajuda a consolidar memórias recém-aprendidas (Diekelmann e Born, 2010). Cortar o sono na véspera para estudar mais tende a prejudicar mais do que ajudar.
 
 **No site:** o cronograma reserva horário para dormir em **todas as noites** (meta de 8 horas) e a revisão final não traz conteúdo novo.
 
@@ -805,23 +858,23 @@ Dunlosky et al. (2013) classificam releitura e grifar como técnicas de baixa ut
 
 | Elemento do site | Princípio | Referência principal |
 |---|---|---|
-| Simulados, cobrir alternativas, cartões, teste rápido | Prática de recuperação | Roediger & Karpicke (2006); Karpicke & Blunt (2011) |
+| Simulados, cobrir alternativas, cartões, teste rápido | Prática de recuperação | Roediger e Karpicke (2006); Karpicke e Blunt (2011) |
 | Refazer erros, revisão em outro dia | Prática distribuída | Cepeda et al. (2006); Ebbinghaus (1885) |
-| Simulado misto e completo, mini intercalado | Intercalação | Rohrer & Taylor (2007); Kornell & Bjork (2008) |
+| Simulado misto e completo, mini intercalado | Intercalação | Rohrer e Taylor (2007); Kornell e Bjork (2008) |
 | Estudo "menos confortável" que reler | Dificuldades desejáveis | Bjork (1994) |
-| Explicação por alternativa | Feedback em testes de múltipla escolha | Butler & Roediger (2008) |
-| Confiança e prioridade de erros com certeza | Metacognição e hipercorreção | Butterfield & Metcalfe (2001) |
+| Explicação por alternativa | Feedback em testes de múltipla escolha | Butler e Roediger (2008) |
+| Confiança e prioridade de erros com certeza | Metacognição e hipercorreção | Butterfield e Metcalfe (2001) |
 | Tipos de armadilha | Análise de erros (decisão de projeto) | Sem estudo específico |
 | Cronograma e agenda | Intenções de implementação | Gollwitzer (1999) |
-| Pomodoro | Pausas breves (evidência indireta) | Ariga & Lleras (2011); Cirillo |
-| Hora de dormir em todas as noites do plano | Consolidação da memória | Diekelmann & Born (2010) |
+| Pomodoro | Pausas breves (evidência indireta) | Ariga e Lleras (2011); Cirillo |
+| Hora de dormir em todas as noites do plano | Consolidação da memória | Diekelmann e Born (2010) |
 | Resumos para recuperar, não reler | Técnicas de baixa utilidade | Dunlosky et al. (2013) |
 
 > **Cautela:** a maior parte desses estudos usa estudantes universitários em laboratório ou em sala de aula, com materiais e prazos diferentes dos de uma prova real. Os efeitos são consistentes, mas o tamanho do benefício varia de pessoa para pessoa e de conteúdo para conteúdo. O site aplica os princípios; ele não garante nota.
 
 ---
 
-## 9. Referência da API
+## 9. REFERÊNCIA DA API
 
 Endpoint único: `/api/progress` (função serverless Node.js na Vercel).
 
@@ -859,7 +912,7 @@ Toda resposta traz `Cache-Control: no-store`.
 
 ---
 
-## 10. Segurança, privacidade e acessibilidade
+## 10. SEGURANÇA, PRIVACIDADE E ACESSIBILIDADE
 
 ### 10.1 Segurança
 
@@ -887,7 +940,7 @@ Toda resposta traz `Cache-Control: no-store`.
 
 ---
 
-## 11. Qualidade e validação
+## 11. QUALIDADE E VALIDAÇÃO
 
 | Verificação | Resultado |
 |---|---|
@@ -905,7 +958,7 @@ Toda resposta traz `Cache-Control: no-store`.
 
 ---
 
-## 12. Limitações e evolução
+## 12. LIMITAÇÕES E EVOLUÇÃO
 
 | Limitação | Evolução possível |
 |---|---|
@@ -920,19 +973,34 @@ Toda resposta traz `Cache-Control: no-store`.
 
 ---
 
-## 13. Referências
+## 13. REFERÊNCIAS
 
-- Ariga, A., & Lleras, A. (2011). Brief and rare mental "breaks" keep you focused: Deactivation and reactivation of task goals preempt vigilance decrements. *Cognition, 118*(3), 439–443.
-- Bjork, R. A. (1994). Memory and metamemory considerations in the training of human beings. Em J. Metcalfe & A. Shimamura (Eds.), *Metacognition: Knowing about knowing* (pp. 185–205). MIT Press.
-- Butler, A. C., & Roediger, H. L. (2008). Feedback enhances the positive effects and reduces the negative effects of multiple-choice testing. *Memory & Cognition, 36*(3), 604–616.
-- Butterfield, B., & Metcalfe, J. (2001). Errors committed with high confidence are hypercorrected. *Journal of Experimental Psychology: Learning, Memory, and Cognition, 27*(6), 1491–1494.
-- Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. *Psychological Bulletin, 132*(3), 354–380.
-- Cirillo, F. (2006). *The Pomodoro Technique.* (Descrição da técnica pelo autor; sem avaliação experimental própria.)
-- Diekelmann, S., & Born, J. (2010). The memory function of sleep. *Nature Reviews Neuroscience, 11*(2), 114–126.
-- Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. *Psychological Science in the Public Interest, 14*(1), 4–58.
-- Ebbinghaus, H. (1885). *Über das Gedächtnis.* Duncker & Humblot.
-- Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. *American Psychologist, 54*(7), 493–503.
-- Karpicke, J. D., & Blunt, J. R. (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. *Science, 331*(6018), 772–775.
-- Kornell, N., & Bjork, R. A. (2008). Learning concepts and categories: Is spacing the "enemy of induction"? *Psychological Science, 19*(6), 585–592.
-- Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. *Psychological Science, 17*(3), 249–255.
-- Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. *Instructional Science, 35*(6), 481–498.
+ARIGA, Atsunori; LLERAS, Alejandro. Brief and rare mental "breaks" keep you focused: deactivation and reactivation of task goals preempt vigilance decrements. **Cognition**, Amsterdam, v. 118, n. 3, p. 439-443, 2011.
+
+BJORK, Robert A. Memory and metamemory considerations in the training of human beings. *In*: METCALFE, Janet; SHIMAMURA, Arthur P. (ed.). **Metacognition**: knowing about knowing. Cambridge, MA: MIT Press, 1994. p. 185-205.
+
+BUTLER, Andrew C.; ROEDIGER, Henry L. Feedback enhances the positive effects and reduces the negative effects of multiple-choice testing. **Memory & Cognition**, New York, v. 36, n. 3, p. 604-616, 2008.
+
+BUTTERFIELD, Brady; METCALFE, Janet. Errors committed with high confidence are hypercorrected. **Journal of Experimental Psychology: Learning, Memory, and Cognition**, Washington, v. 27, n. 6, p. 1491-1494, 2001.
+
+CEPEDA, Nicholas J.; PASHLER, Harold; VUL, Edward; WIXTED, John T.; ROHRER, Doug. Distributed practice in verbal recall tasks: a review and quantitative synthesis. **Psychological Bulletin**, Washington, v. 132, n. 3, p. 354-380, 2006.
+
+CIRILLO, Francesco. **The Pomodoro Technique**. [*S. l.*]: [*s. n.*], 2006. Descrição da técnica pelo autor; sem avaliação experimental própria.
+
+DIEKELMANN, Susanne; BORN, Jan. The memory function of sleep. **Nature Reviews Neuroscience**, London, v. 11, n. 2, p. 114-126, 2010.
+
+DUNLOSKY, John *et al*. Improving students' learning with effective learning techniques: promising directions from cognitive and educational psychology. **Psychological Science in the Public Interest**, Thousand Oaks, v. 14, n. 1, p. 4-58, 2013.
+
+EBBINGHAUS, Hermann. **Über das Gedächtnis**: Untersuchungen zur experimentellen Psychologie. Leipzig: Duncker & Humblot, 1885.
+
+GOLLWITZER, Peter M. Implementation intentions: strong effects of simple plans. **American Psychologist**, Washington, v. 54, n. 7, p. 493-503, 1999.
+
+KARPICKE, Jeffrey D.; BLUNT, Janell R. Retrieval practice produces more learning than elaborative studying with concept mapping. **Science**, Washington, v. 331, n. 6018, p. 772-775, 2011.
+
+KORNELL, Nate; BJORK, Robert A. Learning concepts and categories: is spacing the "enemy of induction"? **Psychological Science**, Thousand Oaks, v. 19, n. 6, p. 585-592, 2008.
+
+MERMAID. **Mermaid**: diagramming and charting tool. [*S. l.*], [20--?]. Disponível em: https://mermaid.js.org/. Acesso em: 6 dez. 2026.
+
+ROEDIGER, Henry L.; KARPICKE, Jeffrey D. Test-enhanced learning: taking memory tests improves long-term retention. **Psychological Science**, Thousand Oaks, v. 17, n. 3, p. 249-255, 2006.
+
+ROHRER, Doug; TAYLOR, Kelli. The shuffling of mathematics problems improves learning. **Instructional Science**, Dordrecht, v. 35, n. 6, p. 481-498, 2007.
