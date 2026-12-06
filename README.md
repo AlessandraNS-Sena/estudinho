@@ -1,0 +1,98 @@
+# Simulados Módulo 8: exam practice platform
+
+[![Live on Vercel](https://img.shields.io/badge/live-simulados--modulo--8.vercel.app-e4c1f9?logo=vercel&logoColor=black)](https://simulados-modulo-8.vercel.app)
+
+A study platform I built for my university's Module 8 exam (Information Systems, Inteli). It plans the week before the test, runs practice exams that diagnose *why* an answer was wrong, and keeps progress in sync between my laptop and my phone.
+
+**Live:** https://simulados-modulo-8.vercel.app (the interface is in Portuguese)
+
+**Full documentation (in Portuguese):** [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md): site elements, business rules, UML class, activity and entity-relationship diagrams, API reference, and the study-method research behind each design choice.
+
+## The problem
+
+The exam is multiple choice across five areas (Math, UX, Computing, Business and Leadership), and the wrong options are written to look almost right. My mistakes were not random: I kept picking a *neighbouring concept*, a *half-truth* or an *over-generalisation*. Rereading notes did not fix that. I needed to:
+
+1. practise in small daily doses, mixing topics (interleaving);
+2. see which kind of trap caught me, not only that I was wrong;
+3. bring wrong answers back on later days (spaced repetition);
+4. fit study blocks around classes and appointments I already had.
+
+## Requirements
+
+### Functional
+
+| ID | Requirement | How it is met |
+|---|---|---|
+| FR-01 | Show a day-by-day plan until the exam, with study blocks between fixed commitments | **Cronograma** tab; each block can start a practice set for its topics |
+| FR-02 | Run practice sets of different sizes | Daily mini set, 30-question mixed set weighted toward weak areas, and a 45-question timed set that is only corrected at the end, like the real exam |
+| FR-03 | Classify every wrong option by trap type | Each option is tagged `viz` (neighbouring concept), `par` (half-truth), `inv` (inversion), `abs` (generalisation) or `ctx` (out of context), and the feedback names the trap |
+| FR-04 | Capture confidence before correction | Before confirming, the student marks "sure", "torn between two" or "guessed"; wrong answers given with confidence are reviewed first |
+| FR-05 | Encourage active recall | Optional "cover the options" mode: answer in your head before the options appear |
+| FR-06 | Review mistakes | **Meus erros** shows the trap profile, accuracy per topic and a "redo mistakes" set |
+| FR-07 | Interactive summaries per topic | **Resumos**: key idea, flip cards, formulas, "don't confuse X with Y", quick self-test and a status (confused / almost / mastered) that feeds the question picker |
+| FR-08 | Pomodoro timer | Configurable focus and break lengths, optional chime, sessions counted per day |
+| FR-09 | Sync progress across devices | Answers, summary status and pomodoros are stored in a cloud database once the device is connected with a sync code |
+| FR-10 | Reuse for other modules | All exam content lives in one data file per module (`modulos/m8.js`); the app itself is generic |
+
+### Non-functional
+
+| ID | Requirement | Decision |
+|---|---|---|
+| NFR-01 | Works offline-first and never loses an answer | Every answer is written to `localStorage` first; the cloud is a copy, not the source of truth |
+| NFR-02 | Only I can read or change my progress | The API rejects any request without the secret sync code (constant-time comparison), validates collection and document names, and caps body size at 16 KB |
+| NFR-03 | Public repository and site without personal data | Personal appointments in the schedule are published as "Compromisso pessoal" |
+| NFR-04 | Usable on a phone | Layout tested at 375 px wide; no horizontal overflow except the intended scrolling day picker |
+| NFR-05 | Accessible | Labelled buttons and inputs, an `aria-live` region for the timer, keyboard support, light and dark themes, reduced-motion support |
+| NFR-06 | Zero cost and no build step | Static files plus one serverless function on Vercel's free tier and Upstash Redis's free tier |
+
+## Architecture
+
+```
+Browser (index.html)                       Vercel
+┌───────────────────────────┐      ┌──────────────────────────┐      ┌──────────────┐
+│ UI + logic (vanilla JS)   │      │ /api/progress (Node)     │      │ Upstash      │
+│ modulos/m8.js (content)   │ ───► │ - checks x-sync-code     │ ───► │ Redis        │
+│ localStorage (always)     │ ◄─── │ - validates input        │ ◄─── │ hash per     │
+│ sync code (per device)    │      │ - GET list / PUT one doc │      │ collection   │
+└───────────────────────────┘      └──────────────────────────┘      └──────────────┘
+```
+
+- **Front end:** a single `index.html` with no framework and no build. The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
+- **Sync layer:** the app talks to storage through a tiny interface (`collection(name).get()` and `collection(name).doc(id).set(data)`). The same code runs against a different backend when the page is opened inside Claude, which is where the first version lived.
+- **API:** `api/progress.js` keeps one Redis hash per collection (`sm:respostas`, `sm:resumos`, `sm:pomodoros`).
+- **Merge rule:** on load, the device merges cloud and local data. Answers are a union by id, summary status keeps the newest timestamp, and pomodoro counts keep the higher number for each day. Then the device uploads whatever the cloud is missing.
+
+## How I validated it
+
+- **Exploratory QA:** every tab, plus full flows (start a set, answer, confirm, see the result, redo mistakes, jump from a mistake to its summary), with the browser console checked for errors.
+- **Mobile:** every view checked at 375 px for horizontal overflow and small tap targets. This found and fixed one bug, where the title overlapped the header illustration.
+- **API probes:** missing or wrong code returns 401, an invalid collection 400, a non-object body 400, an unsupported method 405, and a valid write followed by a read returns the document.
+- **Two-device test:** answered questions on one browser, opened a clean browser with only the sync code, and saw the same answers and summary status appear.
+
+There is no automated test suite yet. That is the first item below.
+
+## Trade-offs and next steps
+
+- **Shared secret instead of accounts.** It is enough for a single user and keeps the stack tiny. For more users, I would add real authentication and a key per user.
+- **No automated tests.** Next I would cover the merge rule and the API validation with unit tests, plus one end-to-end test of the answer flow.
+- **Last write wins** for summary status. That is fine for one person on two devices, but not for collaboration.
+- **Content is hand-written.** The question bank (82 questions) and the 20 summaries were written by hand for this module, so a new module needs its own data file.
+
+## Run it
+
+```bash
+npx serve .            # static site only (progress stays in the browser)
+vercel dev             # site + API, needs KV_REST_API_URL, KV_REST_API_TOKEN and SYNC_CODE
+```
+
+To enable sync in production, connect an Upstash Redis database to the Vercel project (Storage tab), add `SYNC_CODE` (`vercel env add SYNC_CODE production`), and enter the code under **Ajustes → Banco de dados** on each device.
+
+## Adding a module
+
+Copy `modulos/m8.js` to `modulos/m9.js`, change the id, name, exam date, topics, schedule, questions and summaries, and add `<script src="modulos/m9.js"></script>` to `index.html`. The module shows up under **Ajustes → Módulo**, with separate progress.
+
+Question format: `{id, t, q, o: [[text, type, explanation], ...]}`, with exactly one option of type `"ok"`. The other types are the trap tags listed in FR-03.
+
+---
+
+**Em português:** plataforma de estudo para a prova do Módulo 8, com cronograma, simulados com correção por tipo de armadilha, resumos interativos, pomodoro e progresso sincronizado na nuvem (Vercel + Upstash Redis). No ar em https://simulados-modulo-8.vercel.app

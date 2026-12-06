@@ -1,0 +1,917 @@
+# Documentação da aplicação: Simulados Módulo 8
+
+**Versão:** 1.0 · **Autora:** Alessandra Nascimento Santos Sena · **Site:** https://simulados-modulo-8.vercel.app · **Repositório:** https://github.com/AlessandraNS-Sena/simulados-modulo-8
+
+> Os diagramas estão escritos em [Mermaid](https://mermaid.js.org/), que o GitHub desenha direto na página. Para ler o código-fonte de um diagrama, use o botão "Raw".
+
+## Sumário
+
+1. [Visão geral](#1-visão-geral)
+2. [Elementos do site](#2-elementos-do-site)
+3. [Regras de negócio](#3-regras-de-negócio)
+4. [Arquitetura](#4-arquitetura)
+5. [Diagrama de classes](#5-diagrama-de-classes)
+6. [Diagramas de atividade](#6-diagramas-de-atividade)
+7. [Diagrama de entidade e relacionamento](#7-diagrama-de-entidade-e-relacionamento)
+8. [Fundamentação das metodologias de estudo](#8-fundamentação-das-metodologias-de-estudo)
+9. [Referência da API](#9-referência-da-api)
+10. [Segurança, privacidade e acessibilidade](#10-segurança-privacidade-e-acessibilidade)
+11. [Qualidade e validação](#11-qualidade-e-validação)
+12. [Limitações e evolução](#12-limitações-e-evolução)
+13. [Referências](#13-referências)
+
+---
+
+## 1. Visão geral
+
+**Simulados Módulo 8** é uma plataforma web de estudo para uma prova de múltipla escolha com cinco eixos de conteúdo: Matemática, User Experience, Computação, Negócios e Liderança. Nessa prova, as alternativas erradas são escritas para parecerem quase certas. O erro, portanto, quase nunca é aleatório: tem um padrão, e o padrão pode ser treinado.
+
+### 1.1 Problema
+
+| Sintoma observado | Consequência |
+|---|---|
+| Reler o material dá a sensação de domínio, mas não evita o erro na prova | Tempo de estudo mal aproveitado |
+| Os erros se repetem em tipos parecidos: conceito vizinho, meia-verdade, generalização | Não ficava claro *por que* errou, só *que* errou |
+| O tempo até a prova é curto e dividido com aulas e compromissos | Sem plano, o estudo vira improviso |
+
+### 1.2 Objetivos
+
+1. Organizar a semana até a prova em blocos de estudo, simulado e revisão.
+2. Treinar com questões que **explicam a armadilha** em que a pessoa caiu.
+3. Trazer de volta, em dias diferentes, o que foi errado (revisão espaçada).
+4. Oferecer resumos interativos para recuperar o conteúdo de memória, sem apenas relê-lo.
+5. Cronometrar os períodos de foco e guardar o progresso para abrir igual em qualquer aparelho.
+6. Ser **reutilizável**: um módulo novo é um arquivo de dados novo, sem mexer no aplicativo.
+
+### 1.3 Escopo
+
+**Dentro do escopo:** plano da semana, simulados, resumos, registro de erros, pomodoro, tema claro e escuro, sincronização do progresso, integração opcional com o Google Calendar (somente dentro do Claude).
+
+**Fora do escopo (versão 1.0):** contas de usuário, trabalho em grupo, correção de questões abertas, aplicativo nativo.
+
+---
+
+## 2. Elementos do site
+
+O site é uma página única. A navegação é por abas (`#hoje`, `#cronograma`, `#simulado`, `#resumos`, `#erros`, `#tecnica`, `#ajustes`), e cada aba troca o conteúdo da área principal sem recarregar a página.
+
+### 2.1 Elementos presentes em todas as telas
+
+| Elemento | O que faz | Por que existe |
+|---|---|---|
+| **Cabeçalho** com título, subtítulo da prova e ilustração de ursinhos e arco-íris | Mostra o módulo ativo e o contexto (data da prova) | Identidade visual calma e acolhedora; estudar sob pressão se beneficia de um ambiente que não aumenta a ansiedade |
+| **Barra de abas** | Leva a cada seção. A aba atual fica destacada e marcada com `aria-current="page"` | Navegação previsível; cada aba responde a uma pergunta ("o que faço hoje?", "o que erro?") |
+| **Botão de tema** (sol/lua) | Alterna entre claro e escuro | Conforto visual em horários diferentes; respeita a preferência do sistema quando está em "Automático" |
+| **Link "Pular para o conteúdo"** | Aparece ao receber foco do teclado e leva o foco para a área principal | Acessibilidade: quem navega pelo teclado não precisa percorrer as sete abas em toda página |
+| **Pomodoro** (botão fixo no canto, com o tempo restante) | Abre o painel do cronômetro de foco | Está sempre à mão, sem mudar de aba |
+
+### 2.2 Aba **Hoje**
+
+- **Quatro indicadores:** dias até a prova, questões respondidas, erros para revisar e pomodoros do dia.
+- **Plano do dia:** lista os blocos com horário. Os blocos de estudo e de simulado têm um botão que inicia um mini-simulado dos assuntos daquele bloco.
+- **Agenda (só dentro do Claude):** mostra um selo "Na sua agenda" quando o bloco já existe no Google Calendar, um botão "Pôr na agenda" quando não existe e um aviso quando há choque de horário.
+
+*Objetivo:* reduzir a decisão. Ao abrir o site, a próxima ação já está à vista.
+
+### 2.3 Aba **Cronograma**
+
+- **Seletor de dias** (de domingo até a sexta da prova). No celular, rola para o lado.
+- **Legenda de cores** por tipo de bloco: estudo, simulado, revisão de erros, preparação e compromisso ou rotina.
+- **Nota do plano:** explica o que foi considerado (aulas, daily, sono, eventos já marcados).
+
+*Objetivo:* tornar o plano concreto, com horário e tarefa definida para cada bloco (ver "intenções de implementação", seção 8.8).
+
+### 2.4 Aba **Simulados**
+
+Quatro formatos de treino e uma tabela de treino por assunto:
+
+| Formato | Questões | Correção | Escolha das questões |
+|---|---|---|---|
+| **Mini do dia** | 8 a 10, dos assuntos do dia | Imediata | Por prioridade (seção 3.1) |
+| **Refazer erros** | até 15 | Imediata | Só as que estão pendentes de revisão (seção 3.2) |
+| **Simulado misto** | 30 | Imediata | Distribuídas por eixo, proporcionalmente ao peso |
+| **Simulado completo** | 45 | **Só no final**, como na prova; mostra o tempo decorrido | Mesma regra do misto |
+
+**Tela de uma questão:**
+
+- **Modo "cobrir as alternativas":** o enunciado aparece sozinho e a pessoa responde mentalmente antes de pedir as alternativas.
+- **Eliminar:** botão para riscar alternativas que a pessoa descarta. O sistema registra se a alternativa certa foi eliminada por engano (`elimOk`).
+- **Confiança:** antes de confirmar, a pessoa marca "Tenho certeza", "Dúvida entre 2" ou "Chutei". O botão **Confirmar** só habilita depois de escolher uma alternativa **e** a confiança.
+- **Correção:** mostra a explicação de cada alternativa, o **nome da armadilha** e uma dica para evitá-la. Se errou, oferece "Rever o resumo".
+- **Resultado:** acertos, armadilha que mais pegou e a lista das erradas com correção.
+
+### 2.5 Aba **Resumos**
+
+- **Estatísticas:** assuntos revisados, dominados e ainda confusos.
+- **Filtro por eixo** e **busca** por termo.
+- **Um cartão por assunto** (20 no Módulo 8), que se abre como sanfona:
+  - *ideia central* em uma frase;
+  - **conceitos** como cartões que viram (frente: termo; verso: explicação);
+  - **fórmulas**;
+  - **"Não confunda"**: pares de conceitos parecidos com a diferença entre eles;
+  - **teste rápido**: pergunta e resposta que só aparece quando a pessoa pede;
+  - **status**: "Ainda confuso", "Quase lá" ou "Domino", que entra no cálculo de prioridade das questões;
+  - botão **Treinar** que abre um mini-simulado do assunto.
+
+### 2.6 Aba **Meus erros**
+
+- **Perfil de armadilhas:** quantos erros de cada tipo (conceito vizinho, meia-verdade, inversão, generalização, fora de contexto).
+- **Calibração:** taxa de acerto geral, quantos erros vieram com "tenho certeza" e quanto acerta quando fica em dúvida entre duas.
+- **Assuntos mais fracos**, com atalho para treinar e para o resumo.
+- **Lista de questões erradas** e botão **Refazer erros**.
+
+### 2.7 Aba **Técnica**
+
+Guia curto de como fugir da "quase certa": um passo a passo de leitura da questão, uma dica por tipo de armadilha e o formato da prova. É conteúdo estático, escrito para ser relido antes do simulado.
+
+### 2.8 Aba **Ajustes**
+
+| Ajuste | Descrição |
+|---|---|
+| **Tema** | Automático, Claro ou Escuro |
+| **Pomodoro** | Foco (5 a 90 min), pausa curta (1 a 30), pausa longa (5 a 60), pausa longa a cada N focos (2 a 8) e som de sino |
+| **Agenda** | Estado da conexão com o Google Calendar (só no Claude) |
+| **Banco de dados** | Campo para o código de sincronização (só no site publicado) |
+| **Módulo** | Troca de módulo; cada um tem progresso separado |
+
+### 2.9 **Pomodoro**
+
+- Três fases: **Foco**, **Pausa** e **Pausa longa**. Ao terminar uma fase, o cronômetro **espera** a pessoa iniciar a próxima.
+- A contagem regressiva também aparece no título da aba do navegador.
+- Ao terminar um foco completo, um sino toca (opcional), uma região `aria-live` anuncia a mudança e o pomodoro é somado ao dia.
+- Pular uma fase não conta como pomodoro concluído.
+
+### 2.10 Ursinhos
+
+Cada aba tem um ursinho original, com um objeto que combina com a tarefa (livro, agenda, relógio, lápis, lupa, lâmpada, lua). São ilustrações em SVG, decorativas (`aria-hidden`), e não carregam informação que não esteja também no texto.
+
+---
+
+## 3. Regras de negócio
+
+### 3.1 Prioridade de uma questão
+
+Ao montar uma sessão, cada questão recebe uma pontuação e as de maior pontuação entram primeiro. A pontuação soma:
+
+| Termo | Valor |
+|---|---|
+| Peso do eixo da questão (`w`) | `+ w × 4` (eixos mais pesados e mais fracos aparecem mais) |
+| Nunca respondida | `+ 1,5` |
+| Última resposta foi errada | `+ 4` |
+| Última resposta foi certa **e hoje** | `− 3` (não repetir no mesmo dia) |
+| Cada erro anterior | `+ 0,8` |
+| Taxa de erro do assunto (com pelo menos 2 respostas) | `+ (1 − acertos/respostas) × 2,5` |
+| Resumo marcado "Ainda confuso" | `+ 1,5` |
+| Resumo marcado "Domino" | `− 0,8` |
+| Sorteio | `+ 0 a 1,2` (para o treino não ficar sempre na mesma ordem) |
+
+### 3.2 Revisão espaçada de erros
+
+Uma questão entra em **Refazer erros** quando já foi errada e:
+
+- a **última** resposta foi errada, ou
+- teve menos de **2 acertos seguidos** e a última resposta **não** foi hoje (volta em outro dia).
+
+A fila é ordenada por prioridade: **+2** se a última resposta foi errada e **+1** se alguma vez foi errada com "tenho certeza". As 15 primeiras entram na sessão, embaralhadas.
+
+### 3.3 Distribuição do simulado misto e completo
+
+Para cada eixo, entram `round(N × peso do eixo)` questões (no mínimo 1), escolhidas pela pontuação da seção 3.1. O resultado é embaralhado e cortado em N (30 ou 45).
+
+### 3.4 Tipos de alternativa
+
+| Código | Nome | O que significa |
+|---|---|---|
+| `ok` | Correta | Única alternativa certa |
+| `viz` | Conceito vizinho | Definição certa, mas de **outro** termo parecido |
+| `par` | Meia-verdade | Verdadeira, porém incompleta ou fora do que foi pedido |
+| `inv` | Inversão | Troca ordem, direção ou causa e efeito |
+| `abs` | Generalização | Exagera com "sempre", "nunca", "todos" |
+| `ctx` | Fora de contexto | Seria certa em outra etapa, camada ou situação |
+
+### 3.5 Registro de uma resposta
+
+Cada resposta confirmada guarda: questão, assunto, eixo, se acertou, tipo da alternativa escolhida, confiança, se a certa foi eliminada, índice escolhido, modo da sessão e hora. É gravada **primeiro no navegador** e depois enviada ao banco, se houver conexão.
+
+---
+
+## 4. Arquitetura
+
+```mermaid
+flowchart LR
+    subgraph NAV["Navegador da aluna"]
+        UI["index.html<br/>interface e regras (JavaScript puro)"]
+        MOD["modulos/m8.js<br/>conteúdo do módulo"]
+        LS[("localStorage<br/>progresso e ajustes")]
+        UI --- MOD
+        UI --- LS
+    end
+    subgraph VER["Vercel"]
+        API["api/progress.js<br/>função serverless"]
+    end
+    subgraph UP["Upstash"]
+        RED[("Redis<br/>um hash por coleção")]
+    end
+    subgraph CL["Dentro do Claude (opcional)"]
+        CDB["db do artifact"]
+        GCAL["Google Calendar"]
+    end
+    UI -->|"HTTPS + x-sync-code"| API
+    API --> RED
+    UI -.->|"se a página roda no Claude"| CDB
+    UI -.->|"leitura e criação de eventos"| GCAL
+```
+
+**Decisões principais**
+
+- **Sem framework e sem build.** Um `index.html` e um arquivo de conteúdo. Menos peças para quebrar e para explicar.
+- **O navegador é a fonte da verdade.** O banco é uma cópia: se a rede cair, nada se perde.
+- **Mesma interface de armazenamento para dois bancos.** O código chama `collection(nome).get()` e `collection(nome).doc(id).set(dados)`. No site publicado isso vai para a API da Vercel; dentro do Claude, para o banco do próprio artifact.
+- **Conteúdo separado da lógica.** Para criar o Módulo 9, copia-se `modulos/m8.js`.
+
+---
+
+## 5. Diagrama de classes
+
+O código é escrito com funções e objetos simples (sem a palavra-chave `class`). Os diagramas abaixo são o **modelo conceitual**: os tipos de dados do domínio, as sessões e os serviços, com os nomes dos campos como existem no código. Os métodos listados correspondem às funções de mesmo nome em `index.html`. Para ficarem legíveis, o modelo está dividido em três diagramas.
+
+### 5.1 Conteúdo do módulo
+
+O que vem do arquivo `modulos/<id>.js`. É somente leitura para o aplicativo.
+
+```mermaid
+classDiagram
+    direction TB
+    class Modulo {
+        +String id
+        +String nome
+        +String titulo
+        +String subtitulo
+        +DateTime prova
+        +String formatoProva
+    }
+    class Eixo {
+        +String id
+        +String n
+        +Number w
+    }
+    class Assunto {
+        +String id
+        +String nome
+    }
+    class ResumoConteudo {
+        +String ideia
+        +Par[] conceitos
+        +Par[] formulas
+        +Trio[] confunda
+        +Par[] teste
+    }
+    class Questao {
+        +String id
+        +String t
+        +String q
+    }
+    class Alternativa {
+        +String texto
+        +TipoAlternativa tipo
+        +String explicacao
+    }
+    class Dia {
+        +Date d
+        +String l
+        +String dd
+    }
+    class Bloco {
+        +String horario
+        +TipoBloco tipo
+        +String titulo
+        +String descricao
+        +String[] assuntos
+    }
+    class TipoAlternativa {
+        <<enumeration>>
+        ok
+        viz
+        par
+        inv
+        abs
+        ctx
+    }
+    class TipoBloco {
+        <<enumeration>>
+        comp
+        estudo
+        simulado
+        fixo
+        revisao
+        prep
+    }
+
+    Modulo "1" *-- "1..*" Eixo : eixos
+    Eixo "1" o-- "*" Assunto : agrupa
+    Assunto "1" -- "0..1" ResumoConteudo : tem
+    Modulo "1" *-- "*" Questao : banco
+    Questao "*" --> "1" Assunto : cobre
+    Questao "1" *-- "5" Alternativa
+    Alternativa --> TipoAlternativa
+    Modulo "1" *-- "*" Dia : cronograma
+    Dia "1" *-- "*" Bloco
+    Bloco --> TipoBloco
+    Bloco "*" ..> "*" Assunto : treina
+```
+
+### 5.2 Progresso da aluna e sessões de estudo
+
+O que o aplicativo cria enquanto a pessoa estuda: respostas, status dos resumos, pomodoros e a sessão em andamento.
+
+```mermaid
+classDiagram
+    direction LR
+    class SessaoSimulado {
+        +ModoSessao mode
+        +String title
+        +String[] ids
+        +Integer i
+        +Resposta[] res
+        +String fb
+        +Integer start
+        +startSession(mode, topics)
+        +confirmAns()
+        +nextQ()
+    }
+    class SeletorDeQuestoes {
+        +score(q) Number
+        +pick(n, filtro) String[]
+        +mix(n) String[]
+        +dueReview() String[]
+    }
+    class Resposta {
+        +String id
+        +String q
+        +String t
+        +String ax
+        +Boolean ok
+        +TipoAlternativa trap
+        +Confianca conf
+        +Boolean elimOk
+        +Integer ch
+        +ModoSessao mode
+        +Integer ts
+    }
+    class StatusResumo {
+        +String t
+        +Status st
+        +Integer ts
+    }
+    class PomodoroEstado {
+        +Fase ph
+        +Boolean run
+        +Integer end
+        +Integer left
+        +Integer done
+        +pomoStart()
+        +pomoPause()
+        +pomoFinish(skip)
+    }
+    class PomodoroConfig {
+        +Integer foco
+        +Integer pausa
+        +Integer longa
+        +Integer ciclo
+        +Boolean som
+    }
+    class PomodoroDia {
+        +String d
+        +Integer n
+        +Integer min
+    }
+    class Questao
+    class Assunto
+    class ModoSessao {
+        <<enumeration>>
+        topics
+        review
+        mix
+        full
+    }
+    class Confianca {
+        <<enumeration>>
+        certeza
+        duvida
+        chute
+    }
+    class Status {
+        <<enumeration>>
+        confuso
+        quase
+        domino
+    }
+    class Fase {
+        <<enumeration>>
+        foco
+        pausa
+        longa
+    }
+
+    SessaoSimulado "1" o-- "*" Resposta : produz
+    SessaoSimulado ..> SeletorDeQuestoes : usa
+    SessaoSimulado --> ModoSessao
+    SeletorDeQuestoes ..> Resposta : histórico
+    SeletorDeQuestoes ..> StatusResumo : prioridade
+    Resposta "*" --> "1" Questao
+    Resposta --> Confianca
+    StatusResumo "*" --> "1" Assunto
+    StatusResumo --> Status
+    PomodoroEstado --> Fase
+    PomodoroEstado ..> PomodoroConfig : lê
+    PomodoroEstado ..> PomodoroDia : soma ao terminar um foco
+```
+
+### 5.3 Armazenamento e sincronização
+
+Como o progresso chega ao banco. A interface é a mesma para os dois bancos.
+
+```mermaid
+classDiagram
+    direction LR
+    class BancoDeProgresso {
+        <<interface>>
+        +collection(nome) Colecao
+    }
+    class Colecao {
+        +get() Documentos
+        +doc(id) Documento
+    }
+    class Documento {
+        +set(dados)
+    }
+    class ClaudeDb {
+        <<adapter>>
+    }
+    class ApiProgresso {
+        <<adapter>>
+        +String codigo
+        +remoteDb(codigo)
+        +syncPing(codigo)
+    }
+    class FuncaoProgress {
+        <<serverless>>
+        +GET colecao
+        +PUT colecao e id
+        +GET ping
+    }
+    class UpstashRedis {
+        <<externo>>
+        +HGETALL chave
+        +HSET chave campo valor
+    }
+    class LocalStorage {
+        <<navegador>>
+        +getItem(chave)
+        +setItem(chave, valor)
+    }
+    class Aplicacao {
+        +persist()
+        +saveRec(resposta)
+        +cloudSet(colecao, id, dados)
+    }
+
+    BancoDeProgresso <|.. ClaudeDb
+    BancoDeProgresso <|.. ApiProgresso
+    BancoDeProgresso "1" *-- "*" Colecao
+    Colecao "1" *-- "*" Documento
+    ApiProgresso ..> FuncaoProgress : HTTPS com x-sync-code
+    FuncaoProgress ..> UpstashRedis : REST
+    Aplicacao ..> LocalStorage : sempre grava
+    Aplicacao ..> BancoDeProgresso : grava quando conectado
+```
+
+**Nomes abreviados dos campos** (como estão no código):
+
+| Campo | Significado | Campo | Significado |
+|---|---|---|---|
+| `n` | nome do eixo | `w` | peso do eixo na prova |
+| `d` | data (`AAAA-MM-DD`) | `l`, `dd` | dia da semana, dia/mês |
+| `t` | id do assunto | `q` | id da questão (em `Resposta`) ou enunciado (em `Questao`) |
+| `ax` | id do eixo | `ok` | acertou? |
+| `trap` | tipo da alternativa escolhida | `conf` | confiança |
+| `elimOk` | eliminou a certa por engano? | `ch` | índice da alternativa escolhida |
+| `mode` | modo da sessão | `ts` | hora em milissegundos |
+| `st` | status do resumo | `fb` | correção imediata (`now`) ou no fim (`end`) |
+| `ph` | fase do pomodoro | `run`, `end`, `left`, `done` | rodando, fim previsto, tempo restante, focos feitos |
+| `n`, `min` (em `PomodoroDia`) | pomodoros e minutos do dia | | |
+
+**Como ler**
+
+- Losango preenchido (`*--`): composição, a parte não existe sem o todo (um `Dia` sem `Modulo` não faz sentido).
+- Losango vazio (`o--`): agregação.
+- Linha tracejada com seta (`..>`): dependência de uso.
+- Setas com triângulo vazio tracejado (`<|..`): implementação de uma interface.
+
+---
+
+## 6. Diagramas de atividade
+
+### 6.1 Uma sessão de simulado
+
+Cobre desde a escolha do formato até o resultado e a revisão. O trecho em que a pessoa "pensa antes de ver as alternativas" só existe quando o modo **cobrir as alternativas** está ligado (o padrão).
+
+```mermaid
+flowchart TD
+    I(("Início")) --> A["Aluna escolhe o formato:<br/>mini, refazer erros, misto ou completo"]
+    A --> B["Aplicação calcula a pontuação de cada questão<br/>e seleciona as N de maior prioridade"]
+    B --> C["Aplicação mostra o enunciado da questão i de N"]
+    C --> D{"Modo cobrir<br/>alternativas ligado?"}
+    D -- sim --> E["Aluna responde mentalmente<br/>e pede as alternativas"]
+    D -- não --> F
+    E --> F["Aplicação mostra as 5 alternativas"]
+    F --> G["Aluna elimina alternativas<br/>(opcional)"]
+    G --> H["Aluna escolhe uma alternativa<br/>e marca a confiança"]
+    H --> J{"Alternativa e<br/>confiança escolhidas?"}
+    J -- não --> H
+    J -- sim --> K["Aluna confirma"]
+    K --> L["Aplicação cria o registro da Resposta<br/>e grava no localStorage"]
+    L --> M{"Banco de dados<br/>conectado?"}
+    M -- sim --> N["Aplicação envia a Resposta ao banco"]
+    M -- não --> O
+    N --> O{"Correção<br/>imediata?"}
+    O -- sim --> P["Aplicação mostra a explicação,<br/>o nome da armadilha e a dica"]
+    P --> Q{"Errou?"}
+    Q -- sim --> R["Oferece Rever o resumo<br/>do assunto"]
+    Q -- não --> S
+    R --> S{"Há mais<br/>questões?"}
+    O -- "não (simulado completo)" --> S
+    S -- sim --> C
+    S -- não --> T["Aplicação mostra o resultado:<br/>acertos, armadilha mais frequente<br/>e correção das erradas"]
+    T --> U{"Aluna quer<br/>refazer os erros?"}
+    U -- sim --> A
+    U -- não --> V(((" Fim ")))
+```
+
+### 6.2 Abertura da página e sincronização do progresso
+
+Mostra como o navegador e o banco chegam ao mesmo estado.
+
+```mermaid
+flowchart TD
+    I(("Início")) --> A["Aluna abre o site"]
+    A --> B["Aplicação carrega do localStorage:<br/>respostas, resumos, pomodoros e ajustes"]
+    B --> C["Aplicação desenha a tela com os dados locais"]
+    C --> D{"A página roda<br/>dentro do Claude?"}
+    D -- sim --> E["Usa o banco do Claude"]
+    D -- não --> F{"Há código de<br/>sincronização salvo?"}
+    F -- não --> Z["Fica só no navegador<br/>(aviso: salvo só neste navegador)"]
+    F -- sim --> G["Usa a API /api/progress"]
+    E --> H
+    G --> H["Baixa as coleções:<br/>respostas, extras, resumos e pomodoros"]
+    H --> J{"Deu certo?"}
+    J -- não --> K["Mostra aviso de erro<br/>e mantém os dados locais"]
+    J -- sim --> L["Mescla:<br/>respostas por união de ids,<br/>resumo pelo carimbo mais novo,<br/>pomodoros pelo maior valor do dia"]
+    L --> M["Grava o resultado no localStorage"]
+    M --> N["Envia ao banco o que ele ainda não tem"]
+    N --> O["Atualiza a tela e o aviso de sincronização"]
+    O --> W(((" Fim ")))
+    Z --> W
+    K --> W
+```
+
+### 6.3 Pomodoro
+
+```mermaid
+flowchart TD
+    I(("Início")) --> A["Fase atual: Foco, parado"]
+    A --> B["Aluna toca em Iniciar"]
+    B --> C["Cronômetro conta regressivamente<br/>e atualiza o título da aba"]
+    C --> D{"Aluna pausou<br/>ou pulou?"}
+    D -- pausou --> P["Guarda o tempo restante"]
+    P --> B
+    D -- pulou --> F
+    D -- "tempo acabou" --> E["Toca o sino (se ligado)<br/>e anuncia a mudança de fase"]
+    E --> F{"Fase era Foco<br/>e não foi pulada?"}
+    F -- sim --> G["Soma 1 pomodoro e os minutos ao dia<br/>e envia ao banco, se conectado"]
+    F -- não --> H
+    G --> H{"Terminou uma fase<br/>de Foco?"}
+    H -- sim --> J{"Número de focos<br/>é múltiplo do ciclo?"}
+    J -- sim --> K["Próxima fase: Pausa longa"]
+    J -- não --> L["Próxima fase: Pausa"]
+    H -- "não (era pausa)" --> M["Próxima fase: Foco"]
+    K --> N["Fica parado, esperando a aluna iniciar"]
+    L --> N
+    M --> N
+    N --> B
+```
+
+---
+
+## 7. Diagrama de entidade e relacionamento
+
+O modelo tem duas partes:
+
+- **Conteúdo do módulo** (`MODULO`, `EIXO`, `ASSUNTO`, `DIA`, `BLOCO`, `QUESTAO`, `ALTERNATIVA`, `RESUMO_CONTEUDO`): vem do arquivo `modulos/<id>.js`, é lido pelo navegador e **não é gravado no banco**.
+- **Progresso da aluna:** `RESPOSTA`, `STATUS_RESUMO` e `POMODORO_DIA`, que são gravados no `localStorage` e no banco.
+
+```mermaid
+erDiagram
+    MODULO ||--|{ EIXO : "tem 5"
+    MODULO ||--|{ DIA : "cronograma"
+    MODULO ||--|{ QUESTAO : "banco"
+    EIXO ||--|{ ASSUNTO : "agrupa"
+    DIA ||--|{ BLOCO : "contém"
+    BLOCO }o--o{ ASSUNTO : "treina"
+    QUESTAO ||--|{ ALTERNATIVA : "tem 5"
+    QUESTAO }o--|| ASSUNTO : "cobre"
+    ASSUNTO ||--o| RESUMO_CONTEUDO : "tem"
+
+    QUESTAO ||--o{ RESPOSTA : "é respondida em"
+    ASSUNTO ||--o{ STATUS_RESUMO : "é avaliado em"
+
+    MODULO {
+        string id PK
+        string nome
+        string titulo
+        datetime prova
+        string formatoProva
+    }
+    EIXO {
+        string id PK
+        string modulo_id FK
+        string nome
+        float peso
+    }
+    ASSUNTO {
+        string id PK
+        string eixo_id FK
+        string nome
+    }
+    DIA {
+        date data PK
+        string rotulo
+    }
+    BLOCO {
+        string horario
+        string tipo
+        string titulo
+        string descricao
+    }
+    QUESTAO {
+        string id PK
+        string assunto_id FK
+        string enunciado
+    }
+    ALTERNATIVA {
+        int posicao
+        string texto
+        string tipo
+        string explicacao
+    }
+    RESUMO_CONTEUDO {
+        string assunto_id PK
+        string ideia
+        json conceitos
+        json formulas
+        json confunda
+        json teste
+    }
+    RESPOSTA {
+        string id PK
+        string q FK
+        string t FK
+        string ax FK
+        boolean ok
+        string trap
+        string conf
+        boolean elimOk
+        int ch
+        string mode
+        int ts
+    }
+    STATUS_RESUMO {
+        string t PK
+        string st
+        int ts
+    }
+    POMODORO_DIA {
+        string d PK
+        int n
+        int min
+    }
+```
+
+### 7.1 Como o progresso é guardado no Redis
+
+Cada coleção é um **hash** do Redis. A chave é `sm:<coleção>`, o campo é o `id` do documento e o valor é o documento em JSON.
+
+| Coleção (chave no Redis) | Campo (id) | Valor | Entidade |
+|---|---|---|---|
+| `sm:respostas` | `<carimbo>-<id da questão>` | Resposta em JSON | `RESPOSTA` |
+| `sm:resumos` | id do assunto | `{t, st, ts}` | `STATUS_RESUMO` |
+| `sm:pomodoros` | data `AAAA-MM-DD` | `{d, n, min}` | `POMODORO_DIA` |
+| `sm:extras` | id da questão | Questão extra criada dentro do Claude | `QUESTAO` (opcional) |
+
+**Módulos diferentes:** o Módulo 8 usa os nomes acima. Os demais módulos usam o prefixo do próprio id, por exemplo `sm:m9-respostas`. Assim, o progresso de cada módulo fica separado, sem coluna extra.
+
+**Por que hash e não tabelas:** o acesso é sempre "todas as respostas deste módulo" ou "gravar uma resposta". Não há consultas cruzadas nem junções, e o volume é pequeno (centenas de registros). O Redis atende isso sem esquema fixo.
+
+**Integridade:** as chaves estrangeiras (`q`, `t`, `ax`) apontam para o conteúdo do módulo, que está no navegador, e não para outras tabelas. O banco, portanto, **não impõe** essas relações; o aplicativo ignora registros que apontam para uma questão ou assunto inexistente.
+
+---
+
+## 8. Fundamentação das metodologias de estudo
+
+As escolhas de projeto do site seguem o que a pesquisa em psicologia cognitiva e educação mostra sobre aprendizagem de longo prazo. A referência de base é a revisão de Dunlosky e colegas (2013), que avaliou dez técnicas de estudo e classificou como de **alta utilidade** a prática de recuperação (testes) e a prática distribuída, e como de **baixa utilidade** a releitura e o grifar.
+
+### 8.1 Prática de recuperação (efeito do teste)
+
+**A ideia:** tentar lembrar uma informação fortalece a memória mais do que estudar a mesma informação outra vez. Roediger e Karpicke (2006) mostraram que estudantes que fizeram um teste de recordação lembraram mais, uma semana depois, do que os que releram o texto, embora os que releram esperassem lembrar mais. Karpicke e Blunt (2011) repetiram o efeito comparando recuperação com a construção de mapas conceituais.
+
+**No site:** todo o **Simulados**; o modo **cobrir as alternativas** (a pessoa responde de memória antes de ver as opções); os **cartões** e o **teste rápido** dos Resumos, que só mostram a resposta quando a pessoa pede.
+
+### 8.2 Prática distribuída (espaçamento)
+
+**A ideia:** distribuir o estudo em dias diferentes produz retenção maior do que concentrá-lo em uma sessão. A revisão quantitativa de Cepeda et al. (2006) reuniu centenas de comparações e encontrou vantagem consistente do espaçamento, e a tradição remonta às curvas de esquecimento de Ebbinghaus (1885).
+
+**No site:** a regra de **Refazer erros** (seção 3.2) só traz de volta, em **outro dia**, o que ainda não tem dois acertos seguidos; a pontuação desconta em 3 pontos a questão acertada hoje; o **cronograma** repete o mesmo eixo em dias diferentes.
+
+### 8.3 Intercalação
+
+**A ideia:** misturar tipos de problema na mesma sessão, em vez de estudar um tipo por vez, ajuda a pessoa a identificar *qual* ferramenta aplicar. Rohrer e Taylor (2007) observaram, em matemática, desempenho muito melhor no teste final de quem praticou em ordem mista. Kornell e Bjork (2008) encontraram vantagem de intercalar categorias ao aprender conceitos, mesmo quando os participantes achavam o contrário.
+
+**No site:** o **simulado misto e o completo** distribuem as questões por eixo; o **mini intercalado** do cronograma junta assuntos diferentes (por exemplo PCA e k-means); a distribuição segue o peso de cada eixo.
+
+### 8.4 Dificuldades desejáveis
+
+**A ideia:** condições que tornam o estudo *mais trabalhoso no momento* (espaçar, intercalar, testar-se) costumam melhorar o aprendizado de longo prazo, embora pareçam piores enquanto se estuda (Bjork, 1994).
+
+**No site:** é a justificativa de tudo acima. O site propõe de propósito uma experiência menos "confortável" que a releitura, e explica isso na aba **Técnica**.
+
+### 8.5 Feedback e correção das alternativas erradas
+
+**A ideia:** num teste de múltipla escolha, ver alternativas erradas pode deixar a pessoa lembrar delas como se fossem verdade; o **feedback com a resposta correta** reduz esse efeito negativo e aumenta o benefício do teste (Butler & Roediger, 2008).
+
+**No site:** a **correção explica cada alternativa**, não só a certa; o simulado completo, que adia a correção para o fim, mostra tudo no resultado.
+
+### 8.6 Confiança, metacognição e hipercorreção
+
+**A ideia:** as pessoas nem sempre sabem o que sabem. Erros cometidos com **alta confiança** são, paradoxalmente, os mais bem corrigidos quando há feedback, o chamado **efeito de hipercorreção** (Butterfield & Metcalfe, 2001). Isso torna esses erros os mais valiosos de revisar.
+
+**No site:** a marcação **Tenho certeza / Dúvida entre 2 / Chutei** antes de confirmar; a aba **Meus erros** mostra quantos erros vieram com certeza e a taxa de acerto quando ficou em dúvida; a fila de **Refazer erros** dá prioridade aos erros de "certeza".
+
+### 8.7 Análise de erros por tipo de armadilha
+
+**A ideia:** transformar o erro em informação. Os cinco tipos de alternativa errada (seção 3.4) funcionam como um **vocabulário** para a pessoa perceber seus próprios padrões. Esta é uma **decisão de projeto** inspirada no feedback elaborado e na metacognição; a taxonomia específica de cinco tipos foi criada para este módulo e **não** vem de um estudo publicado.
+
+**No site:** o nome da armadilha na correção, o **perfil de armadilhas** em **Meus erros** e a dica por tipo na aba **Técnica**.
+
+### 8.8 Planejamento concreto (intenções de implementação)
+
+**A ideia:** decidir de antemão *quando e onde* fará uma tarefa ("às 9h, em casa, vou fazer o mini de PCA") aumenta a chance de a pessoa realmente fazê-la, em comparação com apenas ter a meta (Gollwitzer, 1999).
+
+**No site:** o **cronograma** dá horário e tarefa a cada bloco; o botão em cada bloco já abre o simulado correspondente; a integração com o **Google Calendar** coloca o bloco na agenda real.
+
+### 8.9 Pomodoro
+
+**A ideia:** alternar períodos de foco com pausas curtas. A técnica foi proposta por Francesco Cirillo no fim dos anos 1980 e **não** tem, como pacote, uma base experimental forte. O que existe é evidência indireta: Ariga e Lleras (2011) mostraram que **pausas breves** ajudaram a manter o desempenho em uma tarefa longa de atenção. Por isso o site trata o pomodoro como **ferramenta de organização do tempo**, com durações configuráveis, e não como método comprovado.
+
+**No site:** o painel do **Pomodoro** com foco, pausa e pausa longa configuráveis, a contagem de pomodoros por dia e o indicador na aba **Hoje**.
+
+### 8.10 Sono
+
+**A ideia:** o sono ajuda a consolidar memórias recém-aprendidas (Diekelmann & Born, 2010). Cortar o sono na véspera para estudar mais tende a prejudicar mais do que ajudar.
+
+**No site:** o cronograma reserva horário para dormir em **todas as noites** (meta de 8 horas) e a revisão final não traz conteúdo novo.
+
+### 8.11 Por que os resumos não são para reler
+
+Dunlosky et al. (2013) classificam releitura e grifar como técnicas de baixa utilidade. Por isso a aba **Resumos** foi desenhada para **recuperação**: o verso do cartão fica escondido, o teste rápido pede a resposta antes de mostrá-la, e a seção "Não confunda" ataca diretamente o erro de conceito vizinho.
+
+### 8.12 Quadro-resumo
+
+| Elemento do site | Princípio | Referência principal |
+|---|---|---|
+| Simulados, cobrir alternativas, cartões, teste rápido | Prática de recuperação | Roediger & Karpicke (2006); Karpicke & Blunt (2011) |
+| Refazer erros, revisão em outro dia | Prática distribuída | Cepeda et al. (2006); Ebbinghaus (1885) |
+| Simulado misto e completo, mini intercalado | Intercalação | Rohrer & Taylor (2007); Kornell & Bjork (2008) |
+| Estudo "menos confortável" que reler | Dificuldades desejáveis | Bjork (1994) |
+| Explicação por alternativa | Feedback em testes de múltipla escolha | Butler & Roediger (2008) |
+| Confiança e prioridade de erros com certeza | Metacognição e hipercorreção | Butterfield & Metcalfe (2001) |
+| Tipos de armadilha | Análise de erros (decisão de projeto) | Sem estudo específico |
+| Cronograma e agenda | Intenções de implementação | Gollwitzer (1999) |
+| Pomodoro | Pausas breves (evidência indireta) | Ariga & Lleras (2011); Cirillo |
+| Hora de dormir em todas as noites do plano | Consolidação da memória | Diekelmann & Born (2010) |
+| Resumos para recuperar, não reler | Técnicas de baixa utilidade | Dunlosky et al. (2013) |
+
+> **Cautela:** a maior parte desses estudos usa estudantes universitários em laboratório ou em sala de aula, com materiais e prazos diferentes dos de uma prova real. Os efeitos são consistentes, mas o tamanho do benefício varia de pessoa para pessoa e de conteúdo para conteúdo. O site aplica os princípios; ele não garante nota.
+
+---
+
+## 9. Referência da API
+
+Endpoint único: `/api/progress` (função serverless Node.js na Vercel).
+
+**Autenticação:** todo pedido precisa do cabeçalho `x-sync-code` igual à variável de ambiente `SYNC_CODE`. A comparação é feita sobre o *hash* SHA-256 dos dois valores, em tempo constante.
+
+| Método e URL | Corpo | Resposta de sucesso |
+|---|---|---|
+| `GET /api/progress?ping=1` | n/d | `200 {"ok":true,"configured":true}` |
+| `GET /api/progress?col=<coleção>` | n/d | `200 {"docs":[{"id":"…","data":{…}}]}` |
+| `PUT /api/progress?col=<coleção>&id=<id>` | Objeto JSON de até 16 KB | `200 {"ok":true}` |
+
+**Validações**
+
+| Campo | Regra |
+|---|---|
+| `col` | `^[a-z0-9-]{1,40}$` |
+| `id` | `^[\w.:-]{1,100}$` |
+| corpo | Objeto JSON (não lista), até 16 KB |
+
+**Erros**
+
+| Código | `error` | Quando |
+|---|---|---|
+| 400 | `colecao`, `id`, `corpo` | Parâmetro ou corpo inválido |
+| 401 | `codigo` | Código ausente ou errado |
+| 405 | `metodo` | Método diferente de GET e PUT |
+| 413 | `grande` | Corpo acima de 16 KB |
+| 500 | `falha` | Erro ao falar com o Redis |
+| 503 | `banco_desligado` | Variáveis do Upstash ausentes |
+
+Toda resposta traz `Cache-Control: no-store`.
+
+---
+
+## 10. Segurança, privacidade e acessibilidade
+
+### 10.1 Segurança
+
+- **Controle de acesso:** código secreto compartilhado, guardado como variável de ambiente (`SYNC_CODE`) e, no aparelho, só no `localStorage`. Adequado para uma única pessoa; para várias, o caminho é autenticação por conta.
+- **Cabeçalhos HTTP** (`vercel.json`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy` sem câmera, microfone e localização.
+- **HTTPS** com HSTS, fornecido pela Vercel.
+- **Entradas validadas** na API (nome da coleção, id, tamanho e tipo do corpo).
+- **Sem dependências externas** no servidor: a função usa só o que o Node já traz.
+
+### 10.2 Privacidade
+
+- O repositório e o site são **públicos**. Compromissos pessoais do cronograma foram trocados por "Compromisso pessoal".
+- O código de sincronização e as chaves do banco **não** estão no repositório.
+- O progresso (respostas, resumos, pomodoros) só chega ao banco quando a pessoa conecta o aparelho com o código.
+
+### 10.3 Acessibilidade
+
+- Idioma da página (`lang="pt-BR"`), um único `h1` e títulos em ordem.
+- Todos os botões e campos têm nome acessível; as imagens decorativas são ocultadas dos leitores de tela.
+- **Link "Pular para o conteúdo"** e foco movido ao título ao trocar de aba.
+- Região `aria-live` para avisar o fim de cada fase do pomodoro.
+- Contraste de texto conferido nos temas claro e escuro (nenhum par abaixo de 4,5:1 em corpo de texto).
+- Respeita `prefers-reduced-motion` e `prefers-color-scheme`.
+- Alvos de toque de pelo menos 44 px na navegação.
+
+---
+
+## 11. Qualidade e validação
+
+| Verificação | Resultado |
+|---|---|
+| Exploração de todas as abas, no site publicado | Sem erros no console |
+| Fluxo completo do simulado (iniciar, responder, confirmar, resultado, refazer erros, ir ao resumo) | Funciona |
+| Celular (375 px de largura) | Sem rolagem horizontal, exceto o seletor de dias, que é de propósito. Um defeito de sobreposição do título foi corrigido |
+| Contraste de cores (877 textos, 7 telas, 2 temas) | Nenhuma falha |
+| API: sem código, coleção inválida, corpo inválido, método não permitido | 401, 400, 400 e 405, como previsto |
+| Dois aparelhos: respostas e resumos gravados em um aparecem no outro | Funciona |
+| Cabeçalhos de segurança no site publicado | Presentes |
+
+**Melhorias feitas na última rodada:** link para pular ao conteúdo, foco no título ao navegar, descrição da página, cor do tema do navegador e pré-visualização ao compartilhar o link, além dos cabeçalhos de segurança.
+
+**Ainda não existe** uma suíte de testes automatizados (ver seção 12).
+
+---
+
+## 12. Limitações e evolução
+
+| Limitação | Evolução possível |
+|---|---|
+| Código compartilhado em vez de contas | Login por conta e uma chave por pessoa |
+| Sem testes automatizados | Testes unitários da pontuação, da revisão espaçada e da mescla; um teste de ponta a ponta do simulado |
+| Em conflito, o resumo mais novo vence ("último que escreve ganha") | Modelo de mesclagem por campo, se houver mais de uma pessoa |
+| Banco de questões escrito à mão (82 questões, 20 resumos) | Importação de questões por arquivo; geração assistida com revisão humana |
+| Espaçamento simples (2 acertos seguidos em dias diferentes) | Intervalos crescentes (1, 3, 7 dias) por questão |
+| Sem exportação de backup | Botão "Exportar e importar" do progresso em JSON |
+| A integração com o Google Calendar só existe dentro do Claude | Autorização OAuth própria no site publicado |
+
+---
+
+## 13. Referências
+
+- Ariga, A., & Lleras, A. (2011). Brief and rare mental "breaks" keep you focused: Deactivation and reactivation of task goals preempt vigilance decrements. *Cognition, 118*(3), 439–443.
+- Bjork, R. A. (1994). Memory and metamemory considerations in the training of human beings. Em J. Metcalfe & A. Shimamura (Eds.), *Metacognition: Knowing about knowing* (pp. 185–205). MIT Press.
+- Butler, A. C., & Roediger, H. L. (2008). Feedback enhances the positive effects and reduces the negative effects of multiple-choice testing. *Memory & Cognition, 36*(3), 604–616.
+- Butterfield, B., & Metcalfe, J. (2001). Errors committed with high confidence are hypercorrected. *Journal of Experimental Psychology: Learning, Memory, and Cognition, 27*(6), 1491–1494.
+- Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. *Psychological Bulletin, 132*(3), 354–380.
+- Cirillo, F. (2006). *The Pomodoro Technique.* (Descrição da técnica pelo autor; sem avaliação experimental própria.)
+- Diekelmann, S., & Born, J. (2010). The memory function of sleep. *Nature Reviews Neuroscience, 11*(2), 114–126.
+- Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. *Psychological Science in the Public Interest, 14*(1), 4–58.
+- Ebbinghaus, H. (1885). *Über das Gedächtnis.* Duncker & Humblot.
+- Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. *American Psychologist, 54*(7), 493–503.
+- Karpicke, J. D., & Blunt, J. R. (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. *Science, 331*(6018), 772–775.
+- Kornell, N., & Bjork, R. A. (2008). Learning concepts and categories: Is spacing the "enemy of induction"? *Psychological Science, 19*(6), 585–592.
+- Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. *Psychological Science, 17*(3), 249–255.
+- Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. *Instructional Science, 35*(6), 481–498.
