@@ -1,6 +1,6 @@
 # Documentação da aplicação: Estudinho (Simulados Módulo 8)
 
-**Versão:** 1.0 · **Autora:** Alessandra Nascimento Santos Sena · **Site:** https://simulados-modulo-8.vercel.app · **Repositório:** https://github.com/AlessandraNS-Sena/simulados-modulo-8
+**Versão:** 1.0 · **Autora:** Alessandra Nascimento Santos Sena · **Site:** https://simulados-modulo-8.vercel.app · **Repositório:** https://github.com/AlessandraNS-Sena/estudinho
 
 > Os diagramas estão escritos em [Mermaid](https://mermaid.js.org/), que o GitHub desenha direto na página. Para ler o código-fonte de um diagrama, use o botão "Raw".
 

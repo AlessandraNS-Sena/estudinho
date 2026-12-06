@@ -4,7 +4,7 @@
 
 A study platform I built for my university's Module 8 exam (Information Systems, Inteli). It plans the week before the test, runs practice exams that diagnose *why* an answer was wrong, and keeps progress in sync between my laptop and my phone.
 
-**Live:** https://simulados-modulo-8.vercel.app (the interface is in Portuguese)
+**Live:** https://simulados-modulo-8.vercel.app (the interface is in Portuguese). Repository: https://github.com/AlessandraNS-Sena/estudinho
 
 **Full documentation (in Portuguese):** [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md): site elements, business rules, UML class, activity and entity-relationship diagrams, API reference, and the study-method research behind each design choice.
 
