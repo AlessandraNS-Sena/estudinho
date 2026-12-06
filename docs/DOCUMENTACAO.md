@@ -808,11 +808,14 @@ Dunlosky et al. (2013) classificam releitura e grifar como técnicas de baixa ut
 
 Endpoint único: `/api/progress` (função serverless Node.js na Vercel).
 
-**Autenticação:** todo pedido precisa do cabeçalho `x-sync-code` igual à variável de ambiente `SYNC_CODE`. A comparação é feita sobre o *hash* SHA-256 dos dois valores, em tempo constante.
+**Autenticação e cadastro:** cada pessoa cria o seu cadastro em `POST /api/progress?register=1` (corpo `{"nome":"..."}`) e recebe um código pessoal no formato `XXXX-XXXX-XXXX-XXXX`. O código é mostrado uma única vez; no banco fica só o *hash* dele (`sm:users`), nunca o código. Todos os outros pedidos precisam do cabeçalho `x-sync-code` com o código pessoal. Cada pessoa só enxerga os próprios dados (`sm:u:<id>:<coleção>`). O código da dona do site (variável de ambiente `SYNC_CODE`, comparado por *hash* SHA-256 em tempo constante) continua valendo e usa as coleções antigas (`sm:<coleção>`).
+
+**Limites do cadastro:** 5 cadastros por hora por IP (`429`), no máximo 2000 pessoas (`503`), nome com até 30 caracteres (sinais `<` e `>` são removidos), 4000 documentos por coleção e 16 KB por pedido. O banco guarda o nome escolhido, a data do cadastro e o progresso da pessoa; peça aos usuários para não usarem o nome completo se não quiserem.
 
 | Método e URL | Corpo | Resposta de sucesso |
 |---|---|---|
-| `GET /api/progress?ping=1` | n/d | `200 {"ok":true,"configured":true}` |
+| `POST /api/progress?register=1` | `{"nome":"Ana"}` | `200 {"ok":true,"code":"XXXX-XXXX-XXXX-XXXX","nome":"Ana"}` |
+| `GET /api/progress?ping=1` | n/d | `200 {"ok":true,"configured":true,"owner":false,"nome":"Ana"}` |
 | `GET /api/progress?col=<coleção>` | n/d | `200 {"docs":[{"id":"…","data":{…}}]}` |
 | `PUT /api/progress?col=<coleção>&id=<id>` | Objeto JSON de até 16 KB | `200 {"ok":true}` |
 
@@ -843,7 +846,7 @@ Toda resposta traz `Cache-Control: no-store`.
 
 ### 10.1 Segurança
 
-- **Controle de acesso:** código secreto compartilhado, guardado como variável de ambiente (`SYNC_CODE`) e, no aparelho, só no `localStorage`. Adequado para uma única pessoa; para várias, o caminho é autenticação por conta.
+- **Controle de acesso:** código pessoal por usuário (guardado no banco só como *hash*) e, no aparelho, no `localStorage`; quem perde o código perde o acesso aos dados, porque não há recuperação por e-mail. A dona do site tem também o `SYNC_CODE` (variável de ambiente). Não há conta com senha nem login social.
 - **Cabeçalhos HTTP** (`vercel.json`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy` sem câmera, microfone e localização.
 - **HTTPS** com HSTS, fornecido pela Vercel.
 - **Entradas validadas** na API (nome da coleção, id, tamanho e tipo do corpo).

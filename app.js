@@ -18,7 +18,9 @@ const CATALOGO=Object.values(MODS);
 let modId=lsGet("modulo-ativo",CATALOGO[0]&&CATALOGO[0].id);
 const M=MODS[modId]||CATALOGO[0];
 if(!M){app.innerHTML='<p class="warn">Não encontrei os dados do módulo (arquivo em modulos/).</p>';throw new Error("sem módulo")}
-const AX=M.eixos,TOP=M.topicos,DAYS=M.dias||[],D0=DAYS[0]||{d:"9999-12-31",l:"Sem cronograma",dd:"",b:[]},Q=M.questoes,RES=M.resumos||{};
+const AX=M.eixos,TOP=M.topicos,Q=M.questoes,RES=M.resumos||{};
+const PERFIL=lsGet("perfil",null);               /* {nome, owner}: quem está conectado neste aparelho */
+const OWNER=!!(PERFIL&&PERFIL.owner);
 const DISC=Array.isArray(M.discursivas)?M.discursivas:[];
 const DEADLINE=new Date(M.prova);
 const K=s=>M.id+"-"+s;                         /* chaves locais: m8-resp, m8-cover... */
@@ -41,12 +43,44 @@ const allQ=()=>Q.concat(EXTRA);
 const qById=id=>allQ().find(q=>q.id===id);
 const axOf=q=>(q.t||"").split("-")[0];
 let R=lsGet(K("resp"),[]);
+/* ---------- cronograma por pessoa ---------- */
+/* O cronograma do arquivo do módulo (M.dias) pode ser de uma pessoa só (cronogramaDe:"dono"). Quem não é a dona recebe um plano feito
+   a partir de hoje até a prova, com os assuntos intercalados e mais peso nos eixos maiores. */
+const PLAN_H=Math.min(6,Math.max(1,Math.round(+lsGet(M.id+"-plano-h",3))||3));
+const DONO_DO_PLANO=Array.isArray(M.dias)&&M.dias.length>0&&(M.cronogramaDe!=="dono"||OWNER);
+function buildPlan(h){
+ const exam=new Date(M.prova);if(isNaN(exam))return[];
+ const end=new Date(exam.getFullYear(),exam.getMonth(),exam.getDate()),start=new Date();start.setHours(0,0,0,0);
+ if(end<start)return[];
+ const n=Math.round((end-start)/864e5)+1,WD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+ const ks=Object.keys(AX).sort((a,b)=>AX[b].w-AX[a].w),lists=ks.map(k=>Object.keys(TOP).filter(t=>t.split("-")[0]===k)),ptr=ks.map(()=>0);
+ const next=()=>{for(let tries=0;tries<ks.length*8;tries++){const slots=ks.map((k,i)=>Math.max(1,Math.round(AX[k].w*5)));
+   if(!next.q||!next.q.length){next.q=[];ks.forEach((k,i)=>{for(let j=0;j<slots[i];j++)next.q.push(i)})}
+   const i=next.q.shift();if(lists[i].length){const t=lists[i][ptr[i]++%lists[i].length];return{t,k:ks[i]}}}return null};
+ next.q=[];
+ const days=[];
+ for(let i=0;i<n;i++){const d=new Date(start);d.setDate(start.getDate()+i);const b=[];const last=i===n-1,before=i===n-2&&n>=2,mixDay=i===n-3&&n>=4;
+  if(last){b.push(["Manhã","prep","Revisão leve","Leia só os resumos marcados como confuso ou quase lá. Nada de assunto novo hoje.",null]);
+   b.push(["Antes de sair","comp","Documento, água e chegar com folga",""]);
+   b.push([String(exam.getHours()).padStart(2,"0")+"h","fixo","Hora da prova",""])}
+  else if(before){b.push(["Dia","simulado","Simulado completo (22 questões: 20 objetivas e 2 discursivas, cronometrado)","Correção só no final, como na prova.",["full45"]]);
+   b.push(["Fim do dia","revisao","Revisão dos erros","Refaça as que errou no simulado completo.",null]);
+   b.push(["Noite","comp","Descanso e sono","Dormir bem rende mais do que mais uma hora de estudo.",null].slice(0,4))}
+  else{for(let j=0;j<h;j++){const x=next();if(!x)break;b.push([`Bloco ${j+1}`,"estudo",`${AX[x.k].n}: ${TOP[x.t]}`,RES[x.t]?`Leia o resumo de "${TOP[x.t]}" em Resumos e faça o mini-simulado.`:`Estude o assunto e faça o mini-simulado.`,[x.t]])}
+   if(mixDay)b.push(["Depois","simulado","Simulado misto (30 questões)","Todos os eixos, com mais peso onde você mais erra.",["mix30"]]);
+   if(i>0||R.length)b.push(["Fim do dia","revisao","Revisão dos erros","As questões que você errou voltam aqui até você acertá-las.",null])}
+  days.push({d:ymd(d),l:WD[d.getDay()],dd:pad(d.getDate())+"/"+pad(d.getMonth()+1),b})}
+ return days}
+const DAYS=DONO_DO_PLANO?M.dias:buildPlan(PLAN_H);
+const D0=DAYS[0]||{d:"9999-12-31",l:"Sem cronograma",dd:"",b:[]};
 let RS=lsGet(K("resumos"),{});
 let db=null,sync="local";
 /* banco do site (Vercel + Upstash): mesma interface do db do Claude, via /api/progress */
 function remoteDb(code){const call=async(q,opt={})=>{const r=await fetch("/api/progress?"+new URLSearchParams(q),{...opt,headers:{"x-sync-code":code,"content-type":"application/json"}});if(!r.ok)throw new Error("http "+r.status);return r.json()};
  return{collection:c=>({get:async()=>{const j=await call({col:c});return{docs:(j.docs||[]).map(d=>({id:d.id,data:()=>d.data}))}},doc:id=>({set:data=>call({col:c,id},{method:"PUT",body:JSON.stringify(data)})})})}}
-async function syncPing(code){try{const r=await fetch("/api/progress?ping=1",{headers:{"x-sync-code":code}});if(r.status===401)return"codigo";if(!r.ok)return"falha";const j=await r.json();return j.configured?"ok":"desligado"}catch(e){return"falha"}}
+async function syncPing(code){try{const r=await fetch("/api/progress?ping=1",{headers:{"x-sync-code":code}});if(r.status===401)return"codigo";if(!r.ok)return"falha";const j=await r.json();return j.configured?{st:"ok",owner:!!j.owner,nome:j.nome||""}:{st:"desligado"}}catch(e){return"falha"}}
+const pingSt=r=>typeof r==="string"?r:(r&&r.st)||"falha";
+async function registrar(nome){try{const r=await fetch("/api/progress?register=1",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({nome})});if(r.status===429)return{erro:"Muitos cadastros deste lugar por agora. Tente de novo mais tarde."};if(r.status===503)return{erro:"O banco ainda não está ligado ou está cheio."};if(!r.ok)return{erro:"Não consegui cadastrar agora. Tente de novo em instantes."};const j=await r.json();return j.code?{code:j.code,nome:j.nome}:{erro:"Resposta inesperada do servidor."}}catch(e){return{erro:"Sem conexão com o servidor."}}}
 let cover=lsGet(K("cover"),true);
 let S=null,U=null,selDay=null;
 const inProgress=()=>!!S&&!S.finished&&(S.i>0||!!S.inDisc);
@@ -228,19 +262,39 @@ function extraEvents(d){if(CAL.state!=="ok")return"";const evs=(CAL.byDay[d]||[]
 /* ---------- views ---------- */
 function blocksHtml(day){return day.b.map((b,i)=>{const [t,k,ti,de,tp]=b;let act="";
  if(tp&&tp[0]==="mix30")act=`<button class="btn pink" data-act="start" data-mode="mix">Começar simulado misto</button>`;
- else if(tp&&tp[0]==="full45")act=`<button class="btn pink" data-act="start" data-mode="full">Começar simulado completo</button>`;
+ else if(tp&&/^full/.test(tp[0]))act=`<button class="btn pink" data-act="start" data-mode="full">Começar simulado completo</button>`;
  else if(tp)act=`<button class="btn" data-act="start" data-mode="topics" data-t="${tp.join(",")}">Fazer mini-simulado (${miniN(tp)} questões)</button>`;
  else if(k==="revisao")act=`<button class="btn alt" data-act="start" data-mode="review">Refazer erros</button>`;
  return `<div class="blk"><time>${esc(t)}</time><div class="k ${k}"><h3>${esc(ti)}</h3>${de?`<p>${esc(de)}</p>`:""}${calChip(day.d,i,b)}${act}</div></div>`}).join("")}
 function findDay(s){return DAYS.find(d=>d.d===s)}
-function vHoje(){const t=todayStr();let day=findDay(t);const before=DAYS.length>0&&t<D0.d;if(!day)day=before?D0:(DAYS[DAYS.length-1]||D0);
- const ms=DEADLINE-Date.now();const dleft=Math.ceil(ms/864e5);const due=dueReview().length;const pl=pomoLog()[t]||{n:0,min:0};
- return `<div class="stat"><div><b>${ms>0?dleft:0}</b>${dleft===1?"dia":"dias"} até a prova</div><div><b>${R.length}</b>questões respondidas</div><div><b>${due}</b>erros para revisar</div><div><b>${pl.n}</b>pomodoros hoje</div></div>
- <h2 style="margin:0 0 4px">${before?"Começa amanhã: ":""}${esc(day.l)} ${esc(day.dd)}</h2><p class="note" id="sync"></p>${calBar()}${blocksHtml(day)}${extraEvents(day.d)}`}
+function saudacao(){const h=new Date().getHours();return h<5?"Boa madrugada":h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}
+function diasEstudados(){return new Set(R.map(r=>dayOf(r.ts))).size}
+function sequencia(){const ds=new Set(R.map(r=>dayOf(r.ts)));let n=0;const d=new Date();if(!ds.has(ymd(d)))d.setDate(d.getDate()-1);while(ds.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+function vHoje(){const t=todayStr();const ms=DEADLINE-Date.now();const dleft=Math.ceil(ms/864e5);const due=dueReview().length;const pl=pomoLog()[t]||{n:0,min:0};
+ const hoje=R.filter(r=>dayOf(r.ts)===t),acHoje=hoje.filter(r=>r.ok).length,seq=sequencia(),nome=PERFIL&&PERFIL.nome;
+ const totTop=Object.keys(TOP).length,dom=Object.keys(TOP).filter(k=>RS[k]&&RS[k].st==="domino").length,tot=pct(R.filter(r=>r.ok).length,R.length);
+ const day=findDay(t),prox=(day&&day.b.filter(b=>b[4]&&b[4][0]!=="mix30"&&b[4][0]!=="full45")[0])||null;
+ let msg;
+ if(ms<=0)msg="A prova já passou. Você chegou até aqui, e isso conta muito.";
+ else if(!R.length)msg="Vamos começar devagar: cinco questões já são um bom primeiro passo. Sem pressa e sem cobrança.";
+ else if(hoje.length)msg=`Hoje você já respondeu ${hoje.length} ${hoje.length===1?"questão":"questões"}${acHoje?` e acertou ${acHoje}`:""}. Cada uma deixa a prova um pouco mais perto.`;
+ else if(seq>=2)msg=`Você vem estudando há ${seq} dias seguidos. Que ritmo bom! Vamos manter?`;
+ else msg="Que bom te ver por aqui. Um pouquinho hoje já ajuda bastante.";
+ const aviso=lsGet("codigo-aviso",false)&&lsGet("sync-code","")?`<div class="warn" role="status"><b>Seu código pessoal:</b> <span style="font-family:monospace;letter-spacing:.5px">${esc(lsGet("sync-code",""))}</span><br>Anote em um lugar seguro: é ele que traz o seu progresso de volta em outro aparelho, e ninguém consegue recuperá-lo por você. <button class="btn alt sm" data-act="copiarcodigo" type="button">Copiar</button> <button class="btn sm" data-act="fechaaviso" type="button">Já anotei</button></div>`:"";
+ const conv=!lsGet("sync-code","")&&!IN_CLAUDE?`<div class="card" style="margin:0 0 18px"><h3 style="margin-top:0">Guarde o seu progresso</h3><p>Crie um cadastro rápido para o seu plano e as suas respostas ficarem salvos e aparecerem em qualquer aparelho.</p><a class="btn sm" href="#ajustes">Criar meu cadastro</a></div>`:"";
+ return `${ph(`${saudacao()}${nome?", "+esc(nome):""}!`,esc(msg),"var(--c-pink)","livro")}${aviso}
+ <div class="stat"><div><b>${ms>0?dleft:0}</b>${dleft===1?"dia":"dias"} até a prova</div><div><b>${R.length}</b>questões respondidas${R.length?` (${tot}% de acerto)`:""}</div><div><b>${dom}/${totTop}</b>resumos que você domina</div><div><b>${pl.n}</b>pomodoros hoje${pl.min?` (${pl.min} min)`:""}</div></div>
+ ${conv}
+ <h3 style="font-size:20px;margin:0 0 6px">Seu próximo passo</h3>
+ ${due?`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 10px"><b>${due}</b> ${due===1?"questão está esperando":"questões estão esperando"} uma segunda chance. Rever o que errou é o que mais rende.</p><button class="btn" data-act="start" data-mode="review">Refazer erros</button></div>`:""}
+ ${prox?`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 4px"><b>${esc(prox[2])}</b></p><p class="note" style="margin:0 0 10px">${esc(prox[3]||"")}</p><button class="btn ${due?"alt":""}" data-act="start" data-mode="topics" data-t="${prox[4].join(",")}">Fazer mini-simulado (${miniN(prox[4])} questões)</button> <a class="btn alt" href="#cronograma">Ver o dia todo</a></div>`:`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 10px">${DAYS.length?"Hoje não há assunto novo no plano. Que tal um simulado misto?":"Escolha um simulado para começar."}</p><button class="btn pink" data-act="start" data-mode="mix">Simulado misto</button> <a class="btn alt" href="#cronograma">Ver o plano</a></div>`}
+ <h3 style="font-size:20px;margin:22px 0 6px">Como você está indo, por eixo</h3>
+ ${R.length?Object.keys(AX).map(k=>{const h=R.filter(r=>r.ax===k),ok=h.filter(r=>r.ok).length;return `<div class="ax"><span>${esc(AX[k].n)}</span><div class="bar"><i style="width:${pct(ok,h.length)}%"></i></div><span>${h.length?pct(ok,h.length)+"%":"–"}</span></div>`}).join(""):`<p class="note">Assim que você responder as primeiras questões, o seu progresso por eixo aparece aqui.</p>`}
+ <p class="note" id="sync" style="margin-top:14px"></p>`}
 function vCron(){if(!selDay)selDay=findDay(todayStr())?todayStr():D0.d;const day=findDay(selDay)||D0;
  if(!DAYS.length)return `${ph("Cronograma","Seu plano da semana até a prova.","var(--c-mint)","agenda")}<div class="warn">Este módulo ainda não tem cronograma. Os simulados e os resumos funcionam normalmente.</div>`;
  return `${ph("Cronograma","Seu plano da semana até a prova.","var(--c-mint)","agenda")}
- ${M.notaCronograma?`<div class="warn">${esc(M.notaCronograma)}</div>`:""}${calBar()}
+ ${DONO_DO_PLANO?(M.notaCronograma?`<div class="warn">${esc(M.notaCronograma)}</div>`:""):`<div class="warn">Este é o seu plano pessoal, montado de hoje até a prova, com mais peso nos eixos maiores. Quantos blocos de estudo por dia? ${[1,2,3,4,5].map(h=>`<button class="chip btnc" data-act="planh" data-h="${h}" aria-pressed="${h===PLAN_H}" ${h===PLAN_H?"disabled":""}>${h}</button>`).join(" ")}</div>`}${calBar()}
  <div class="days" role="group" aria-label="Dias">${DAYS.map(d=>`<button data-act="day" data-d="${d.d}" aria-pressed="${d.d===selDay}">${esc(d.l)}<small>${esc(d.dd)}</small></button>`).join("")}</div>
  ${blocksHtml(day)}${extraEvents(day.d)}
  <p class="note legend" style="margin-top:18px"><span class="lg estudo"></span>estudo <span class="lg simulado"></span>simulado <span class="lg revisao"></span>revisão de erros <span class="lg prep"></span>preparação <span class="lg comp"></span>compromisso ou rotina</p>`}
@@ -390,10 +444,15 @@ function themeNow(){const t=document.documentElement.dataset.theme;if(t)return t
 function setTheme(t){if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;lsSet("tema",t);paintThemeBtn()}
 function paintThemeBtn(){const b=$("#themeBtn");if(!b)return;const dark=themeNow()==="dark";b.setAttribute("aria-label",dark?"Mudar para o tema claro":"Mudar para o tema escuro");b.title=b.getAttribute("aria-label");
  b.innerHTML=dark?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'}
-function syncHtml(){const code=lsGet("sync-code","");
- if(code)return `<p class="note" style="margin-top:0">${sync==="remote"?"Conectado. Respostas, resumos marcados e pomodoros vão para o banco do site e voltam em qualquer aparelho com o mesmo código.":sync==="erro"?"Conectado, mas o último envio falhou. O progresso continua guardado neste navegador.":"Conectando ao banco…"}</p><button class="btn alt sm" data-act="syncoff">Desconectar este aparelho</button>`;
- return `<p class="note" style="margin-top:0">Guarde seu progresso num banco na nuvem para ele aparecer no celular e no computador. Digite o código de sincronização (ele fica só neste aparelho).</p>
- <div class="row"><input type="password" id="syncCode" autocomplete="off" aria-label="Código de sincronização" placeholder="Código de sincronização" style="flex:1;min-width:180px"><button class="btn sm" data-act="syncon">Conectar</button></div><p class="note" id="syncMsg" role="status"></p>`}
+function syncHtml(){const code=lsGet("sync-code","");const pf=PERFIL||{};
+ if(code){const shown=lsGet("codigo-ver",false);
+  return `<p class="note" style="margin-top:0">${pf.nome?`Conectado como <b>${esc(pf.nome)}</b>. `:"Conectado. "}${sync==="remote"?"Respostas, resumos marcados e pomodoros vão para o banco do site e voltam em qualquer aparelho com o seu código.":sync==="erro"?"O último envio falhou. O progresso continua guardado neste navegador.":"Conectando ao banco…"}</p>
+  <p class="note">Seu código: <b id="meuCodigo" style="font-family:monospace;letter-spacing:.5px">${shown?esc(code):"••••-••••-••••-••••"}</b> <button class="btn alt sm" data-act="vercodigo" type="button">${shown?"Esconder":"Mostrar"}</button> <button class="btn alt sm" data-act="copiarcodigo" type="button">Copiar</button></p>
+  <button class="btn alt sm" data-act="syncoff">Sair deste aparelho</button><p class="note" id="syncMsg" role="status"></p>`}
+ return `<p class="note" style="margin-top:0">Crie seu cadastro para guardar o progresso na nuvem e ver o mesmo plano no celular e no computador. Você recebe um código pessoal; guarde-o, ele é a sua chave. Só o seu nome e o seu progresso ficam no banco.</p>
+ <div class="row"><input type="text" id="regNome" maxlength="30" autocomplete="given-name" aria-label="Seu nome" placeholder="Como quer ser chamada(o)?" style="flex:1;min-width:180px"><button class="btn sm" data-act="registrar">Criar meu cadastro</button></div>
+ <p class="note" style="margin-top:14px">Já tem um código? Digite aqui (ele fica só neste aparelho).</p>
+ <div class="row"><input type="password" id="syncCode" autocomplete="off" aria-label="Código pessoal" placeholder="XXXX-XXXX-XXXX-XXXX" style="flex:1;min-width:180px"><button class="btn alt sm" data-act="syncon">Entrar</button></div><p class="note" id="syncMsg" role="status"></p>`}
 function vAjustes(){const t=lsGet("tema","auto");const c=pomoCfg();
  return `${ph("Ajustes","Tema, pomodoro, agenda e módulo.","var(--c-bear)","lua")}
  <div class="set"><h3>Tema</h3><div class="seg" role="group" aria-label="Tema">${[["auto","Automático","segue o sistema"],["light","Claro","céu de dia"],["dark","Escuro","céu de noite"]].map(([k,n,d])=>`<button data-act="theme" data-v="${k}" aria-pressed="${t===k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div></div>
@@ -516,10 +575,16 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b
  else if(a==="goresumo"){resOpen=b.dataset.t;resFilt="all";resQ="";S=null;location.hash="resumos";setTimeout(()=>{const el=$("#rt-"+resOpen);el&&el.scrollIntoView({block:"start"})},30)}
  else if(a==="pomoanim"){if(P.run)return;const c=pomoCfg();c.anim=PomoCena.kind(b.dataset.v);lsSet("pomo-cfg",c);render();if(!$("#pomoPanel").hidden)buildPomo()}
  else if(a==="theme"){setTheme(b.dataset.v);render()}
- else if(a==="syncon"){const v=($("#syncCode").value||"").trim();const m=$("#syncMsg");if(!v){m.textContent="Digite o código.";return}b.disabled=true;m.textContent="Conferindo…";syncPing(v).then(r=>{b.disabled=false;
-  if(r==="ok"){lsSet("sync-code",v);location.reload()}
-  else m.textContent=r==="codigo"?"Código errado. Confira e tente de novo.":r==="desligado"?"O código está certo, mas o banco ainda não foi ligado na Vercel.":"Não consegui falar com o servidor agora. Tente de novo em instantes."})}
- else if(a==="syncoff"){localStorage.removeItem("sync-code");location.reload()}
+ else if(a==="syncon"){const v=($("#syncCode").value||"").trim();const m=$("#syncMsg");if(!v){m.textContent="Digite o código.";return}b.disabled=true;m.textContent="Conferindo…";syncPing(v).then(r=>{b.disabled=false;const st=pingSt(r);
+  if(st==="ok"){lsSet("sync-code",v);lsSet("perfil",{nome:r.nome||"",owner:!!r.owner});location.reload()}
+  else m.textContent=st==="codigo"?"Código errado. Confira e tente de novo.":st==="desligado"?"O código está certo, mas o banco ainda não foi ligado na Vercel.":"Não consegui falar com o servidor agora. Tente de novo em instantes."})}
+ else if(a==="registrar"){const nome=(($("#regNome")||{}).value||"").trim();const m=$("#syncMsg");b.disabled=true;m.textContent="Criando seu cadastro…";registrar(nome).then(r=>{b.disabled=false;
+  if(r.code){lsSet("sync-code",r.code);lsSet("perfil",{nome:r.nome,owner:false});lsSet("codigo-aviso",true);location.reload()}else m.textContent=r.erro})}
+ else if(a==="vercodigo"){lsSet("codigo-ver",!lsGet("codigo-ver",false));render()}
+ else if(a==="copiarcodigo"){const c=lsGet("sync-code","");const m=$("#syncMsg");(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{if(m)m.textContent="Código copiado."},()=>{lsSet("codigo-ver",true);render();const m2=$("#syncMsg");if(m2)m2.textContent="Não consegui copiar sozinho. Selecione o código e copie."})}
+ else if(a==="fechaaviso"){localStorage.removeItem("codigo-aviso");render()}
+ else if(a==="syncoff"){if(!confirm("Sair deste aparelho? O progresso fica guardado no banco e volta quando você digitar o seu código. Anote o código antes de sair."))return;["sync-code","perfil","codigo-aviso","codigo-ver"].forEach(k=>localStorage.removeItem(k));location.reload()}
+ else if(a==="planh"){const h=Math.min(6,Math.max(1,+b.dataset.h||3));lsSet(M.id+"-plano-h",h);location.reload()}
  else if(a==="calask")calAsk();
  else if(a==="gconnect")gcalConnect();
  else if(a==="gdisc")gcalDisconnect();
@@ -546,6 +611,7 @@ paintThemeBtn();window.addEventListener("online",paintSync);window.addEventListe
 
 /* ---------- nuvem (db) ---------- */
 (async()=>{try{const inClaude=!!(window.claude&&claude.use);const code=lsGet("sync-code","");if(!inClaude&&!code)return;const d=inClaude?await claude.use("db"):remoteDb(code);if(!d)return;db=d;
+ if(!inClaude){const pg=await syncPing(code);if(pg&&pg.st==="ok"){const ant=lsGet("perfil",null);if(!ant||!!ant.owner!==pg.owner||ant.nome!==pg.nome){lsSet("perfil",{nome:pg.nome,owner:pg.owner});if(!ant||!!ant.owner!==pg.owner){location.reload();return}}}}
  const timer=setTimeout(()=>{sync="local";paintSync()},10000);
  const [rs,xs,rz,pzs]=await Promise.all([db.collection(COL("respostas")).get(),db.collection(COL("extras")).get().catch(()=>null),db.collection(COL("resumos")).get().catch(()=>null),db.collection(COL("pomodoros")).get().catch(()=>null)]);clearTimeout(timer);
  const ma=Merge.mergeAnswers(R,rs.docs);R.splice(0,R.length,...ma.merged);

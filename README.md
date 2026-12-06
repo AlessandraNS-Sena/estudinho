@@ -89,7 +89,7 @@ npx serve .            # static site only (progress stays in the browser)
 vercel dev             # site + API, needs KV_REST_API_URL, KV_REST_API_TOKEN and SYNC_CODE
 ```
 
-To enable sync in production, connect an Upstash Redis database to the Vercel project (Storage tab), add `SYNC_CODE` (`vercel env add SYNC_CODE production`), and enter the code under **Ajustes → Banco de dados** on each device.
+To enable sync in production, connect an Upstash Redis database to the Vercel project (Storage tab) and add `SYNC_CODE` (`vercel env add SYNC_CODE production`). Anyone can register under **Ajustes → Banco de dados**: they pick a name, get a personal code (shown once, only its hash is stored) and see only their own data. The site owner keeps using `SYNC_CODE` and the original collections. A module can set `cronogramaDe: "dono"` so the file's schedule is shown only to the owner; everyone else gets a plan generated from today to the exam date. The full mock exam has 22 questions (20 multiple-choice and 2 open-ended with a reference answer).
 
 ## Calendar
 

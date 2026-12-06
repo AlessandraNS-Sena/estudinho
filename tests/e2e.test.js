@@ -221,6 +221,8 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     const { result: { identifier } } = await send("Page.addScriptToEvaluateOnNewDocument", { source: mock }).then((r) => r);
     try {
       await open("ajustes");
+      await ev("localStorage.setItem('perfil',JSON.stringify({nome:'',owner:true}));1"); // a dona vê o cronograma do arquivo
+      await open("ajustes", { clear: false });
       await waitFor("!!document.getElementById('gcalId')", "campo do ID de cliente");
       // ID inválido é recusado
       await ev("document.getElementById('gcalId').value='abc';document.querySelector('[data-act=gsave]').click();1");
@@ -367,6 +369,76 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     await ev("localStorage.setItem('pomo',JSON.stringify({ph:'foco',run:false,end:0,left:1500000,done:0}));1");
     await open("ajustes", { clear: false });
     assert.strictEqual(await ev("[...document.querySelectorAll('[data-act=pomoanim],[data-pc],#pomoSom')].every(e=>!e.disabled)"), true, "pausado: libera");
+  });
+
+  await t.test("cronograma por pessoa: a dona vê o do arquivo; as demais recebem um plano de hoje até a prova", async () => {
+    await open("cronograma");
+    await waitFor("!!document.querySelector('[data-act=day]')", "dias");
+    const conv = await ev("[...document.querySelectorAll('[data-act=day]')].length");
+    assert.ok(conv >= 1, "plano gerado tem dias");
+    assert.match(await text(), /seu plano pessoal/i);
+    assert.doesNotMatch(await text(), /Mackenzie|dentista|Bloco 1 Matem.*09h/i);
+    const primeiro = await ev("document.querySelector('[data-act=day]').dataset.d");
+    assert.strictEqual(primeiro, await ev("(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()"), "começa hoje");
+    await click("[data-act=planh][data-h='1']");
+    await waitFor("document.querySelector('[data-act=planh][data-h=\\'1\\']')===null||document.querySelector('[data-act=planh][data-h=\\'1\\']').disabled", "recarrega com 1 bloco");
+    assert.strictEqual(await ev("localStorage.getItem('m8-plano-h')"), "1");
+    await ev("localStorage.setItem('perfil',JSON.stringify({nome:'Ana',owner:true}));1");
+    await open("cronograma", { clear: false });
+    await waitFor("!!document.querySelector('[data-act=day]')", "dias da dona");
+    assert.doesNotMatch(await text(), /seu plano pessoal/i, "a dona não vê o aviso do plano gerado");
+  });
+
+  await t.test("Hoje acolhe e mostra o progresso; é diferente do Cronograma", async () => {
+    await open("hoje");
+    assert.match(await text(), /(Bom dia|Boa tarde|Boa noite|Boa madrugada)!/);
+    assert.match(await text(), /Vamos começar devagar/);
+    assert.match(await text(), /Seu próximo passo/);
+    assert.match(await text(), /Como você está indo, por eixo/);
+    assert.match(await text(), /Guarde o seu progresso/, "visitante sem cadastro vê o convite");
+    assert.strictEqual(await ev("document.querySelectorAll('[data-act=day]').length"), 0, "Hoje não tem a grade de dias do Cronograma");
+    await ev("localStorage.setItem('perfil',JSON.stringify({nome:'Bia',owner:false}));localStorage.setItem('sync-code',JSON.stringify('AAAA-AAAA-AAAA-AAAA'));localStorage.setItem('codigo-aviso','true');1");
+    await ev("window.fetch=async()=>new Response(JSON.stringify({ok:true,configured:true,owner:false,nome:'Bia'}),{status:200});1");
+    await open("hoje", { clear: false });
+    const t1 = await text();
+    assert.match(t1, /, Bia!/);
+    assert.match(t1, /Seu código pessoal/);
+    await click("[data-act=fechaaviso]");
+    assert.doesNotMatch(await text(), /Seu código pessoal/);
+  });
+
+  await t.test("cadastro: cria o código, guarda neste aparelho e mostra uma vez; sair pede confirmação", async () => {
+    const mock = `(()=>{const of=window.fetch.bind(window);window.__reg=[];window.fetch=async(u,o)=>{u=String(u);
+      if(u.includes('/api/progress?register=1')){sessionStorage.setItem('__reg',o.body);return new Response(JSON.stringify({ok:true,code:'ABCD-EFGH-JKLM-NPQR',nome:'Carla'}),{status:200})}
+      if(u.includes('/api/progress')){return new Response(JSON.stringify({ok:true,configured:true,owner:false,nome:'Carla',docs:[]}),{status:200})}
+      return of(u,o)};})()`;
+    const { identifier } = await send("Page.addScriptToEvaluateOnNewDocument", { source: mock });
+    try {
+      await open("ajustes");
+      await waitFor("!!document.getElementById('regNome')", "campo do nome");
+      await ev("document.getElementById('regNome').value='Carla';1");
+      await click("[data-act=registrar]");
+      await waitFor("JSON.parse(localStorage.getItem('sync-code')||'null')==='ABCD-EFGH-JKLM-NPQR'", "código guardado");
+      await waitFor("document.readyState==='complete'&&!!document.querySelector('main .ph')", "recarregar");
+      assert.deepStrictEqual(JSON.parse(await ev("sessionStorage.getItem('__reg')")), { nome: "Carla" }, "só o nome vai no cadastro");
+      assert.strictEqual(await ev("JSON.parse(localStorage.getItem('perfil')).nome"), "Carla");
+      assert.strictEqual(await ev("JSON.parse(localStorage.getItem('perfil')).owner"), false);
+      await ev("location.hash='hoje';1");
+      await waitFor("/Seu código pessoal/.test(document.querySelector('main').innerText)", "aviso do código");
+      assert.match(await text(), /ABCD-EFGH-JKLM-NPQR/);
+      await click("[data-act=fechaaviso]");
+      await ev("location.hash='ajustes';1");
+      await waitFor("!!document.querySelector('[data-act=vercodigo]')", "tela de ajustes conectada");
+      assert.doesNotMatch(await text(), /ABCD-EFGH-JKLM-NPQR/, "o código fica escondido por padrão");
+      await click("[data-act=vercodigo]");
+      assert.match(await text(), /ABCD-EFGH-JKLM-NPQR/);
+      await ev("window.__asked=[];window.confirm=(m)=>{window.__asked.push(m);return false};1");
+      await click("[data-act=syncoff]");
+      assert.strictEqual(await ev("JSON.parse(localStorage.getItem('sync-code'))"), "ABCD-EFGH-JKLM-NPQR", "recusar mantém o cadastro");
+      assert.match(await ev("window.__asked[0]"), /Anote o código/);
+    } finally {
+      await send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+    }
   });
 
   await t.test("pomodoro: ursinho por padrão; vela e gelo derretem com o tempo; 'nada' tira o desenho", async () => {
