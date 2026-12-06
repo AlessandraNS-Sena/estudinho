@@ -1,6 +1,6 @@
-# Simulados Módulo 8: exam practice platform
+# Estudinho (Simulados Módulo 8): exam practice platform
 
-[![Live on Vercel](https://img.shields.io/badge/live-simulados--modulo--8.vercel.app-94C2DA?logo=vercel&logoColor=black)](https://simulados-modulo-8.vercel.app)
+[![Live on Vercel](https://img.shields.io/badge/live-simulados--modulo--8.vercel.app-E4C1F9?logo=vercel&logoColor=black)](https://simulados-modulo-8.vercel.app)
 
 A study platform I built for my university's Module 8 exam (Information Systems, Inteli). It plans the week before the test, runs practice exams that diagnose *why* an answer was wrong, and keeps progress in sync between my laptop and my phone.
 
@@ -24,7 +24,7 @@ The exam is multiple choice across five areas (Math, UX, Computing, Business and
 | ID | Requirement | How it is met |
 |---|---|---|
 | FR-01 | Show a day-by-day plan until the exam, with study blocks between fixed commitments | **Cronograma** tab; each block can start a practice set for its topics |
-| FR-02 | Run practice sets of different sizes | Daily mini set, 30-question mixed set weighted toward weak areas, and a 45-question set that is only corrected at the end, like the real exam (it shows elapsed time, with no time limit, and asks for confirmation before starting) |
+| FR-02 | Run practice sets of different sizes | Daily mini set, 30-question mixed set weighted toward weak areas, and a 45-question set that is only corrected at the end, like the real exam (confirmation before starting, and a configurable time limit under Ajustes, 90 min by default, 0 = no limit; a module can set `duracaoCompleto` to override it) |
 | FR-03 | Classify every wrong option by trap type | Each option is tagged `viz` (neighbouring concept), `par` (half-truth), `inv` (inversion), `abs` (generalisation) or `ctx` (out of context), and the feedback names the trap |
 | FR-04 | Capture confidence before correction | Before confirming, the student marks "sure", "torn between two" or "guessed"; wrong answers given with confidence are reviewed first |
 | FR-05 | Encourage active recall | Optional "cover the options" mode: answer in your head before the options appear |

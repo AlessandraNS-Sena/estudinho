@@ -1,4 +1,4 @@
-# Documentação da aplicação: Simulados Módulo 8
+# Documentação da aplicação: Estudinho (Simulados Módulo 8)
 
 **Versão:** 1.0 · **Autora:** Alessandra Nascimento Santos Sena · **Site:** https://simulados-modulo-8.vercel.app · **Repositório:** https://github.com/AlessandraNS-Sena/simulados-modulo-8
 
@@ -24,7 +24,7 @@
 
 ## 1. Visão geral
 
-**Simulados Módulo 8** é uma plataforma web de estudo para uma prova de múltipla escolha com cinco eixos de conteúdo: Matemática, User Experience, Computação, Negócios e Liderança. Nessa prova, as alternativas erradas são escritas para parecerem quase certas. O erro, portanto, quase nunca é aleatório: tem um padrão, e o padrão pode ser treinado.
+**Estudinho** (antes, Simulados Módulo 8) é uma plataforma web de estudo para uma prova de múltipla escolha com cinco eixos de conteúdo: Matemática, User Experience, Computação, Negócios e Liderança. Nessa prova, as alternativas erradas são escritas para parecerem quase certas. O erro, portanto, quase nunca é aleatório: tem um padrão, e o padrão pode ser treinado.
 
 ### 1.1 Problema
 
