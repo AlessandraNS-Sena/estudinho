@@ -2,9 +2,10 @@
    tailwind.config.js (tema) + o bloco <style type="text/tailwindcss"> do index.html.
    Aqui ficam só as coisas que o Tailwind não cobre bem: as cores claro/escuro (variáveis), os desenhos SVG
    (ursinhos, nuvens, arco-íris), as cenas do pomodoro e as animações (@keyframes).
-   TEMA: ursinhos carinhosos dos anos 80: azul céu, rosa chiclete, amarelo sol, lilás mágico e menta; texto roxo escuro. */
+   IDENTIDADE: Estudinho v1.2. Seis cores oficiais (azul profundo #203F9A, rosa #EB4797, rosa claro #F7ACC6, azul céu #94C2DA,
+   verde-limão #C4E87D, areia #EFE8E0) + derivados documentados em tailwind.config.js. Os valores abaixo vêm só dessa lista. */
 :root{color-scheme:light dark;
---c-pink:#FF9CEE;--c-lemon:#FFE66D;--c-mint:#9BF6FF;--c-icy:#85D7FF;--c-mauve:#C5A3FF;--c-bear:#C5A3FF;
+--c-pink:#EB4797;--c-pinkl:#F7ACC6;--c-lemon:#F2C14E;--c-mint:#C4E87D;--c-icy:#94C2DA;--c-mauve:#F7ACC6;--c-bear:#94C2DA;--c-blue:#203F9A;--c-ink:#0F1B45;--c-sand:#EFE8E0;--c-cream:#FAF7F2;
 --bg:var(--ld1);--card:var(--ld2);--ink:var(--ld3);--mut:var(--ld4);
 --line:var(--ld5);--sand:var(--ld6);--outline:var(--ld7);
 --dpink:var(--ld8);--dblue:var(--ld41);--dviolet:var(--ld9);--dgreen:var(--ld10);
@@ -14,12 +15,12 @@
 --sky:linear-gradient(180deg,var(--ld15) 0%,var(--ld16) 42%,var(--ld17) 100%);
 --shadow:0 6px 18px var(--ld18)}
 /* Cores claro/escuro sem light-dark(): funciona também em celulares mais antigos */
-:root{--ld1:#FFFDF7;--ld2:#FFFFFF;--ld3:#2D234A;--ld4:#5B4E80;--ld5:#E3D8F7;--ld6:#F4EEFC;--ld7:#4B3B7A;--ld8:#B0207E;--ld9:#5A3FA6;--ld10:#1F6B47;--ld11:#FFC9F5;--ld12:#D9F7E6;--ld13:#FFE0F6;--ld14:#FFF3B8;--ld15:#85D7FF;--ld16:#C4EBFF;--ld17:#FFFDF7;--ld18:rgb(155 110 230 / .22);--ld19:#3B3066;--ld20:#FFFFFF;--ld21:rgb(255 255 255 / .6);--ld22:#FFFFFF;--ld23:rgb(75 59 122 / .18);--ld24:rgb(255 156 238 / .45);--ld25:#F2C94C;--ld26:#FFEAFB;--ld27:#FF9CEE;--ld28:#F2D266;--ld29:#F8F3FF;--ld30:#E6F6FF;--ld31:#FBF7FF;--ld32:#FFFFFF;--ld33:rgb(255 255 255 / .6);--ld34:#D9F7E6;--ld35:#7a5d00;--ld36:#F1E9FF;--ld37:#FBF7FF;--ld38:rgb(75 59 122 / .22);--ld39:rgb(75 59 122 / .25);--ld40:#E6F6FF;--ld41:#1B6694;}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ld1:#1A1433;--ld2:#2A2150;--ld3:#F5F0FF;--ld4:#CBBFEA;--ld5:#43377A;--ld6:#332A63;--ld7:#0F0A24;--ld8:#FF9CEE;--ld9:#C5A3FF;--ld10:#9BF6C8;--ld11:#6B2460;--ld12:#1F4A3A;--ld13:#5A1F55;--ld14:#4A4222;--ld15:#1C1A4A;--ld16:#2A2260;--ld17:#342A70;--ld18:rgb(0 0 0 / .35);--ld19:#D9CFF5;--ld20:#FFE66D;--ld21:rgb(255 255 255 / .1);--ld22:#C5A3FF;--ld23:rgb(0 0 0 / .4);--ld24:rgb(0 0 0 / .35);--ld25:#FFE66D;--ld26:#5A1F55;--ld27:#A33B96;--ld28:#8a7a2f;--ld29:#342A63;--ld30:#2D3A7A;--ld31:transparent;--ld32:#EDE6FF;--ld33:rgb(255 255 255 / .08);--ld34:#1F4A3A;--ld35:#FFE66D;--ld36:#2D2560;--ld37:#2f2552;--ld38:rgb(0 0 0 / .45);--ld39:rgb(0 0 0 / .5);--ld40:#241C4F;--ld41:#85D7FF;}}
-:root[data-theme=dark]{--ld1:#1A1433;--ld2:#2A2150;--ld3:#F5F0FF;--ld4:#CBBFEA;--ld5:#43377A;--ld6:#332A63;--ld7:#0F0A24;--ld8:#FF9CEE;--ld9:#C5A3FF;--ld10:#9BF6C8;--ld11:#6B2460;--ld12:#1F4A3A;--ld13:#5A1F55;--ld14:#4A4222;--ld15:#1C1A4A;--ld16:#2A2260;--ld17:#342A70;--ld18:rgb(0 0 0 / .35);--ld19:#D9CFF5;--ld20:#FFE66D;--ld21:rgb(255 255 255 / .1);--ld22:#C5A3FF;--ld23:rgb(0 0 0 / .4);--ld24:rgb(0 0 0 / .35);--ld25:#FFE66D;--ld26:#5A1F55;--ld27:#A33B96;--ld28:#8a7a2f;--ld29:#342A63;--ld30:#2D3A7A;--ld31:transparent;--ld32:#EDE6FF;--ld33:rgb(255 255 255 / .08);--ld34:#1F4A3A;--ld35:#FFE66D;--ld36:#2D2560;--ld37:#2f2552;--ld38:rgb(0 0 0 / .45);--ld39:rgb(0 0 0 / .5);--ld40:#241C4F;--ld41:#85D7FF;}
+:root{--ld1:#EFE8E0;--ld2:#FAF7F2;--ld3:#203F9A;--ld4:#3A4F94;--ld5:#CFC4B6;--ld6:#E3DACE;--ld7:#203F9A;--ld8:#AD1259;--ld9:#203F9A;--ld10:#2F5D12;--ld11:#F7ACC6;--ld12:#C4E87D;--ld13:#F7ACC6;--ld14:#D5E6F0;--ld15:#94C2DA;--ld16:#BCD8E8;--ld17:#EFE8E0;--ld18:rgb(32 63 154 / .16);--ld19:#203F9A;--ld20:#FAF7F2;--ld21:rgb(255 255 255 / .45);--ld22:#FAF7F2;--ld23:rgb(32 63 154 / .18);--ld24:rgb(32 63 154 / .28);--ld25:#F7ACC6;--ld26:#F9D3E1;--ld27:#EB4797;--ld28:#EB4797;--ld29:#F4EFE9;--ld30:#D5E6F0;--ld31:rgb(255 255 255 / .35);--ld32:#FAF7F2;--ld33:rgb(255 255 255 / .45);--ld34:#DDF1B5;--ld35:#203F9A;--ld36:#E3EEF4;--ld37:#F6F2EC;--ld38:rgb(32 63 154 / .2);--ld39:rgb(32 63 154 / .25);--ld40:#DCEAF2;--ld41:#203F9A;}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ld1:#0F1B45;--ld2:#1A2B66;--ld3:#EFE8E0;--ld4:#B9C4E6;--ld5:#33468A;--ld6:#16245A;--ld7:#94C2DA;--ld8:#F7ACC6;--ld9:#94C2DA;--ld10:#C4E87D;--ld11:#5B2650;--ld12:#274514;--ld13:#5A1F4A;--ld14:#1F3A6E;--ld15:#16245A;--ld16:#1A2B66;--ld17:#0F1B45;--ld18:rgb(0 0 0 / .35);--ld19:#D5DCF2;--ld20:#F7ACC6;--ld21:rgb(255 255 255 / .1);--ld22:#1A2B66;--ld23:rgb(0 0 0 / .4);--ld24:rgb(0 0 0 / .35);--ld25:#F7ACC6;--ld26:#3B2660;--ld27:#EB4797;--ld28:#EB4797;--ld29:#223A7E;--ld30:#223A7E;--ld31:transparent;--ld32:#2B4290;--ld33:rgb(255 255 255 / .08);--ld34:#274514;--ld35:#C4E87D;--ld36:#1A2B66;--ld37:#16245A;--ld38:rgb(0 0 0 / .45);--ld39:rgb(0 0 0 / .5);--ld40:#16245A;--ld41:#94C2DA;}}
+:root[data-theme=dark]{--ld1:#0F1B45;--ld2:#1A2B66;--ld3:#EFE8E0;--ld4:#B9C4E6;--ld5:#33468A;--ld6:#16245A;--ld7:#94C2DA;--ld8:#F7ACC6;--ld9:#94C2DA;--ld10:#C4E87D;--ld11:#5B2650;--ld12:#274514;--ld13:#5A1F4A;--ld14:#1F3A6E;--ld15:#16245A;--ld16:#1A2B66;--ld17:#0F1B45;--ld18:rgb(0 0 0 / .35);--ld19:#D5DCF2;--ld20:#F7ACC6;--ld21:rgb(255 255 255 / .1);--ld22:#1A2B66;--ld23:rgb(0 0 0 / .4);--ld24:rgb(0 0 0 / .35);--ld25:#F7ACC6;--ld26:#3B2660;--ld27:#EB4797;--ld28:#EB4797;--ld29:#223A7E;--ld30:#223A7E;--ld31:transparent;--ld32:#2B4290;--ld33:rgb(255 255 255 / .08);--ld34:#274514;--ld35:#C4E87D;--ld36:#1A2B66;--ld37:#16245A;--ld38:rgb(0 0 0 / .45);--ld39:rgb(0 0 0 / .5);--ld40:#16245A;--ld41:#94C2DA;}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 html{accent-color:var(--dpink)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito Sans",Arial,system-ui,sans-serif;overflow-x:clip}
 .top{position:relative;background:var(--sky);padding-bottom:40px}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:46px;pointer-events:none;background:
  radial-gradient(circle at 50% 100%,var(--bg) 26px,transparent 26.6px) 0 100%/72px 38px repeat-x,
@@ -37,39 +38,58 @@ svg .ht{fill:var(--c-pink);stroke:var(--outline);stroke-width:1.8;stroke-linejoi
  .sky .wave{transform-box:fill-box;transform-origin:30% 90%;animation:wave .5s ease-in-out .9s 3 alternate}
  @keyframes wave{to{transform:rotate(-22deg)}}
  @keyframes twinkle{from{opacity:.3;filter:blur(2px)}to{opacity:1;filter:none}}}
+/* mascotes (mascotes.js): cores só por classe, para seguir a paleta e o tema */
+:root{--mline:#203F9A}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--mline:#0F1B45}}
+:root[data-theme=dark]{--mline:#0F1B45}
+.mascote{overflow:visible}
+.mascote .ml,.mascote .ml1{stroke:var(--mline);stroke-linejoin:round;stroke-linecap:round}.mascote .ml{stroke-width:3}.mascote .ml1{stroke-width:1.6}
+.mascote .mth{fill:none;stroke:var(--mline);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ico .ia{stroke:var(--ia)}.ico .iaf{fill:var(--c-pinkl)}.ico .ial{fill:var(--c-mint)}.ico{flex:none}
+:root{--ia:#EB4797}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ia:#F7ACC6}}:root[data-theme=dark]{--ia:#F7ACC6}
+.mf-sky{fill:var(--c-icy)}.mf-pl{fill:var(--c-pinkl)}.mf-pink{fill:var(--c-pink)}.mf-cream{fill:var(--c-cream)}.mf-blue{fill:var(--c-blue)}.mf-gold{fill:var(--c-lemon)}.mf-lime{fill:var(--c-mint)}.mf-ink{fill:var(--c-ink)}.mf-white{fill:#fff}
 /* ursinhos em qualquer svg */
 svg .bear .bo *,svg .bear .arm,svg .pr{stroke:var(--outline);stroke-width:2;paint-order:stroke}
 svg .bear .ein,svg .bear .pad,svg .bear .mz{fill:var(--muzzle)}
-svg .bear .ink{fill:#2D234A}
-svg .bear .mouth{fill:none;stroke:#2D234A;stroke-width:1.4;stroke-linecap:round}
-svg .bear .blush{fill:#FF9CEE;opacity:.55}
-svg .bear{--muzzle:#fff6e2}
+svg .bear .ink{fill:#203F9A}
+svg .bear .mouth{fill:none;stroke:#203F9A;stroke-width:1.4;stroke-linecap:round}
+svg .bear .blush{fill:#F7ACC6;opacity:.8}
+svg .bear{--muzzle:#FAF7F2}
 svg .st{fill:var(--c-lemon);stroke:var(--outline);stroke-width:1.8;stroke-linejoin:round}
 svg .cl .o *{fill:var(--outline);stroke:var(--outline);stroke-width:4.4}
 svg .cl .f *{fill:var(--ld32)}
 @media(prefers-reduced-motion:no-preference){@keyframes pulse{50%{transform:scale(.86)}}@keyframes ding{to{transform:translateY(-5px) rotate(-3deg)}}
  .pomo.run .pomo-pill .dot{animation:pulse 2s ease-in-out infinite}
  .pomo.ding .pomo-pill{animation:ding .4s ease-in-out 5 alternate}}
-/* cenas do pomodoro (pomo-cena.js) */
+/* cenas do pomodoro (pomo-cena.js): Estudinho, Cubinho e Lumi. Estados: foco (data-ph=foco), pausa (curta/longa) e concluído (.fim) */
 .cena-svg{display:block;width:100%;height:auto;max-height:150px}
 .cena-svg .cd-cera,.cena-svg .ic-cubo,.cena-svg .cd-poca,.cena-svg .ic-poca,.cena-svg .cd-fogo{transform-box:fill-box}
 .cena-svg .cd-cera{transform-origin:50% 100%;transform:scaleY(max(.015,calc(1 - var(--p,0))))}
 .cena-svg .cd-fogo{transform:translateY(calc(var(--p,0) * 56px))}
 .cena-svg .cd-poca{transform-origin:50% 50%;transform:scale(calc(.35 + var(--p,0) * .65),calc(.5 + var(--p,0) * .5))}
-.cena-svg .ic-cubo{transform-origin:50% 100%;transform:scale(max(.02,calc(1 - var(--p,0))))}
+.cena-svg .ic-cubo{transform-origin:50% 100%;transform:scale(calc(1 - var(--p,0) * .3),max(.02,calc(1 - var(--p,0))))}
 .cena-svg .ic-poca{transform-origin:50% 50%;transform:scale(calc(.4 + var(--p,0) * .6),calc(.5 + var(--p,0) * .5))}
-.pp-stage.fim .cd-fogo,.pp-stage.fim .cd-cera,.pp-stage.fim .ic-cubo{opacity:0}.pp-stage.fim .ic-gota,.pp-stage.fim .cd-cera .face,.pp-stage.fim .ic-cubo .face{display:none}
-.ic-gota{opacity:0}
-.pomo[data-ph=foco] .cb-rest,.pomo:not([data-ph=foco]) .cb-study{display:none}
+.ic-pf,.lm-brilho,.cb-win{display:none}.ic-gota{opacity:0}
+.pp-stage.fim .cd-fogo,.pp-stage.fim .cd-cera,.pp-stage.fim .ic-cubo,.is-fim .cd-fogo,.is-fim .cd-cera,.is-fim .ic-cubo{opacity:0}
+.pp-stage.fim .ic-gota,.is-fim .ic-gota{display:none}
+.pp-stage.fim .ic-pf,.pp-stage.fim .lm-brilho,.pp-stage.fim .cb-win,.is-fim .ic-pf,.is-fim .lm-brilho{display:block}
+.pp-stage.fim .cb-rest,.pp-stage.fim .cb-study{display:none}
+.pomo[data-ph=foco] .cb-rest,.pomo:not([data-ph=foco]) .cb-study,.pomo[data-ph=foco] .f-pausa,.pomo:not([data-ph=foco]) .f-foco{display:none}
+.pomo:not([data-ph=foco]) .cd-chama{transform:scale(.62)}
+.cd-chama,.cb-head,.cb-pen,.cb-eyes{transform-box:fill-box}.cd-chama{transform-origin:50% 100%}
 @media(prefers-reduced-motion:no-preference){
  .cena-svg .cd-cera,.cena-svg .cd-fogo,.cena-svg .cd-poca,.cena-svg .ic-cubo,.cena-svg .ic-poca{transition:transform 1s linear,opacity .6s}
  .pomo.run .cb-head{animation:cb-bob 2.4s ease-in-out infinite}
- .cb-head,.cb-pen,.cd-chama,.cb-eyes{transform-box:fill-box}
- .cb-pen{transform-origin:0 100%}.cb-head{transform-origin:50% 100%}.cd-chama{transform-origin:50% 100%}.cb-eyes{transform-origin:50% 50%}
+ .cb-pen{transform-origin:0 100%}.cb-head{transform-origin:50% 100%}.cb-eyes{transform-origin:50% 50%}
  .pomo.run .cb-pen{animation:cb-write .55s ease-in-out infinite alternate}
  .pomo.run .cb-eyes{animation:cb-blink 4s infinite}
  .pomo.run .cb-steam{animation:cb-steam 2.2s ease-in-out infinite}
  .pomo.run .cd-chama{animation:cd-flame .5s ease-in-out infinite alternate}
+ .pomo.run:not([data-ph=foco]) .cd-chama{animation:cd-calma 2.4s ease-in-out infinite alternate}
+ .pp-stage.fim .lm-brilho{animation:lm-brilho 1.6s ease-in-out infinite alternate}
+ @keyframes cb-jump{40%{transform:translateY(-9px)}}
+ @keyframes cd-calma{from{transform:scale(.62)}to{transform:scale(.58,.67)}}
+ @keyframes lm-brilho{from{opacity:.6}to{opacity:1}}
  .pomo.run .ic-gota{animation:ic-drop 2.4s ease-in infinite}.pomo.run .ic-gota.g2{animation-delay:1.1s}
  @keyframes cb-bob{50%{transform:translateY(2px) rotate(-1.5deg)}}
  @keyframes cb-write{from{transform:rotate(-7deg)}to{transform:rotate(5deg) translateX(-2px)}}
@@ -77,3 +97,32 @@ svg .cl .f *{fill:var(--ld32)}
  @keyframes cb-steam{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
  @keyframes cd-flame{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.93,1.07) rotate(2deg)}}
  @keyframes ic-drop{0%{opacity:0;transform:translateY(-6px)}20%{opacity:1}80%{opacity:1;transform:translateY(6px)}100%{opacity:0;transform:translateY(8px)}}}
+
+/* logo: versão para fundo escuro */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lc{display:none}:root:not([data-theme=light]) .brand .ld{display:block}}
+:root[data-theme=dark] .brand .lc{display:none}:root[data-theme=dark] .brand .ld{display:block}
+/* componentes: animações curtas (150 a 250 ms) e movimento reduzido */
+@media(prefers-reduced-motion:no-preference){
+ @keyframes toast-in{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}.toast{animation:toast-in .22s ease-out}
+ @keyframes carrega{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}.carrega i{animation:carrega 1.1s ease-in-out infinite}.carrega i:nth-child(2){animation-delay:.15s}.carrega i:nth-child(3){animation-delay:.3s}
+ @keyframes conq-pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:none}}.conq.novo{animation:conq-pop .25s ease-out}
+ @keyframes inicio{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}.pp-stage.inicio .cena-svg{animation:inicio .25s ease-out}
+ @keyframes volta{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}.pp-stage.volta .cena-svg{animation:volta .25s ease-out}
+ @keyframes modal-in{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}.modal{animation:modal-in .2s ease-out}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Estudinho oficial: movimento só por transformação suave sobre a ilustração (flutuar, respirar, pular) */
+
+@media(prefers-reduced-motion:no-preference){
+ @keyframes flutua{50%{transform:translateY(-5px)}}
+ @keyframes respira{50%{transform:scale(1.025)}}
+ @keyframes escreve{50%{transform:translateY(-2px) rotate(-.8deg)}}
+ @keyframes pulo{40%{transform:translateY(-12px) scale(1.03)}}
+ .pbear,.top-mascote{animation:flutua 4.5s ease-in-out infinite}.top-mascote{animation-duration:5.5s}
+ .pbear.mini{animation:none}
+ .pomo.run .cb-study img{animation:escreve 2.4s ease-in-out infinite}
+ .cb-rest img{animation:respira 4s ease-in-out infinite}
+ .pp-stage.fim .cb-win img{animation:pulo .6s ease-out 3}
+ .vazio img{animation:flutua 5s ease-in-out infinite}
+}

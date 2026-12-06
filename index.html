@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Plataforma de estudo para a prova do Módulo 8: cronograma, simulados com correção por tipo de armadilha, resumos interativos e pomodoro.">
-<meta name="theme-color" content="#FFFDF7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1A1433" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EFE8E0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1B45" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website"><meta property="og:title" content="Estudinho"><meta property="og:description" content="Cronograma, simulados que mostram em qual armadilha você caiu, resumos interativos e pomodoro.">
-<link rel="icon" type="image/svg+xml" href="favicon.svg"><title>Estudinho</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Estudinho</title>
 <script src="theme-init.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="vendor/tailwindcss-3.4.17.js"></script>
 <script src="tailwind.config.js"></script>
@@ -19,11 +19,11 @@
  :root{--tw-ready:1}
  *,::before,::after{border-width:0;border-style:solid;border-color:currentColor}
  *{@apply box-border min-w-0}
- ::selection{@apply bg-chiclete text-tinta}
+ ::selection{@apply bg-estudinho-pink-light text-estudinho-blue}
  html{accent-color:var(--dpink);caret-color:var(--dpink);scrollbar-color:var(--c-mauve) var(--bg);-webkit-text-size-adjust:100%}
  a{@apply text-violeta underline-offset-[3px] decoration-2}
- body{@apply m-0 bg-fundo text-texto font-corpo text-[16px] leading-[1.6] overflow-x-clip}
- h1,h2,h3{@apply font-titulo font-semibold leading-[1.12] m-0 text-balance}
+ body{@apply m-0 bg-fundo text-texto font-body text-[16px] leading-[1.6] overflow-x-clip}
+ h1,h2,h3{@apply font-heading font-semibold leading-[1.12] m-0 text-balance}
  h2{font-size:clamp(24px,3.2vw,30px)}
  b,strong{@apply font-bold}
  button{font:inherit;@apply cursor-pointer}
@@ -32,7 +32,7 @@
  #app:focus,#app h2:focus{@apply outline-none}
  table{@apply border-collapse w-full text-[15px]}
  th,td{@apply text-left px-1.5 py-2 border-b-2 border-dotted border-linha}
- th{@apply font-titulo font-semibold}
+ th{@apply font-heading font-semibold}
  td.n{@apply text-right tabular-nums}
  details{@apply border-t-2 border-dotted border-linha py-2.5}
  summary{@apply cursor-pointer font-extrabold whitespace-pre-line py-1}
@@ -47,32 +47,34 @@
  .top{@apply relative text-texto pb-10;background:var(--sky)}
  .wrap{@apply relative max-w-[1280px] mx-auto pt-[clamp(22px,3.5vw,36px)] pb-0;padding-inline:max(4vw,16px)}
  .top .brand{@apply -mt-1.5 mb-1 -ml-1.5 leading-[0]}
- .top .brand img{@apply block h-auto w-[clamp(128px,15vw,168px)]}
+ .top .brand img{@apply block h-auto w-[clamp(160px,18vw,220px)]}
+ .top .brand .ld{@apply hidden}
  .top h1{@apply font-bold tracking-[-.01em] text-[clamp(30px,4.6vw,48px)];max-width:calc(100% - 320px)}
  .top p{@apply mt-2.5 mb-[22px] font-semibold;color:var(--ld19);max-width:min(58ch,calc(100% - 320px))}
  .sky{@apply absolute top-1 w-[320px] h-auto overflow-visible;right:max(4vw,16px)}
  /* abas */
  .tabs{@apply flex gap-1.5 overflow-x-auto}
- .tabs a{@apply flex flex-none items-center text-texto no-underline px-[18px] py-2 border-2 border-solid border-transparent rounded-full font-titulo font-medium text-[17px] min-h-[44px] transition-colors duration-150}
+ .tabs a{@apply flex flex-none items-center text-texto no-underline px-[18px] py-2 border-2 border-solid border-transparent rounded-full font-heading font-medium text-[17px] min-h-[44px] transition-colors duration-150}
  .tabs .grp{@apply flex gap-1.5 flex-none}
  .tabs .sep{@apply flex-none w-0.5 h-6 self-center rounded-sm bg-linha mx-0.5}
  .tabs a:hover{background:var(--ld21)}
- .tabs a[aria-current=page],.tabs a[aria-current=page]:hover{@apply text-tinta border-contorno font-semibold shadow-aba;background:var(--ld22)}
- .tabs a.gear{@apply gap-1.5}
+ .tabs a[aria-current=page],.tabs a[aria-current=page]:hover{@apply text-estudinho-blue border-contorno font-semibold shadow-aba;background:var(--ld22)}
+ .tabs a.gear,.tabs a .ico{@apply gap-1.5}
+ .tabs a .ico{@apply mr-1.5 -ml-0.5}
  .navrow{@apply flex items-center gap-1.5}
  .navrow .tabs{@apply flex-1 min-w-0 mr-0 pr-2}
  .ibtn{@apply flex-none grid place-items-center w-11 h-11 rounded-full border-2 border-solid border-transparent text-texto cursor-pointer transition-colors duration-150;background:var(--ld33)}
  .ibtn:hover{@apply border-contorno}
  /* texto e rótulos */
  .note{@apply text-[14px] text-suave}
- .pill{@apply inline-block text-[13px] px-3 py-[3px] rounded-full bg-lilas text-tinta font-bold}
+ .pill{@apply inline-block text-[13px] px-3 py-[3px] rounded-full bg-estudinho-sky text-estudinho-blue font-bold}
  /* botões */
- .btn{@apply border-2 border-solid border-contorno rounded-full px-5 py-2.5 min-h-[44px] bg-chiclete text-tinta font-extrabold shadow-btn transition duration-150}
- .btn.alt{@apply bg-cartao text-texto shadow-none}
- .btn.pink{@apply bg-chiclete}
- .btn:hover:not(:disabled){@apply brightness-105 saturate-[1.1] -translate-y-px}
+ .btn{@apply no-underline inline-block text-center border-2 border-solid border-estudinho-blue rounded-full px-5 py-2.5 min-h-[44px] bg-estudinho-blue text-white font-extrabold shadow-btn transition duration-200}
+ .btn.alt{@apply bg-cartao text-texto border-contorno shadow-none}
+ .btn.pink{@apply bg-estudinho-pink text-estudinho-ink border-estudinho-ink}
+ .btn:hover:not(:disabled){@apply brightness-110 -translate-y-px}
  .btn:active:not(:disabled){@apply translate-y-px}
- .btn.alt:hover:not(:disabled){@apply bg-sol text-tinta filter-none}
+ .btn.alt:hover:not(:disabled){@apply bg-estudinho-sky text-estudinho-ink filter-none}
  .btn:disabled{@apply opacity-45 cursor-not-allowed}
  .btn.sm{@apply px-3.5 py-1.5 min-h-[36px] text-[14px] shadow-none}
  .row{@apply flex flex-wrap gap-2.5 items-center}
@@ -80,16 +82,16 @@
  .days{@apply flex gap-2 overflow-x-auto px-0.5 pt-1 pb-2 mt-1 mb-[18px]}
  .days button{@apply flex-none border-2 border-solid border-linha bg-cartao text-texto rounded-bolha px-4 py-2 min-h-[44px] font-extrabold transition-colors duration-150}
  .days button:hover{@apply border-violeta}
- .days button[aria-pressed=true]{@apply bg-nuvem text-tinta border-contorno}
+ .days button[aria-pressed=true]{@apply bg-estudinho-sky text-estudinho-blue border-contorno}
  .days small{@apply block font-semibold text-[13px] opacity-85}
  .blk{@apply grid grid-cols-[100px_minmax(0,1fr)] gap-3.5 py-3.5 border-t-2 border-dotted border-linha}
- .blk time{@apply font-titulo font-semibold text-[16px] whitespace-nowrap text-azul tabular-nums pt-px}
+ .blk time{@apply font-heading font-semibold text-[16px] whitespace-nowrap text-azul tabular-nums pt-px}
  .blk h3{@apply text-[18px] font-semibold}
  .blk p{@apply mt-[3px] mb-0 text-[15px] text-suave}
  .blk .k{@apply border-l-[6px] border-solid border-linha pl-3.5}
- .k.estudo{@apply border-nuvem}.k.simulado{@apply border-chiclete}.k.revisao{@apply border-lilas}.k.prep{border-color:var(--ld25)}.k.comp,.k.fixo{@apply border-menta}
+ .k.estudo{@apply border-estudinho-sky}.k.simulado{@apply border-estudinho-pink-light}.k.revisao{@apply border-estudinho-sky}.k.prep{border-color:var(--ld25)}.k.comp{@apply border-estudinho-lime}.k.fixo{@apply border-estudinho-sand-dark}
  .blk .btn{@apply mt-2.5 px-4 py-[7px] min-h-[40px] text-[14px] shadow-none border-2 text-texto;background:var(--ld26);border-color:var(--ld27)}
- .blk .btn:hover:not(:disabled){@apply bg-chiclete text-tinta border-contorno transform-none filter-none}
+ .blk .btn:hover:not(:disabled){@apply bg-estudinho-pink text-estudinho-ink border-estudinho-ink transform-none filter-none}
  @media(pointer:coarse){.btn.sm,.blk .btn,.chip.btnc{@apply min-h-[44px]}}
  .warn{@apply bg-whybg border-2 border-solid rounded-[20px] px-[18px] py-3.5 mb-[18px];border-color:var(--ld28)}
  .calbar{@apply flex items-center flex-wrap gap-x-2.5 gap-y-2 text-[14px] text-suave bg-areia rounded-2xl px-3 py-2 mt-2 mb-3.5}
@@ -108,39 +110,39 @@
  .ev time{@apply text-azul font-bold tabular-nums}
  .legend{@apply flex flex-wrap items-center gap-x-2 gap-y-1}
  .lg{@apply inline-block w-3.5 h-3.5 rounded-[5px] ml-1.5}
- .lg.estudo{@apply bg-nuvem}.lg.simulado{@apply bg-chiclete}.lg.revisao{@apply bg-lilas}.lg.prep{background:var(--ld25)}.lg.comp{@apply bg-menta}
+ .lg.estudo{@apply bg-estudinho-sky}.lg.simulado{@apply bg-estudinho-pink-light}.lg.revisao{@apply bg-estudinho-sky}.lg.prep{background:var(--ld25)}.lg.comp{@apply bg-estudinho-lime}
  /* cartões e questões */
  .card{@apply bg-cartao border-2 border-solid border-linha rounded-nuvem shadow-soft p-[clamp(18px,3vw,30px)]}
  .qhead{@apply flex justify-between items-center gap-x-2.5 gap-y-1.5 flex-wrap mb-3}
  .qtext{@apply text-[clamp(16px,1.9vw,18px)] font-semibold leading-[1.6] mt-1.5 mb-[18px] whitespace-pre-line max-w-[75ch]}
  .opt{@apply grid grid-cols-[minmax(0,1fr)_auto] gap-2 items-stretch my-[9px]}
  .opt button.ch{@apply text-left border-2 border-solid border-linha bg-cartao text-texto rounded-bolha px-4 py-3 min-h-[50px] transition-colors duration-150}
- .opt button.ch b{@apply font-titulo font-semibold text-violeta}
- .opt:not(.res) button.ch:hover{@apply border-lilas;background:var(--ld29)}
+ .opt button.ch b{@apply font-heading font-semibold text-violeta}
+ .opt:not(.res) button.ch:hover{@apply border-estudinho-sky;background:var(--ld29)}
  .opt button.ch[aria-pressed=true]{@apply border-violeta;background:var(--ld30)}
  .opt.struck button.ch{@apply line-through opacity-50}
  .opt button.x{@apply border-2 border-solid border-linha bg-transparent text-suave rounded-2xl w-[50px] grid place-items-center transition-colors duration-150}
- .opt button.x:hover{@apply text-rosa border-chiclete}
+ .opt button.x:hover{@apply text-rosa border-estudinho-pink-light}
  .opt.res button.ch{@apply cursor-default}
  .opt.right button.ch{@apply border-verde bg-okbg}
  .opt.wrong button.ch{@apply border-rosa bg-badbg}
  .why{@apply col-span-full text-[15px] text-texto bg-whybg rounded-2xl px-3.5 py-2.5}
  .why b{@apply font-extrabold}
- .cover{@apply border-2 border-dashed border-lilas rounded-[20px] p-5 text-center text-suave;background:var(--ld31)}
+ .cover{@apply border-2 border-dashed border-estudinho-sky rounded-[20px] p-5 text-center text-suave;background:var(--ld31)}
  .conf{@apply flex gap-2 flex-wrap my-4}
  .conf button{@apply border-2 border-solid border-linha bg-cartao text-texto rounded-full px-4 py-2 min-h-[44px] font-bold transition-colors duration-150}
- .conf button:hover{@apply border-chiclete}
- .conf button[aria-pressed=true]{@apply bg-sol border-contorno text-tinta}
+ .conf button:hover{@apply border-estudinho-pink-light}
+ .conf button[aria-pressed=true]{@apply bg-estudinho-pink-light border-contorno text-estudinho-blue}
  .bar{@apply h-3.5 bg-areia rounded-full overflow-hidden border-2 border-solid border-linha}
- .bar i{@apply block h-full bg-nuvem rounded-full}
- .bar i.p{@apply bg-chiclete}
+ .bar i{@apply block h-full bg-estudinho-sky rounded-full}
+ .bar i.p{@apply bg-estudinho-pink-light}
  .prog{@apply h-2.5 bg-areia rounded-full mt-0 mb-[18px] overflow-hidden}
- .prog i{@apply block h-full;background:linear-gradient(90deg,var(--c-pink),var(--c-lemon),var(--c-mint),var(--c-icy),var(--c-mauve))}
+ .prog i{@apply block h-full;background:linear-gradient(90deg,var(--c-pink),var(--c-lemon),var(--c-mint),var(--c-icy),var(--c-blue))}
  /* números e eixos */
  .stat{@apply grid grid-cols-3 mt-1 mb-[30px] border-y-2 border-dotted border-linha}
  .stat div{@apply py-3.5 pr-4 pl-0 text-[14px] text-suave leading-[1.35] font-semibold}
  .stat div+div{@apply pl-4 border-l-2 border-dotted border-linha}
- .stat b{@apply block font-titulo font-semibold text-[clamp(30px,4.4vw,40px)] leading-none mb-1.5 tabular-nums text-violeta}
+ .stat b{@apply block font-heading font-semibold text-[clamp(30px,4.4vw,40px)] leading-none mb-1.5 tabular-nums text-violeta}
  .stat div:nth-child(2) b{@apply text-azul}.stat div:nth-child(3) b{@apply text-rosa}
  .stat:has(> div:nth-child(4)){@apply grid-cols-4}
  .stat div:nth-child(4) b{@apply text-verde}
@@ -153,42 +155,42 @@
  .modes .card p{@apply mt-0 mb-3.5 text-suave text-[15px]}
  .ph{@apply flex justify-between items-end gap-4 mb-4}
  .ph h2{@apply mb-1}.ph .note{@apply m-0}
- .pbear{@apply w-[104px] h-auto flex-none -mt-2 -mb-2.5 overflow-visible}
+ .pbear{@apply w-[124px] h-auto flex-none -mt-2 -mb-2.5 object-contain}
  .pbear.mini{@apply w-16 m-0}
  /* resumos */
  .rtools{@apply flex flex-wrap gap-2.5 items-center justify-between mt-0 mb-3.5}
  .chipsf{@apply flex flex-wrap gap-1.5}
  .chipsf button{@apply border-2 border-solid border-linha bg-cartao text-texto rounded-full px-3.5 py-1.5 min-h-[40px] font-bold}
  .chipsf button:hover{@apply border-violeta}
- .chipsf button[aria-pressed=true]{@apply bg-nuvem border-contorno text-tinta}
+ .chipsf button[aria-pressed=true]{@apply bg-estudinho-sky border-contorno text-estudinho-blue}
  .search{@apply flex items-center gap-2 border-2 border-solid border-linha bg-cartao rounded-full px-3.5 min-h-[44px] flex-[1_1_240px] max-w-[340px] text-suave}
  .search:focus-within{@apply border-violeta}
  .search input{font:inherit;@apply border-0 bg-transparent text-texto w-full outline-none min-h-[40px]}
  .rt{@apply border-2 border-solid border-linha rounded-[22px] bg-cartao mb-2.5 overflow-hidden transition-shadow duration-200}
- .rt.open{@apply shadow-soft border-lilas}
+ .rt.open{@apply shadow-soft border-estudinho-sky}
  .rh{@apply flex items-center gap-3 w-full text-left bg-transparent border-0 text-texto px-[18px] py-3.5 min-h-[60px]}
  .rh:hover{background:var(--ld29)}
- .rti{@apply flex flex-col flex-1}.rti b{@apply font-titulo font-semibold text-[18px]}
+ .rti{@apply flex flex-col flex-1}.rti b{@apply font-heading font-semibold text-[18px]}
  .rti .note{@apply text-[13px]}
  .chev{@apply flex-none text-suave transition-transform duration-200}.rt.open .chev{@apply rotate-180}
  .st-pill{@apply flex-none text-[12.5px] font-extrabold px-2.5 py-[3px] rounded-full bg-areia text-suave}
  .st-pill.confuso{@apply bg-badbg text-rosa}.st-pill.quase{@apply bg-whybg;color:var(--ld35)}.st-pill.domino{@apply bg-okbg text-verde}
  .rb2{@apply px-[18px] pb-[18px] pt-0}
- .ideia{@apply font-titulo text-[clamp(18px,2.2vw,21px)] font-medium leading-[1.4] mt-0 mb-1.5 px-[18px] py-3.5 rounded-bolha text-pretty;background:var(--ld36)}
+ .ideia{@apply font-heading text-[clamp(18px,2.2vw,21px)] font-medium leading-[1.4] mt-0 mb-1.5 px-[18px] py-3.5 rounded-bolha text-pretty;background:var(--ld36)}
  .rsec{@apply border-t-2 border-dotted border-linha pt-3.5 pb-1 mt-3}
  .rsec h3{@apply text-[18px] mt-0 mb-1.5}
  .fcs{@apply grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-2.5 mt-2}
  .fc{@apply flex flex-col gap-1.5 text-left border-2 border-solid border-linha text-texto rounded-bolha px-3.5 py-3 min-h-[92px] transition-colors duration-200;background:var(--ld37)}
- .fc:hover{@apply border-lilas}
- .fc b{@apply font-titulo font-semibold text-[16.5px] text-violeta}
- .fc.on{@apply border-lilas;background:var(--ld30)}
+ .fc:hover{@apply border-estudinho-sky}
+ .fc b{@apply font-heading font-semibold text-[16.5px] text-violeta}
+ .fc.on{@apply border-estudinho-sky;background:var(--ld30)}
  .fc span{@apply text-[15px] leading-normal}
  .fms{@apply flex flex-wrap gap-2.5}
  .fm{@apply flex flex-col gap-0.5 bg-areia rounded-[14px] px-3.5 py-2.5}
  .fm code{@apply font-mono text-[15px] text-texto}
  .cf{@apply pt-1.5 pb-2}.cf p{@apply mt-1 mb-0 text-[15px] text-suave}
  .cfh{@apply flex flex-wrap items-center gap-1.5 font-extrabold}
- .cfh span{@apply bg-sol text-tinta rounded-[10px] px-2.5 py-0.5}.cfh span:last-child{@apply bg-menta}
+ .cfh span{@apply bg-estudinho-pink-light text-estudinho-blue rounded-[10px] px-2.5 py-0.5}.cfh span:last-child{@apply bg-estudinho-sky}
  .cfh i{@apply not-italic text-rosa font-extrabold}
  .qa{@apply pt-1.5 pb-2.5}.qa p{@apply mt-0 mb-1.5 font-semibold}
  .qa .ans{@apply font-semibold text-verde bg-okbg rounded-xl px-3 py-2}
@@ -201,7 +203,7 @@
  .seg button{@apply flex flex-col items-start gap-0.5 border-2 border-solid border-linha bg-cartao text-texto rounded-bolha px-3.5 py-2.5 min-h-[48px] text-left transition-colors duration-150}
  .seg button:hover{@apply border-violeta}
  .seg button span{@apply text-[13px] text-suave}
- .seg button[aria-pressed=true]{@apply bg-lilas border-contorno text-tinta}.seg button[aria-pressed=true] span{@apply text-tinta}
+ .seg button[aria-pressed=true]{@apply bg-estudinho-sky border-contorno text-estudinho-blue}.seg button[aria-pressed=true] span{@apply text-estudinho-blue}
  .seg.sm button{@apply items-center px-2 py-1.5 min-h-[40px] font-bold text-[14px]}
  .nums{@apply grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 max-w-[680px]}
  .nums label{@apply flex flex-col gap-1 font-bold text-[14px]}
@@ -214,28 +216,48 @@
  fieldset.crit{@apply border-2 border-dashed border-linha rounded-[14px] px-3 pt-2 pb-2.5 mt-3 mb-1.5}
  fieldset.crit legend{@apply px-1.5 font-bold}
  fieldset.crit .row{@apply items-start my-1.5}
+ /* componentes da identidade: modal, aviso (toast), estado vazio, carregando, conquistas */
+ .modal-fundo{@apply fixed inset-0 z-40 grid place-items-center p-4 bg-estudinho-ink/60}
+ .modal{@apply w-full max-w-[440px] bg-cartao text-texto border-2 border-solid border-contorno rounded-nuvem shadow-painel p-6}
+ .modal h3{@apply text-[22px] mb-2}.modal p{@apply mt-0 mb-4}
+ .toasts{@apply fixed z-30 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none w-[min(92vw,420px)];bottom:max(88px,calc(env(safe-area-inset-bottom) + 80px))}
+ .toast{@apply pointer-events-auto flex items-center gap-2.5 w-full bg-cartao text-texto border-2 border-solid border-contorno rounded-2xl px-3.5 py-2.5 shadow-painel font-bold text-[15px]}
+ .toast .ti,.conq .ti{@apply flex-none grid place-items-center w-8 h-8 rounded-full bg-estudinho-pink-light text-estudinho-blue}
+ .toast.ok .ti,.conq.on .ti{@apply bg-estudinho-lime}
+ .vazio{@apply text-center border-2 border-dashed border-linha rounded-nuvem px-5 pt-4 pb-5 my-4}
+ .vazio img{@apply block w-[132px] h-auto mx-auto mb-1}
+ .ti-img{@apply block w-7 h-7 object-contain}.vazio h3{@apply text-[19px] mb-1}.vazio p{@apply m-0 text-suave}
+ .carrega{@apply inline-flex items-center gap-2 text-suave font-bold}
+ .carrega i{@apply block w-2.5 h-2.5 rounded-full bg-estudinho-pink}
+ .conqs{@apply grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(210px,1fr))] mt-2 mb-6}
+ .conq{@apply flex items-center gap-2.5 border-2 border-solid border-linha rounded-bolha px-3 py-2.5 bg-cartao text-[14px] leading-tight}
+ .conq.on{@apply border-estudinho-lime;background:var(--okbg)}.conq b{@apply block text-[15px]}.conq small{@apply block text-suave text-[13px]}
+ .conq:not(.on) .ti{@apply bg-areia text-suave}
  /* pomodoro */
  .pomo{@apply fixed z-20 flex flex-col items-end gap-2.5;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
  .pomo-pill{@apply flex items-center gap-2 border-2 border-solid border-contorno bg-cartao text-texto rounded-full py-1.5 pr-3.5 pl-2 min-h-[48px] shadow-pilula font-extrabold}
- .pomo-pill .dot{@apply grid place-items-center w-8 h-8 rounded-full bg-chiclete}
- .pomo[data-ph=pausa] .pomo-pill .dot,.pomo[data-ph=longa] .pomo-pill .dot{@apply bg-menta}
- #pomoT{@apply font-titulo text-[18px] tabular-nums min-w-[4.2ch]}
+ .pomo-pill .dot{@apply grid place-items-center w-8 h-8 rounded-full bg-estudinho-pink-light text-estudinho-blue}
+ .pomo[data-ph=pausa] .pomo-pill .dot,.pomo[data-ph=longa] .pomo-pill .dot{@apply bg-estudinho-sky}
+ #pomoT{@apply font-heading text-[18px] tabular-nums min-w-[4.2ch]}
  .pomo-ph{@apply text-[12.5px] text-suave font-bold}
  .pomo-panel{@apply w-[min(340px,calc(100vw_-_32px))] bg-cartao border-2 border-solid border-contorno rounded-nuvem p-4 shadow-painel}
  .pp-head{@apply flex items-center gap-2.5 mb-2.5}.pp-head h3{@apply text-[20px]}.pp-head .note{@apply mt-0.5 mb-0 text-[13px]}
  .pp-x{@apply ml-auto self-start grid place-items-center w-10 h-10 rounded-full border-2 border-solid border-linha bg-transparent text-suave}
  .pp-x:hover{@apply border-contorno text-texto}
- .pp-big{@apply font-titulo font-semibold text-[56px] leading-none text-center mt-3.5 mb-2.5 tabular-nums}
+ .pp-big{@apply font-heading font-semibold text-[56px] leading-none text-center mt-3.5 mb-2.5 tabular-nums}
  .pp-bar{@apply h-3 rounded-full bg-areia border-2 border-solid border-linha overflow-hidden mt-0 mb-3.5}
- .pp-bar i{@apply block h-full bg-chiclete rounded-full transition-[width] duration-500 ease-linear}
- .pomo[data-ph=pausa] .pp-bar i,.pomo[data-ph=longa] .pp-bar i{@apply bg-menta}
+ .pp-bar i{@apply block h-full bg-estudinho-pink-light rounded-full transition-[width] duration-500 ease-linear}
+ .pomo[data-ph=pausa] .pp-bar i,.pomo[data-ph=longa] .pp-bar i{@apply bg-estudinho-sky}
  .pp-dots{@apply flex items-center justify-center flex-wrap gap-1.5 mt-3}
- .pp-dots i{@apply w-3 h-3 rounded-full border-2 border-solid border-contorno bg-transparent}.pp-dots i.on{@apply bg-chiclete}
+ .pp-dots i{@apply w-3 h-3 rounded-full border-2 border-solid border-contorno bg-transparent}.pp-dots i.on{@apply bg-estudinho-pink-light}
  .pp-dots .note{@apply w-full text-center mt-1 mb-0 text-[13px]}
+ .cena-img{@apply text-center}.cena-img img{@apply block mx-auto w-auto h-auto max-h-[150px] max-w-full}
+ .estudinho-img{@apply select-none pointer-events-none}
+ .top-mascote{@apply absolute top-3 w-[170px] h-auto;right:calc(max(4vw,16px) + 76px)}
  .pp-stage{@apply mt-3 mb-0 rounded-bolha border-2 border-solid border-linha pt-1 overflow-hidden;background:var(--ld40)}
- .skip{@apply absolute left-3 -top-[60px] z-50 bg-white text-tinta border-2 border-solid border-tinta rounded-full px-[18px] py-2.5 font-bold no-underline}.skip:focus{@apply top-2.5}
+ .skip{@apply absolute left-3 -top-[60px] z-50 bg-white text-estudinho-blue border-2 border-solid border-estudinho-blue rounded-full px-[18px] py-2.5 font-bold no-underline}.skip:focus{@apply top-2.5}
  /* telas pequenas */
- @media(max-width:760px){.sky{@apply w-[170px] top-0.5 right-1.5}.top h1,.top p{max-width:none}.top h1{@apply pr-[158px]}}
+ @media(max-width:760px){.sky{@apply w-[170px] top-0.5 right-1.5}.top-mascote{@apply w-[92px] top-2 right-[40px]}.top h1,.top p{max-width:none}.top h1{@apply pr-[158px]}}
  @media(max-width:600px){
   .stat div{@apply py-3 pr-2.5 pl-0 text-[13px]}.stat div+div{@apply pl-2.5}
   .tabs a{@apply px-3.5 text-[16px]}
@@ -245,15 +267,32 @@
   .stat:has(> div:nth-child(4)){@apply grid-cols-2}
   .stat:has(> div:nth-child(4)) div:nth-child(3){@apply pl-0 border-l-0}
   .stat:has(> div:nth-child(4)) div:nth-child(n+3){@apply border-t-2 border-dotted border-linha}
-  .pbear{@apply w-20}.seg{@apply grid-cols-1}.ev{@apply grid-cols-[90px_1fr]}.pomo-ph{@apply hidden}}
+  .pbear{@apply w-24}.seg{@apply grid-cols-1}.ev{@apply grid-cols-[90px_1fr]}.pomo-ph{@apply hidden}}
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#" id="skip">Pular para o conteúdo</a>
 <header class="top"><div class="wrap">
-<svg class="sky" viewBox="0 -36 340 206" aria-hidden="true" focusable="false"><g class="rb"><path d="M52 150 A118 118 0 0 1 288 150 L273 150 A103 103 0 0 0 67 150Z" fill="var(--c-pink)"/><path d="M67 150 A103 103 0 0 1 273 150 L258 150 A88 88 0 0 0 82 150Z" fill="var(--c-lemon)"/><path d="M82 150 A88 88 0 0 1 258 150 L243 150 A73 73 0 0 0 97 150Z" fill="var(--c-mint)"/><path d="M97 150 A73 73 0 0 1 243 150 L228 150 A58 58 0 0 0 112 150Z" fill="var(--c-bear)"/><path d="M112 150 A58 58 0 0 1 228 150 L213 150 A43 43 0 0 0 127 150Z" fill="var(--c-bear)"/></g><g transform="translate(22 118)"><g class="cl"><g class="o"><circle cx="18" cy="30" r="15"/><circle cx="40" cy="20" r="20"/><circle cx="64" cy="27" r="17"/><circle cx="82" cy="34" r="11"/><rect x="8" y="30" width="80" height="16" rx="8"/></g><g class="f"><circle cx="18" cy="30" r="15"/><circle cx="40" cy="20" r="20"/><circle cx="64" cy="27" r="17"/><circle cx="82" cy="34" r="11"/><rect x="8" y="30" width="80" height="16" rx="8"/></g></g></g><g transform="translate(218 120)"><g class="cl"><g class="o"><circle cx="18" cy="30" r="15"/><circle cx="40" cy="20" r="20"/><circle cx="64" cy="27" r="17"/><circle cx="82" cy="34" r="11"/><rect x="8" y="30" width="80" height="16" rx="8"/></g><g class="f"><circle cx="18" cy="30" r="15"/><circle cx="40" cy="20" r="20"/><circle cx="64" cy="27" r="17"/><circle cx="82" cy="34" r="11"/><rect x="8" y="30" width="80" height="16" rx="8"/></g></g></g><g class="bear b-top" style="--bf:var(--c-icy)" transform="translate(170 36) scale(1.08)"><g class="bo"><circle cx="-13" cy="-58" r="6.5" fill="var(--bf)"/><circle cx="13" cy="-58" r="6.5" fill="var(--bf)"/><ellipse cx="-15" cy="-20" rx="5.5" ry="8.5" fill="var(--bf)" transform="rotate(20 -15 -20)"/><ellipse cx="15" cy="-20" rx="5.5" ry="8.5" fill="var(--bf)" transform="rotate(-20 15 -20)"/><ellipse cx="0" cy="-19" rx="15" ry="17" fill="var(--bf)" /><ellipse cx="-9" cy="-3" rx="8" ry="6" fill="var(--bf)" /><ellipse cx="9" cy="-3" rx="8" ry="6" fill="var(--bf)" /><circle cx="0" cy="-44" r="17" fill="var(--bf)"/></g><circle cx="-13" cy="-58" r="3" class="ein"/><circle cx="13" cy="-58" r="3" class="ein"/><ellipse cx="-9" cy="-2" rx="3.6" ry="2.8" class="pad"/><ellipse cx="9" cy="-2" rx="3.6" ry="2.8" class="pad"/><ellipse cx="0" cy="-38.5" rx="8" ry="6" fill="var(--muzzle)" class="mz"/><ellipse cx="0" cy="-41.5" rx="3.2" ry="2.3" class="ink"/><path d="M-3 -36.8 Q0 -34.2 3 -36.8" class="mouth"/><circle cx="-6.5" cy="-47.5" r="1.9" class="ink"/><circle cx="6.5" cy="-47.5" r="1.9" class="ink"/><circle cx="-5.9" cy="-48.2" r=".6" fill="#fff"/><circle cx="7.1" cy="-48.2" r=".6" fill="#fff"/><ellipse cx="-11.5" cy="-40" rx="3.2" ry="2" class="blush"/><ellipse cx="11.5" cy="-40" rx="3.2" ry="2" class="blush"/></g><g class="bear b-left" style="--bf:var(--c-mint)" transform="translate(60 124) scale(0.92)"><g class="bo"><circle cx="-13" cy="-58" r="6.5" fill="var(--bf)"/><circle cx="13" cy="-58" r="6.5" fill="var(--bf)"/><ellipse cx="-15" cy="-20" rx="5.5" ry="8.5" fill="var(--bf)" transform="rotate(20 -15 -20)"/><ellipse cx="0" cy="-19" rx="15" ry="17" fill="var(--bf)" /><ellipse cx="-9" cy="-3" rx="8" ry="6" fill="var(--bf)" /><ellipse cx="9" cy="-3" rx="8" ry="6" fill="var(--bf)" /><circle cx="0" cy="-44" r="17" fill="var(--bf)"/></g><circle cx="-13" cy="-58" r="3" class="ein"/><circle cx="13" cy="-58" r="3" class="ein"/><ellipse cx="-9" cy="-2" rx="3.6" ry="2.8" class="pad"/><ellipse cx="9" cy="-2" rx="3.6" ry="2.8" class="pad"/><ellipse cx="0" cy="-38.5" rx="8" ry="6" fill="var(--muzzle)" class="mz"/><ellipse cx="0" cy="-41.5" rx="3.2" ry="2.3" class="ink"/><path d="M-3 -36.8 Q0 -34.2 3 -36.8" class="mouth"/><circle cx="-6.5" cy="-47.5" r="1.9" class="ink"/><circle cx="6.5" cy="-47.5" r="1.9" class="ink"/><circle cx="-5.9" cy="-48.2" r=".6" fill="#fff"/><circle cx="7.1" cy="-48.2" r=".6" fill="#fff"/><ellipse cx="-11.5" cy="-40" rx="3.2" ry="2" class="blush"/><ellipse cx="11.5" cy="-40" rx="3.2" ry="2" class="blush"/><g><ellipse cx="15" cy="-30" rx="5.5" ry="8.5" fill="var(--bf)" class="arm" transform="rotate(-40 15 -30)"/><path class="st" d="M22.0 -52.0 L24.3 -47.1 L29.6 -46.5 L25.7 -42.8 L26.7 -37.5 L22.0 -40.2 L17.3 -37.5 L18.3 -42.8 L14.4 -46.5 L19.7 -47.1Z"/></g></g><g class="bear b-right" style="--bf:var(--c-bear)" transform="translate(284 126) scale(0.92)"><g class="bo"><circle cx="-13" cy="-58" r="6.5" fill="var(--bf)"/><circle cx="13" cy="-58" r="6.5" fill="var(--bf)"/><g class="wave"><ellipse cx="17" cy="-36" rx="5.5" ry="9" fill="var(--bf)" transform='rotate(-35 17 -36)'/></g><ellipse cx="-15" cy="-20" rx="5.5" ry="8.5" fill="var(--bf)" transform="rotate(20 -15 -20)"/><ellipse cx="0" cy="-19" rx="15" ry="17" fill="var(--bf)" /><ellipse cx="-9" cy="-3" rx="8" ry="6" fill="var(--bf)" /><ellipse cx="9" cy="-3" rx="8" ry="6" fill="var(--bf)" /><circle cx="0" cy="-44" r="17" fill="var(--bf)"/></g><circle cx="-13" cy="-58" r="3" class="ein"/><circle cx="13" cy="-58" r="3" class="ein"/><ellipse cx="-9" cy="-2" rx="3.6" ry="2.8" class="pad"/><ellipse cx="9" cy="-2" rx="3.6" ry="2.8" class="pad"/><ellipse cx="0" cy="-38.5" rx="8" ry="6" fill="var(--muzzle)" class="mz"/><ellipse cx="0" cy="-41.5" rx="3.2" ry="2.3" class="ink"/><path d="M-3 -36.8 Q0 -34.2 3 -36.8" class="mouth"/><circle cx="-6.5" cy="-47.5" r="1.9" class="ink"/><circle cx="6.5" cy="-47.5" r="1.9" class="ink"/><circle cx="-5.9" cy="-48.2" r=".6" fill="#fff"/><circle cx="7.1" cy="-48.2" r=".6" fill="#fff"/><ellipse cx="-11.5" cy="-40" rx="3.2" ry="2" class="blush"/><ellipse cx="11.5" cy="-40" rx="3.2" ry="2" class="blush"/></g><g class="tw"><path class="st" d="M36.0 27.0 L39.7 35.0 L48.4 36.0 L41.9 41.9 L43.6 50.5 L36.0 46.2 L28.4 50.5 L30.1 41.9 L23.6 36.0 L32.3 35.0Z"/><path class="st" d="M312.0 20.0 L314.8 26.1 L321.5 26.9 L316.6 31.5 L317.9 38.1 L312.0 34.8 L306.1 38.1 L307.4 31.5 L302.5 26.9 L309.2 26.1Z"/><path class="st" d="M300.0 89.0 L302.0 93.3 L306.7 93.8 L303.2 97.0 L304.1 101.7 L300.0 99.4 L295.9 101.7 L296.8 97.0 L293.3 93.8 L298.0 93.3Z"/><path class="ht" d="M20 86.9 C20 80.6 9.5 77.1 9.5 84.1 C9.5 89.7 20 93.2 20 96 C20 93.2 30.5 89.7 30.5 84.1 C30.5 77.1 20 80.6 20 86.9Z"/><path class="ht" d="M326 65.5 C326 61.0 318.5 58.5 318.5 63.5 C318.5 67.5 326 70.0 326 72 C326 70.0 333.5 67.5 333.5 63.5 C333.5 58.5 326 61.0 326 65.5Z"/><path class="sp" d="M88 14 Q90 22 98 24 Q90 26 88 34 Q86 26 78 24 Q86 22 88 14Z"/><path class="sp" d="M262 8 Q263.5 14 270 15.5 Q263.5 17 262 23 Q260.5 17 254 15.5 Q260.5 14 262 8Z"/></g></svg>
-<p class="brand"><img src="logo/estudinho-logo.svg" alt="Estudinho" width="168" height="126"></p>
+<svg class="sky" viewBox="0 -36 340 206" aria-hidden="true" focusable="false"><g class="rb"><path d="M52 150 A118 118 0 0 1 288 150 L274.4 150 A104.4 104.4 0 0 0 65.6 150Z" fill="#EB4797"/><path d="M66 150 A104 104 0 0 1 274 150 L260.4 150 A90.4 90.4 0 0 0 79.6 150Z" fill="#F7ACC6"/><path d="M80 150 A90 90 0 0 1 260 150 L246.4 150 A76.4 76.4 0 0 0 93.6 150Z" fill="#C4E87D"/><path d="M94 150 A76 76 0 0 1 246 150 L232.4 150 A62.4 62.4 0 0 0 107.6 150Z" fill="#94C2DA"/><path d="M108 150 A62 62 0 0 1 232 150 L218.4 150 A48.4 48.4 0 0 0 121.6 150Z" fill="#203F9A"/></g>
+<g transform="translate(14 122)"><g transform="translate(0 0) scale(1)"><path class="mf-cream ml" d="M6 40 Q0 40 0 32 Q0 24 9 24 Q10 12 24 12 Q32 4 44 10 Q56 6 64 16 Q80 16 82 30 Q84 40 72 40Z"/></g></g><g transform="translate(222 124)"><g transform="translate(0 0) scale(0.9)"><path class="mf-cream ml" d="M6 40 Q0 40 0 32 Q0 24 9 24 Q10 12 24 12 Q32 4 44 10 Q56 6 64 16 Q80 16 82 30 Q84 40 72 40Z"/></g></g>
+<g class="tw"><path class="mf-gold ml1 sp" d="M40 16 L42.3 20.9 L47.6 21.5 L43.7 25.2 L44.7 30.5 L40 27.8 L35.3 30.5 L36.3 25.2 L32.4 21.5 L37.7 20.9Z"/></g><g class="tw"><path class="mf-gold ml1 sp" d="M300 10 L301.7 13.7 L305.7 14.1 L302.7 16.9 L303.5 20.9 L300 18.9 L296.5 20.9 L297.3 16.9 L294.3 14.1 L298.3 13.7Z"/></g><g class="tw"><path class="mf-gold ml1 sp" d="M318 65 L319.4 68.1 L322.8 68.5 L320.3 70.7 L320.9 74 L318 72.4 L315.1 74 L315.7 70.7 L313.2 68.5 L316.6 68.1Z"/></g><g class="tw"><path class="mf-gold ml1 sp" d="M16 71 L17.4 74.1 L20.8 74.5 L18.3 76.7 L18.9 80 L16 78.4 L13.1 80 L13.7 76.7 L11.2 74.5 L14.6 74.1Z"/></g>
+<g transform="translate(128 6) scale(.82)"><g class="nuvem"><path class="mf-cream ml" d="M14 126 Q4 126 4 116 Q4 106 15 106 Q17 94 30 94 Q38 84 52 90 Q64 82 76 92 Q92 90 96 104 Q116 104 116 116 Q116 126 104 126Z"/></g><g class="cb-body" transform="translate(0 -14)"><ellipse class="mf-sky ml" cx="31" cy="99" rx="7" ry="12" transform="rotate(18 31 99)"/><ellipse class="mf-sky ml" cx="95" cy="79" rx="7" ry="12" transform="rotate(-42 95 79)"/><ellipse class="mf-sky ml" cx="60" cy="99" rx="29" ry="25"/><ellipse class="mf-cream" cx="60" cy="102" rx="18" ry="18.5"/>
+ <ellipse class="mf-sky ml" cx="42" cy="121" rx="11" ry="7"/><ellipse class="mf-sky ml" cx="78" cy="121" rx="11" ry="7"/><circle class="mf-pl" cx="42" cy="122" r="3.4"/><circle class="mf-pl" cx="78" cy="122" r="3.4"/><path d="M47 110 A13 13 0 0 1 73 110" fill="none" stroke="#EB4797" stroke-width="2.4" stroke-linecap="round"/><path d="M50.5 110 A9.5 9.5 0 0 1 69.5 110" fill="none" stroke="#94C2DA" stroke-width="2.4" stroke-linecap="round"/><path class="mf-white ml1" d="M50 110 Q55 106.5 60 110 Q65 106.5 70 110 L70 114 Q65 111 60 114 Q55 111 50 114Z"/><path class="mf-gold ml1 sp" d="M60 92.8 L61.7 96.6 L65.9 97.1 L62.8 99.9 L63.6 104 L60 102 L56.4 104 L57.2 99.9 L54.1 97.1 L58.3 96.6Z"/><g class="cb-head">
+ <circle class="mf-sky ml" cx="27" cy="27" r="13"/><circle class="mf-sky ml" cx="93" cy="27" r="13"/><circle class="mf-pl" cx="27" cy="27" r="6"/><circle class="mf-pl" cx="93" cy="27" r="6"/>
+ <ellipse class="mf-sky ml" cx="60" cy="52" rx="38" ry="32"/>
+ <ellipse class="mf-cream ml1" cx="60" cy="65" rx="15.5" ry="11.5"/>
+ <ellipse class="mf-pink" opacity=".6" cx="36" cy="63" rx="6.4" ry="4.2"/><ellipse class="mf-pink" opacity=".6" cx="84" cy="63" rx="6.4" ry="4.2"/>
+ <g class="cb-eyes"><ellipse class="mf-blue" cx="45" cy="48" rx="4.6" ry="5.8"/><circle fill="#fff" cx="46.7" cy="45.8" r="1.8"/><circle fill="#fff" cx="43.6" cy="50" r=".9"/><ellipse class="mf-blue" cx="75" cy="48" rx="4.6" ry="5.8"/><circle fill="#fff" cx="76.7" cy="45.8" r="1.8"/><circle fill="#fff" cx="73.6" cy="50" r=".9"/></g>
+ <circle cx="45" cy="48" r="13" fill="rgb(255 255 255 / .28)" class="ml"/><circle cx="75" cy="48" r="13" fill="rgb(255 255 255 / .28)" class="ml"/>
+ <path class="mth" d="M58 46.5 Q60 44 62 46.5 M32 46 L25.5 43.5 M88 46 L94.5 43.5"/>
+ 
+ <path class="mf-pink ml1" d="M60 67 C50.5 60.5 54 53.5 60 57.5 C66 53.5 69.5 60.5 60 67Z"/>
+ <path class="mf-ink" d="M52.5 69.5 Q60 80 67.5 69.5Z"/><path class="mf-pink" d="M56 75 Q60 72 64 75 Q60 78.5 56 75Z"/>
+ 
+ </g></g></g></svg>
+<img class="estudinho-img top-mascote" src="assets/mascotes/estudinho-320.webp" srcset="assets/mascotes/estudinho-320.webp 1x, assets/mascotes/estudinho-640.webp 2x" alt="" aria-hidden="true" width="170" height="178" decoding="async">
+<p class="brand"><img class="lc" src="logo/estudinho-compacto.svg" alt="Estudinho" width="220" height="61"><img class="ld" src="logo/estudinho-compacto-escuro.svg" alt="" width="220" height="61"></p>
 <h1 id="mtitle">Módulo 8: plano e simulados</h1>
 <p id="msub">Prova na sexta, 11/12, às 14h.</p>
 <div class="navrow"><nav class="tabs" id="tabs" aria-label="Seções">
@@ -263,12 +302,15 @@
 <main id="app" tabindex="-1"><p class="note">Carregando…</p></main>
 <div class="pomo" id="pomo" data-ph="foco">
 <div class="pomo-panel" id="pomoPanel" role="region" aria-label="Pomodoro" hidden></div>
-<button class="pomo-pill" id="pomoBtn" type="button" aria-expanded="false" aria-controls="pomoPanel" aria-label="Abrir pomodoro"><span class="dot"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff" stroke="#2D234A" stroke-width="2"/><path d="M12 9v4l2.5 2" stroke="#2D234A" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9.5 3h5" stroke="#2D234A" stroke-width="2" stroke-linecap="round"/></svg></span><span id="pomoT">25:00</span><span class="pomo-ph" id="pomoPh">Foco</span></button>
+<button class="pomo-pill" id="pomoBtn" type="button" aria-expanded="false" aria-controls="pomoPanel" aria-label="Abrir pomodoro"><span class="dot"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M9.5 3.5H14.5M12 9.5V13.5L14.8 15.2"/></svg></span><span id="pomoT">25:00</span><span class="pomo-ph" id="pomoPh">Foco</span></button>
 </div>
 <p class="sr" id="pomoLive" aria-live="polite"></p>
 <script src="lib/merge.js"></script>
 <script src="modulos/m8.js"></script>
 <script src="modulos-importados.js"></script>
+<script src="estudinho.js"></script>
+<script src="mascotes.js"></script>
+<script src="icones.js"></script>
 <script src="pomo-cena.js"></script>
 <script src="app.js"></script>
 </body>

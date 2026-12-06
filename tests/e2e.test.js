@@ -479,6 +479,41 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     await ev("localStorage.removeItem('pomo');localStorage.removeItem('pomo-cfg');1");
   });
 
+  await t.test("Estudinho oficial: pose certa em cada estado do pomodoro e imagens carregam (cabeçalho, Hoje, pomodoro)", async () => {
+    await ev("localStorage.setItem('pomo',JSON.stringify({ph:'foco',run:false,end:0,left:1500000,done:0}));localStorage.removeItem('pomo-cfg');1");
+    await open("hoje", { clear: false });
+    await click("#pomoBtn");
+    await waitFor("!!document.getElementById('pomoStage')", "cena");
+    const vis = sel => ev(`(()=>{const e=document.querySelector('#pomoStage ${sel}');return !!e&&getComputedStyle(e).display!=='none'})()`);
+    assert.strictEqual(await vis(".cb-study"), true, "foco: escrevendo");
+    assert.strictEqual(await vis(".cb-rest"), false);
+    assert.strictEqual(await vis(".cb-win"), false);
+    await ev("localStorage.setItem('pomo',JSON.stringify({ph:'pausa',run:false,end:0,left:300000,done:1}));1");
+    await open("hoje", { clear: false }); await click("#pomoBtn");
+    await waitFor("!!document.getElementById('pomoStage')", "cena");
+    assert.strictEqual(await vis(".cb-rest"), true, "pausa: relaxado na nuvem");
+    assert.strictEqual(await vis(".cb-study"), false);
+    await ev("localStorage.setItem('pomo',JSON.stringify({ph:'pausa',run:false,end:0,left:0,done:1}));1");
+    await open("hoje", { clear: false }); await click("#pomoBtn");
+    await waitFor("!!document.getElementById('pomoStage')", "cena");
+    assert.strictEqual(await vis(".cb-win"), true, "concluído: comemorando");
+    await click("[data-pact=close]");
+    await ev("localStorage.removeItem('pomo');1");
+    await open("hoje", { clear: false });
+    await waitFor("document.querySelectorAll('img.estudinho-img').length>=2", "imagens do Estudinho");
+    await waitFor("[...document.querySelectorAll('img.estudinho-img')].every(i=>i.complete)", "imagens carregadas");
+    assert.deepStrictEqual(await ev("[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)"), [], "imagem quebrada");
+    assert.strictEqual(await ev("document.querySelectorAll('svg.estudinho,svg.mascote.estudinho').length"), 0, "o Estudinho não pode ser SVG desenhado");
+  });
+
+  await t.test("página de identidade visual abre, sem erro e sem imagem quebrada", async () => {
+    await send("Page.navigate", { url: base.replace(/index\.html.*$/, "") + "identidade.html?t=" + Date.now() });
+    await waitFor("document.readyState==='complete'&&getComputedStyle(document.documentElement).getPropertyValue('--tw-ready').trim()==='1'&&document.querySelectorAll('.sec').length>=6", "identidade");
+    await waitFor("[...document.images].every(i=>i.complete)", "imagens");
+    assert.deepStrictEqual(await ev("[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src)"), [], "imagem quebrada");
+    assert.ok(await ev("document.querySelectorAll('img.estudinho-img').length")>=16);
+  });
+
   await t.test("o CSP do vercel.json não bloqueia nada na página", async () => {
     assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).headers[0].headers.some((h) => h.key === "Content-Security-Policy"));
     for (const h of ["hoje", "cronograma", "simulado", "erros", "resumos", "tecnica", "ajustes"]) { await ev(`location.hash="${h}"`); await sleep(150); }

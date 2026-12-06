@@ -1,0 +1,98 @@
+// Testes da identidade visual v1.2 (sem navegador): node --test tests/identidade.test.js
+const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), path = require("node:path");
+const raiz = path.join(__dirname, "..");
+const lerArq = f => fs.readFileSync(path.join(raiz, f), "utf8");
+
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+
+// valores do tema claro e escuro, lidos do styles.css (variáveis --ldN)
+function temas() {
+  const css = lerArq("styles.css");
+  const pega = linha => Object.fromEntries([...linha.matchAll(/--ld(\d+):(#[0-9A-Fa-f]{6})/g)].map(m => [+m[1], m[2].toUpperCase()]));
+  const claro = pega(css.split("\n").find(l => l.startsWith(":root{--ld1:")));
+  const escuro = pega(css.split("\n").find(l => l.startsWith(":root[data-theme=dark]{--ld1:")));
+  return { claro, escuro };
+}
+const paleta = { blue: "#203F9A", pink: "#EB4797", "pink-light": "#F7ACC6", sky: "#94C2DA", lime: "#C4E87D", sand: "#EFE8E0" };
+
+test("a paleta oficial está no tailwind.config.js e no styles.css, sem cores pastel antigas", () => {
+  const cfg = lerArq("tailwind.config.js"), css = lerArq("styles.css");
+  for (const [k, v] of Object.entries(paleta)) assert.ok(cfg.includes(`"${k}": "${v}"`) || cfg.includes(`${k}: "${v}"`), "falta no tailwind.config.js: " + k);
+  assert.ok(/fredoka/i.test(cfg) && /Nunito Sans/.test(cfg), "fontes Fredoka e Nunito Sans no config");
+  assert.ok(cfg.includes("heading") && cfg.includes("body"), "font-heading e font-body");
+  for (const f of ["index.html", "styles.css", "app.js", "pomo-cena.js", "icones.js", "tailwind.config.js", "identidade.js"])
+    for (const velho of ["#FF9CEE", "#FF7BD8", "#85D7FF", "#9BF6FF", "#C5A3FF", "#FFE66D", "#2D234A", "#FFFDF7", "#1A1433"])
+      assert.ok(!lerArq(f).toUpperCase().includes(velho), `${f} ainda usa a cor pastel antiga ${velho}`);
+  assert.ok(css.includes("--c-pink:#EB4797") && css.includes("--c-icy:#94C2DA") && css.includes("--c-blue:#203F9A"));
+});
+
+test("contraste WCAG AA (4,5:1 em texto) nos pares reais, nos temas claro e escuro", () => {
+  const { claro, escuro } = temas();
+  // [nome, cor do texto, fundo]  (números = variáveis --ldN; ver styles.css)
+  const pares = (t, nome) => [
+    [`${nome}: texto sobre fundo`, t[3], t[1]], [`${nome}: texto sobre cartão`, t[3], t[2]], [`${nome}: texto suave sobre fundo`, t[4], t[1]],
+    [`${nome}: texto suave sobre cartão`, t[4], t[2]], [`${nome}: rosa de destaque sobre fundo`, t[8], t[1]], [`${nome}: rosa de destaque sobre cartão`, t[8], t[2]],
+    [`${nome}: verde de acerto sobre fundo`, t[10], t[1]], [`${nome}: azul/violeta sobre fundo`, t[9], t[1]], [`${nome}: azul sobre cartão`, t[41], t[2]]
+  ];
+  for (const [n, a, b] of [...pares(claro, "claro"), ...pares(escuro, "escuro")]) assert.ok(cr(a, b) >= 4.5, `${n}: ${a} sobre ${b} = ${cr(a, b).toFixed(2)}`);
+  // botões e superfícies da paleta (texto de alto contraste)
+  const botoes = [["primário (branco no azul profundo)", "#FFFFFF", paleta.blue], ["secundário (azul-noite no rosa)", "#0F1B45", paleta.pink],
+    ["azul profundo no azul céu", paleta.blue, paleta.sky], ["azul profundo no rosa claro", paleta.blue, paleta["pink-light"]], ["azul profundo no verde-limão", paleta.blue, paleta.lime],
+    ["azul profundo na areia", paleta.blue, paleta.sand], ["rosa escuro na areia", "#AD1259", paleta.sand], ["verde escuro no verde-limão", "#2F5D12", paleta.lime]];
+  for (const [n, a, b] of botoes) assert.ok(cr(a, b) >= 4.5, `${n} = ${cr(a, b).toFixed(2)}`);
+  // regra da marca: branco puro sobre o rosa NÃO passa; por isso o botão secundário usa azul-noite
+  assert.ok(cr("#FFFFFF", paleta.pink) < 4.5);
+});
+
+test("o Estudinho é só a ilustração oficial: nenhuma pose é desenhada em SVG/CSS e todas as imagens existem", () => {
+  const E = require("../estudinho.js"), M = require("../mascotes.js");
+  for (const k of ["estudinho", "estudinhoInner", "estudinhoRosto", "rosto"]) assert.strictEqual(M[k], undefined, "mascotes.js não pode desenhar o Estudinho: " + k);
+  for (const f of ["app.js", "pomo-cena.js", "index.html", "identidade.js"]) assert.ok(!/Mascotes\.(estudinho|rosto)/.test(lerArq(f)), f + " desenha o Estudinho");
+  for (const p of E.POSES) {
+    const tam = p === "rosto" ? [160, 320] : [320, 640];
+    for (const t of tam) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", `${p}-${t}.webp`)), `falta assets/mascotes/${p}-${t}.webp`);
+    assert.ok(E.ROTULOS[p], "falta rótulo acessível para " + p);
+  }
+  assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", "originais", "estudinho-original.png")), "a imagem original aprovada fica guardada em originais/");
+  assert.ok(/alt=""/.test(E.img("lendo")) && /aria-hidden/.test(E.img("lendo")), "imagem decorativa sem nome");
+  assert.ok(/alt="Estudinho lendo"/.test(E.img("lendo", { label: true })), "imagem com nome acessível");
+});
+
+function tamanhoPng(f) { const b = fs.readFileSync(path.join(raiz, f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
+test("logotipos, favicon e PNGs nos tamanhos pedidos (16, 32, 48, 180, 512)", () => {
+  for (const f of ["logo/estudinho-logo.svg", "logo/estudinho-logo-escuro.svg", "logo/estudinho-compacto.svg", "logo/estudinho-compacto-escuro.svg", "logo/estudinho-simbolo.svg", "logo/estudinho-simbolo-escuro.svg", "favicon.svg"])
+    assert.ok(/^<svg/.test(lerArq(f)) && /<title>Estudinho<\/title>/.test(lerArq(f)), f);
+  for (const [f, n] of [["favicon-16.png", 16], ["favicon-32.png", 32], ["favicon-48.png", 48], ["apple-touch-icon.png", 180], ["icon-512.png", 512]]) assert.deepStrictEqual(tamanhoPng(f), [n, n], f);
+  const idx = lerArq("index.html");
+  assert.ok(idx.includes('href="favicon.svg"') && idx.includes("favicon-32.png") && idx.includes("apple-touch-icon.png"));
+});
+
+test("biblioteca de ícones: grade 24x24, nome acessível e uma cor de acento", () => {
+  const I = require("../icones.js");
+  for (const n of ["inicio", "tarefas", "pomodoro", "calendario", "estatisticas", "conquistas", "configuracoes", "perfil", "musica", "som", "pausa", "ajuda", "livros", "concluir"]) {
+    assert.ok(I.NOMES.includes(n), "falta o ícone " + n);
+    const com = I.svg(n, { label: I.ROTULOS[n] }), sem = I.svg(n);
+    assert.ok(com.includes('viewBox="0 0 24 24"') && com.includes('stroke-width="2"') && com.includes(`aria-label="${I.ROTULOS[n]}"`) && com.includes('role="img"'), n);
+    assert.ok(sem.includes('aria-hidden="true"') && !sem.includes("aria-label"), n + " sem nome fica decorativo");
+    assert.ok(!/#[0-9a-f]{6}/i.test(com), n + " não pode ter cor fixa (usa currentColor e as classes de acento)");
+  }
+});
+
+test("o Tailwind 3.4.17 continua pelo Play CDN local, com o config carregado logo depois da biblioteca", () => {
+  for (const f of ["index.html", "identidade.html"]) {
+    const h = lerArq(f), a = h.indexOf("vendor/tailwindcss-3.4.17.js"), b = h.indexOf('src="tailwind.config.js"');
+    assert.ok(a > 0 && b > a, f + ": o config tem de vir depois da biblioteca (o Play CDN descarta config feito antes)");
+    assert.ok(!/<script>[^<]/.test(h), f + ": sem script inline (CSP)");
+  }
+  assert.ok(lerArq("vendor/tailwindcss-3.4.17.js").includes("3.4.17"));
+});
+
+test("movimento reduzido: animações e transições são desligadas com prefers-reduced-motion", () => {
+  const css = lerArq("styles.css");
+  assert.ok(/prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation-duration:\.01ms!important/.test(css));
+  for (const k of ["flutua", "respira", "pulo", "toast-in", "conq-pop"]) {
+    const i = css.indexOf("@keyframes " + k); assert.ok(i > 0, k);
+    assert.ok(css.lastIndexOf("prefers-reduced-motion:no-preference", i) > css.lastIndexOf("prefers-reduced-motion:reduce", i) || css.lastIndexOf("prefers-reduced-motion:no-preference", i) > 0, k + " fora do bloco no-preference");
+  }
+});

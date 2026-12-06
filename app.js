@@ -111,30 +111,21 @@ async function saveRec(rec){R.push(rec);persist();if(!db)return;try{await db.col
 async function cloudSet(col,id,data){if(!db)return;try{await db.collection(COL(col)).doc(id).set(data);return true}catch(e){sync="erro";paintSync()}}
 function paintSync(){const el=$("#sync");const off=typeof navigator!=="undefined"&&navigator.onLine===false;const pend=db?R.filter(r=>!r.up).length:0;if(el)el.textContent=(off?"Sem internet: as respostas ficam salvas neste aparelho e sobem quando a conexão voltar. ":"")+(pend&&!off&&sync!=="local"?pend+" resposta"+(pend>1?"s":"")+" ainda não confirmada"+(pend>1?"s":"")+" na nuvem. ":"")+sync==="remote"?"Progresso salvo no banco do site: aparece igual em qualquer aparelho conectado com o seu código.":sync==="db"?"Respostas salvas na nuvem: o Claude consegue ler seus erros para criar questões novas.":sync==="erro"?"Não consegui salvar na nuvem agora; as respostas ficam neste navegador.":"Respostas salvas só neste navegador por enquanto."}
 
-/* ---------- ursinhos (desenho original) ---------- */
-const CLOUD='<g class="cl"><g class="o"><circle cx="18" cy="30" r="15"/><circle cx="40" cy="20" r="20"/><circle cx="64" cy="27" r="17"/><circle cx="82" cy="34" r="11"/><rect x="8" y="30" width="80" height="16" rx="8"/></g><g class="f"><circle cx="18" cy="30" r="15"/><circle cx="40" cy="20" r="20"/><circle cx="64" cy="27" r="17"/><circle cx="82" cy="34" r="11"/><rect x="8" y="30" width="80" height="16" rx="8"/></g></g>';
-const STAR=(cx,cy,R)=>{let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.48:R;p.push((cx+r*Math.cos(a)).toFixed(1)+" "+(cy+r*Math.sin(a)).toFixed(1))}return "M"+p.join(" L")+"Z"};
-const PROPS={
- livro:'<path class="pr" d="M-17 -31 Q-8 -34 0 -29 L0 -13 Q-8 -18 -17 -15Z" fill="#fff"/><path class="pr" d="M17 -31 Q8 -34 0 -29 L0 -13 Q8 -18 17 -15Z" fill="var(--c-lemon)"/><path d="M-13 -27 L-4 -26 M-13 -23 L-4 -22 M4 -26 L13 -27 M4 -22 L13 -23" stroke="#2D234A" stroke-width="1" opacity=".45"/>',
- agenda:'<rect class="pr" x="-13" y="-33" width="26" height="22" rx="3" fill="#fff"/><rect class="pr" x="-13" y="-33" width="26" height="7" rx="3" fill="var(--c-pink)"/><g fill="#2D234A" opacity=".5"><circle cx="-7" cy="-21" r="1.3"/><circle cx="0" cy="-21" r="1.3"/><circle cx="7" cy="-21" r="1.3"/><circle cx="-7" cy="-15.5" r="1.3"/><circle cx="0" cy="-15.5" r="1.3"/></g><circle cx="7" cy="-15.5" r="2.6" fill="var(--c-pink)" class="pr"/>',
- relogio:'<circle class="pr" cx="0" cy="-22" r="11" fill="#fff"/><path d="M0 -29 L0 -22 L5 -19" stroke="#2D234A" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="0" cy="-22" r="1.4" fill="#2D234A"/><rect class="pr" x="-3" y="-36" width="6" height="4" rx="1.5" fill="var(--c-pink)"/>',
- lapis:'<g transform="translate(25 -46) rotate(-28)"><rect class="pr" x="-3.2" y="-15" width="6.4" height="17" fill="var(--c-lemon)"/><path class="pr" d="M-3.2 2 L3.2 2 L0 8Z" fill="#ffe4c4"/><rect class="pr" x="-3.2" y="-19" width="6.4" height="4.5" rx="1.5" fill="var(--c-pink)"/></g>',
- lupa:'<g transform="translate(26 -50)"><path class="pr" d="M4 5 L10 13" stroke-width="4.5" stroke-linecap="round"/><path d="M4 5 L10 13" stroke="var(--c-mauve)" stroke-width="2" stroke-linecap="round"/><circle class="pr" cx="0" cy="0" r="7.5" fill="rgb(255 255 255 / .7)" stroke-width="2.6"/></g>',
- lampada:'<g transform="translate(27 -60)"><path d="M0 -15 L0 -19 M-10 -9 L-13 -11 M10 -9 L13 -11 M-12 1 L-15 1 M12 1 L15 1" stroke="#2D234A" stroke-width="1.6" stroke-linecap="round" opacity=".6"/><circle class="pr" cx="0" cy="-3" r="8.5" fill="var(--c-lemon)"/><rect class="pr" x="-4" y="5" width="8" height="6" rx="1.5" fill="#fff"/></g>',
- lua:'<g transform="translate(28 -56)"><path class="pr" d="M4 -10 A11 11 0 1 0 4 10 A8.5 8.5 0 1 1 4 -10Z" fill="var(--c-lemon)"/><path class="st" d="'+STAR(12,-12,4.5)+'"/></g>',
- estrela:'<path class="st" d="'+STAR(26,-50,8)+'"/>'
-};
-function bear(fur,prop,extra=""){
- const front=prop==="livro"||prop==="agenda"||prop==="relogio";
- const sleepy=prop==="lua";
- let arms;
- if(front)arms='<ellipse cx="-17" cy="-22" rx="5.5" ry="8.5" fill="var(--bf)" transform="rotate(35 -17 -22)"/><ellipse cx="17" cy="-22" rx="5.5" ry="8.5" fill="var(--bf)" transform="rotate(-35 17 -22)"/>';
- else arms='<ellipse cx="-15" cy="-20" rx="5.5" ry="8.5" fill="var(--bf)" transform="rotate(20 -15 -20)"/><ellipse cx="17" cy="-35" rx="5.5" ry="9" fill="var(--bf)" transform="rotate(-35 17 -35)"/>';
- const body=`<g class="bo"><circle cx="-13" cy="-58" r="6.5" fill="var(--bf)"/><circle cx="13" cy="-58" r="6.5" fill="var(--bf)"/>${arms}<ellipse cx="0" cy="-19" rx="15" ry="17" fill="var(--bf)"/><ellipse cx="-9" cy="-3" rx="8" ry="6" fill="var(--bf)"/><ellipse cx="9" cy="-3" rx="8" ry="6" fill="var(--bf)"/><circle cx="0" cy="-44" r="17" fill="var(--bf)"/></g>`;
- const eyes=sleepy?'<path d="M-9 -47 Q-6.5 -44.5 -4 -47 M4 -47 Q6.5 -44.5 9 -47" class="mouth"/>':'<circle cx="-6.5" cy="-47.5" r="1.9" class="ink"/><circle cx="6.5" cy="-47.5" r="1.9" class="ink"/><circle cx="-5.9" cy="-48.2" r=".6" fill="#fff"/><circle cx="7.1" cy="-48.2" r=".6" fill="#fff"/>';
- const face=`<circle cx="-13" cy="-58" r="3" class="ein"/><circle cx="13" cy="-58" r="3" class="ein"/><ellipse cx="-9" cy="-2" rx="3.6" ry="2.8" class="pad"/><ellipse cx="9" cy="-2" rx="3.6" ry="2.8" class="pad"/><ellipse cx="0" cy="-38.5" rx="8" ry="6" class="mz"/><ellipse cx="0" cy="-41.5" rx="3.2" ry="2.3" class="ink"/><path d="M-3 -36.8 Q0 -34.2 3 -36.8" class="mouth"/>${eyes}<ellipse cx="-11.5" cy="-40" rx="3.2" ry="2" class="blush"/><ellipse cx="11.5" cy="-40" rx="3.2" ry="2" class="blush"/>`;
- const paws=front?'<g class="bo"><circle cx="-14" cy="-19" r="4.6" fill="var(--bf)"/><circle cx="14" cy="-19" r="4.6" fill="var(--bf)"/></g>':"";
- return `<svg class="pbear ${extra}" viewBox="-46 -78 96 116" aria-hidden="true" focusable="false"><g transform="translate(-38 -6) scale(.8)">${CLOUD}</g><g class="bear" style="--bf:${fur}">${body}${face}${PROPS[prop]||""}${paws}</g></svg>`}
+/* ---------- componentes: aviso (toast), estado vazio, carregando, conquistas ---------- */
+const ico=(n,t=20,label)=>window.Icones?Icones.svg(n,{tam:t,label}):"";
+function toast(msg,tipo="ok",icone="concluir"){let box=$("#toasts");if(!box){box=document.createElement("div");box.id="toasts";box.className="toasts";box.setAttribute("role","status");box.setAttribute("aria-live","polite");document.body.appendChild(box)}
+ const t=document.createElement("div");t.className="toast "+tipo;t.innerHTML=`<span class="ti">${icone==="conquistas"?Estudinho.img("trofeu",{cls:"ti-img"}):ico(icone,18)}</span><span>${esc(msg)}</span>`;box.appendChild(t);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>t.remove(),5200)}
+const vazio=(titulo,texto,pose="pensativo")=>`<div class="vazio">${Estudinho.img(pose)}<h3>${titulo}</h3><p>${texto}</p></div>`;
+const carregando=msg=>`<span class="carrega" role="status"><i></i><i></i><i></i><span>${esc(msg)}</span></span>`;
+function conquistas(){const pt=Object.values(pomoLog()).reduce((n,x)=>n+(x.n||0),0),seq=sequencia(),dom=Object.keys(TOP).filter(k=>RS[k]&&RS[k].st==="domino").length;
+ return [["primeiro","Primeiro passo","Respondeu a primeira questão",R.length>=1],["dez","Dez respostas","Já são 10 questões respondidas",R.length>=10],["seq","Ritmo bom","3 dias seguidos estudando",seq>=3],["foco","Primeiro foco","Completou um pomodoro",pt>=1],["resumo","Assunto na mão","Dominou um resumo",dom>=1]]}
+function conquistasHtml(){const L=conquistas(),vistas=lsGet("conq-vistas",[]),novas=L.filter(c=>c[3]&&!vistas.includes(c[0]));
+ if(novas.length){lsSet("conq-vistas",L.filter(c=>c[3]).map(c=>c[0]));setTimeout(()=>novas.forEach(c=>toast("Conquista: "+c[1]+"!","ok","conquistas")),400)}
+ return `<h3 style="font-size:20px;margin:22px 0 6px">Suas conquistas</h3><ul class="conqs" style="list-style:none;padding:0">${L.map(c=>`<li class="conq${c[3]?" on":""}${novas.includes(c)?" novo":""}"><span class="ti">${ico(c[3]?"concluir":"conquistas",18)}</span><span><b>${c[1]}</b><small>${c[3]?"Conquistada. "+c[2]:"A caminho: "+c[2]}</small></span></li>`).join("")}</ul>`}
+/* ---------- Estudinho nas telas (mascotes.js) ---------- */
+/* cada tela mostra o Estudinho com a expressão que combina com ela; o 2º argumento antigo ("prop") escolhe a expressão */
+const POSE={livro:"lendo-2",agenda:"livro-rosa",relogio:"anotando",lapis:"anotando",lupa:"pensativo",lampada:"joinha",lua:"dormindo-lua",estrela:"comemorando",feliz:"boas-vindas"};
+function bear(fur,prop,extra=""){return Estudinho.img(POSE[prop]||"boas-vindas",{cls:"pbear "+extra,eager:true})}
 const ph=(title,sub,fur,prop)=>`<div class="ph"><div><h2>${title}</h2>${sub?`<p class="note">${sub}</p>`:""}</div>${bear(fur,prop)}</div>`;
 
 /* ---------- agenda (Google Calendar) ---------- */
@@ -282,12 +273,13 @@ function vHoje(){const t=todayStr();const ms=DEADLINE-Date.now();const dleft=Mat
  else msg="Que bom te ver por aqui. Um pouquinho hoje já ajuda bastante.";
  const aviso=lsGet("codigo-aviso",false)&&lsGet("sync-code","")?`<div class="warn" role="status"><b>Seu código pessoal:</b> <span style="font-family:monospace;letter-spacing:.5px">${esc(lsGet("sync-code",""))}</span><br>Anote em um lugar seguro: é ele que traz o seu progresso de volta em outro aparelho, e ninguém consegue recuperá-lo por você. <button class="btn alt sm" data-act="copiarcodigo" type="button">Copiar</button> <button class="btn sm" data-act="fechaaviso" type="button">Já anotei</button></div>`:"";
  const conv=!lsGet("sync-code","")&&!IN_CLAUDE?`<div class="card" style="margin:0 0 18px"><h3 style="margin-top:0">Guarde o seu progresso</h3><p>Crie um cadastro rápido para o seu plano e as suas respostas ficarem salvos e aparecerem em qualquer aparelho.</p><a class="btn sm" href="#ajustes">Criar meu cadastro</a></div>`:"";
- return `${ph(`${saudacao()}${nome?", "+esc(nome):""}!`,esc(msg),"var(--c-pink)","livro")}${aviso}
+ return `${ph(`${saudacao()}${nome?", "+esc(nome):""}!`,esc(msg),"","feliz")}${aviso}
  <div class="stat"><div><b>${ms>0?dleft:0}</b>${dleft===1?"dia":"dias"} até a prova</div><div><b>${R.length}</b>questões respondidas${R.length?` (${tot}% de acerto)`:""}</div><div><b>${dom}/${totTop}</b>resumos que você domina</div><div><b>${pl.n}</b>pomodoros hoje${pl.min?` (${pl.min} min)`:""}</div></div>
  ${conv}
  <h3 style="font-size:20px;margin:0 0 6px">Seu próximo passo</h3>
  ${due?`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 10px"><b>${due}</b> ${due===1?"questão está esperando":"questões estão esperando"} uma segunda chance. Rever o que errou é o que mais rende.</p><button class="btn" data-act="start" data-mode="review">Refazer erros</button></div>`:""}
  ${prox?`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 4px"><b>${esc(prox[2])}</b></p><p class="note" style="margin:0 0 10px">${esc(prox[3]||"")}</p><button class="btn ${due?"alt":""}" data-act="start" data-mode="topics" data-t="${prox[4].join(",")}">Fazer mini-simulado (${miniN(prox[4])} questões)</button> <a class="btn alt" href="#cronograma">Ver o dia todo</a></div>`:`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 10px">${DAYS.length?"Hoje não há assunto novo no plano. Que tal um simulado misto?":"Escolha um simulado para começar."}</p><button class="btn pink" data-act="start" data-mode="mix">Simulado misto</button> <a class="btn alt" href="#cronograma">Ver o plano</a></div>`}
+ ${conquistasHtml()}
  <h3 style="font-size:20px;margin:22px 0 6px">Como você está indo, por eixo</h3>
  ${R.length?Object.keys(AX).map(k=>{const h=R.filter(r=>r.ax===k),ok=h.filter(r=>r.ok).length;return `<div class="ax"><span>${esc(AX[k].n)}</span><div class="bar"><i style="width:${pct(ok,h.length)}%"></i></div><span>${h.length?pct(ok,h.length)+"%":"–"}</span></div>`}).join(""):`<p class="note">Assim que você responder as primeiras questões, o seu progresso por eixo aparece aqui.</p>`}
  <p class="note" id="sync" style="margin-top:14px"></p>`}
@@ -417,7 +409,7 @@ function vTecnica(){return `${ph('Como fugir da "quase certa"',"",  "var(--c-lem
 const STS={confuso:"Ainda confuso",quase:"Quase lá",domino:"Domino"};
 function resTopics(){return Object.keys(TOP).filter(t=>RES[t])}
 function resList(){const ts=resTopics().filter(t=>(resFilt==="all"||t.split("-")[0]===resFilt)&&(!resQ||norm(TOP[t]+" "+JSON.stringify(RES[t])).includes(norm(resQ))));
- if(!ts.length)return `<p class="note">Nenhum assunto encontrado${resQ?` para "${esc(resQ)}"`:""}.</p>`;
+ if(!ts.length)return vazio("Nada por aqui ainda",`Nenhum assunto encontrado${resQ?` para "${esc(resQ)}"`:""}. Tente outra palavra.`);
  return ts.map(t=>{const r=RES[t];const a=topicAcc(t);const st=RS[t]&&RS[t].st;const open=resOpen===t;
   return `<section class="rt ${open?"open":""}" id="rt-${t}"><button class="rh" data-act="ropen" data-t="${t}" aria-expanded="${open}"><span class="rti"><b>${esc(TOP[t])}</b><span class="note">${esc(AX[t.split("-")[0]].n)}${a.n?` · ${pct(a.ok,a.n)}% de acerto`:""}</span></span><span class="st-pill ${st||"novo"}">${st?STS[st]:"Não revisado"}</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   ${open?resBody(t,r):""}</section>`}).join("")}
@@ -512,7 +504,8 @@ const pSave=()=>lsSet("pomo",P);
 const pLeft=()=>P.run?Math.max(0,P.end-Date.now()):P.left;
 let actx=null;
 function chime(){if(!pomoCfg().som)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[659,784,1047].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;const t=actx.currentTime+i*.22;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.65)})}catch(e){}}
-function pomoStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}P.end=Date.now()+P.left;P.run=true;pSave();paintPomo();rerenderLock()}
+function animaCena(k){const st=$("#pomoStage");if(!st)return;st.classList.remove("inicio","volta");void st.offsetWidth;st.classList.add(k);setTimeout(()=>st.classList.remove(k),400)}
+function pomoStart(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}P.end=Date.now()+P.left;P.run=true;pSave();paintPomo();animaCena(P.left<pomoCfg()[P.ph]*6e4-2e3?"volta":"inicio");rerenderLock()}
 function pomoPause(){P.left=pLeft();P.run=false;pSave();paintPomo();rerenderLock()}
 function rerenderLock(){if((location.hash.slice(1)||"hoje")==="ajustes")render()}
 function pomoSet(ph){P={ph,run:false,end:0,left:pomoCfg()[ph]*6e4,done:P.done};pSave();paintPomo();rerenderLock()}
@@ -521,6 +514,7 @@ function pomoFinish(skip){const c=pomoCfg();let msg;
   P.done=(P.done||0)+1;const nx=P.done%c.ciclo===0?"longa":"pausa";msg=skip?"Foco pulado.":`Foco concluído! Hora da ${PH[nx].toLowerCase()}.`;P={ph:nx,run:false,end:0,left:c[nx]*6e4,done:P.done}}
  else{msg=skip?"Pausa pulada.":"Pausa acabou. Bora para mais um foco?";P={ph:"foco",run:false,end:0,left:c.foco*6e4,done:P.done}}
  pSave();if(!skip)chime();const live=$("#pomoLive");if(live)live.textContent=msg;$("#pomoMsg")&&($("#pomoMsg").textContent=msg);
+ if(!skip)toast(msg,"ok",P.ph==="foco"?"pomodoro":"conquistas");
  if(!skip){$("#pomo").classList.add("ding");setTimeout(()=>$("#pomo").classList.remove("ding"),2400)}
  paintPomo();if(["hoje","ajustes"].includes(location.hash.slice(1)||"hoje"))render()}
 function paintPomo(){const l=pLeft();const mm=Math.floor(l/6e4),ss=Math.floor(l%6e4/1e3);const txt=pad(mm)+":"+pad(ss);
@@ -607,6 +601,7 @@ $("#themeBtn").addEventListener("click",()=>{setTheme(themeNow()==="dark"?"light
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintThemeBtn);
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0);const h=$("#app h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}});
 $("#skip").addEventListener("click",e=>{e.preventDefault();$("#app").focus()});
+(()=>{const m={"#hoje":"inicio","#cronograma":"calendario","#simulado":"tarefas","#erros":"estatisticas","#resumos":"livros","#tecnica":"ajuda","#ajustes":"configuracoes"};document.querySelectorAll("#tabs a").forEach(l=>{const n=m[l.getAttribute("href")];if(n&&!l.querySelector(".ico"))l.insertAdjacentHTML("afterbegin",ico(n,20))})})();
 paintThemeBtn();window.addEventListener("online",paintSync);window.addEventListener("offline",paintSync);paintPomo();render();
 
 /* ---------- nuvem (db) ---------- */
