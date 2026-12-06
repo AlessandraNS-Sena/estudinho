@@ -233,6 +233,21 @@ flowchart LR
 
 ---
 
+### 4.1 Colocar o banco no ar (produção)
+
+Feito uma vez, no painel da Vercel, sem mudar código:
+
+1. Projeto **estudinho → Storage → Create Database → Upstash → Redis** (plano Free) e conectar ao projeto em Production, Preview e Development. Isso cria `KV_REST_API_URL` e `KV_REST_API_TOKEN`, lidas por `api/progress.js` (também aceita `UPSTASH_REDIS_REST_URL/TOKEN`).
+2. **Redeploy**: variáveis novas só valem em deploys novos.
+3. Em **Ajustes → Banco de dados** a pessoa digita o nome e clica em **Criar meu cadastro**. Recebe um código `XXXX-XXXX-XXXX-XXXX` (mostrado uma vez; só o hash fica no banco). O código é permanente: em outro aparelho usa-se o campo **Entrar**, nunca um novo cadastro (um novo cadastro é outra pessoa, com plano e progresso próprios).
+4. Sem banco ligado, a API responde `503 banco_desligado` e o site continua funcionando só com o progresso do navegador.
+
+`SYNC_CODE` é opcional e identifica a dona do site (acesso às coleções originais). Não é necessário para os cadastros.
+
+**Verificação feita em 06/12/2026:** o site publicado criou um cadastro e a pessoa confirmou que o nome apareceu em Ajustes depois de recarregar. Um cadastro de teste ("Estudante") ficou gravado em `sm:users` e pode ser apagado pelo Data Browser do Upstash.
+
+---
+
 ## 5. Diagrama de classes
 
 O código é escrito com funções e objetos simples (sem a palavra-chave `class`). Os diagramas abaixo são o **modelo conceitual**: os tipos de dados do domínio, as sessões e os serviços, com os nomes dos campos como existem no código. Os métodos listados correspondem às funções de mesmo nome em `index.html`. Para ficarem legíveis, o modelo está dividido em três diagramas.
@@ -886,7 +901,7 @@ Toda resposta traz `Cache-Control: no-store`.
 
 **Melhorias feitas na última rodada:** link para pular ao conteúdo, foco no título ao navegar, descrição da página, cor do tema do navegador e pré-visualização ao compartilhar o link, além dos cabeçalhos de segurança.
 
-**Ainda não existe** uma suíte de testes automatizados (ver seção 12).
+**Testes automatizados:** `node --test tests/api.test.js tests/modulos.test.js tests/merge.test.js tests/e2e.test.js tests/identidade.test.js` (67 testes: API, conteúdo dos módulos, mescla do progresso, ponta a ponta no navegador e identidade visual, incluindo a existência de todas as imagens dos mascotes). O teste de ponta a ponta que depende da data (dias até a prova) só vale até 11/12/2026.
 
 ---
 
