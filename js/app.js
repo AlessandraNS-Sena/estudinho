@@ -577,7 +577,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b
  else if(a==="vercodigo"){lsSet("codigo-ver",!lsGet("codigo-ver",false));render()}
  else if(a==="copiarcodigo"){const c=lsGet("sync-code","");const m=$("#syncMsg");(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{if(m)m.textContent="Código copiado."},()=>{lsSet("codigo-ver",true);render();const m2=$("#syncMsg");if(m2)m2.textContent="Não consegui copiar sozinho. Selecione o código e copie."})}
  else if(a==="fechaaviso"){localStorage.removeItem("codigo-aviso");render()}
- else if(a==="syncoff"){if(!confirm("Sair deste aparelho? O progresso fica guardado no banco e volta quando você digitar o seu código. Anote o código antes de sair."))return;["sync-code","perfil","codigo-aviso","codigo-ver"].forEach(k=>localStorage.removeItem(k));location.reload()}
+ else if(a==="syncoff"){if(!confirm("Sair deste aparelho? O progresso fica guardado no banco e volta quando você digitar o seu código. As respostas e os pomodoros deste aparelho são apagados daqui, para a próxima pessoa que usar este navegador não misturar com os dela. Anote o código antes de sair."))return;["sync-code","perfil","codigo-aviso","codigo-ver","pomo","conq-vistas",K("resp"),K("resumos"),K("pomolog")].forEach(k=>localStorage.removeItem(k));location.reload()}
  else if(a==="planh"){const h=Math.min(6,Math.max(1,+b.dataset.h||3));lsSet(M.id+"-plano-h",h);location.reload()}
  else if(a==="calask")calAsk();
  else if(a==="gconnect")gcalConnect();

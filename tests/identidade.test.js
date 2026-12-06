@@ -123,3 +123,9 @@ test("toda referência local (src, href, srcset) dos HTML e as imagens montadas 
   const css = lerArq("css/styles.css"); assert.ok(!/url\(/.test(css), "css com url() relativo quebra se a pasta mudar");
   const vi = lerArq(".vercelignore"); assert.ok(vi.includes("assets/mascotes/originais"), "as artes originais (21 MB) não devem ir para a produção");
 });
+
+test("Sair deste aparelho apaga as respostas, os resumos e os pomodoros locais (não vaza para a próxima conta)", () => {
+  const l = lerArq("js/app.js").split("\n").find(x => x.includes('a==="syncoff"'));
+  assert.ok(l, "handler syncoff");
+  for (const k of ['K("resp")', 'K("resumos")', 'K("pomolog")', '"sync-code"', '"pomo"']) assert.ok(l.includes(k), "syncoff precisa limpar " + k);
+});
