@@ -87,8 +87,10 @@ async function answer(n = 0, conf = 0) {
   await click("[data-act=confirm]");
 }
 
-const skip = CHROME ? false : "Chrome/Edge não encontrado (defina CHROME_PATH)";
+// No CI (variável CI definida) a ausência do navegador é falha, não pulo: assim o teste não "passa" sem rodar.
+const skip = CHROME || process.env.CI ? false : "Chrome/Edge não encontrado (defina CHROME_PATH)";
 test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) => {
+  assert.ok(CHROME, "Chrome/Edge não encontrado (defina CHROME_PATH)");
   await startAll();
   t.after(async () => { try { ws.close(); } catch (e) {} chrome.kill(); server.close(); await sleep(400); try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) {} });
 
