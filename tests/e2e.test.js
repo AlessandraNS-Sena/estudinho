@@ -32,6 +32,8 @@ async function startAll() {
     const f = path.join(ROOT, u === "/" ? "index.html" : u);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); }
     res.setHeader("content-type", MIME[path.extname(f)] || "application/octet-stream");
+    // mesmos cabeçalhos do site publicado (vercel.json), para pegar bloqueios do CSP
+    for (const h of JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).headers[0].headers) res.setHeader(h.key, h.value);
     fs.createReadStream(f).pipe(res);
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -55,6 +57,7 @@ async function startAll() {
     else if (d.method === "Runtime.exceptionThrown") pageErrors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
   };
   await send("Runtime.enable"); await send("Page.enable");
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: "window.__csp=[];addEventListener('securitypolicyviolation',e=>window.__csp.push(e.violatedDirective+' '+e.blockedURI))" });
 }
 function send(method, params = {}) {
   return new Promise((resolve) => { const id = nextId++; pending.set(id, resolve); ws.send(JSON.stringify({ id, method, params })); });
@@ -291,6 +294,12 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     const r = await ev("[...document.querySelectorAll('input[type=text],input[type=password]')].map(e=>({id:e.id,fs:parseFloat(getComputedStyle(e).fontSize),h:e.getBoundingClientRect().height}))");
     assert.ok(r.length >= 2);
     for (const x of r) { assert.ok(x.fs >= 16, `${x.id}: fonte ${x.fs}px`); assert.ok(x.h >= 44, `${x.id}: altura ${x.h}px`); }
+  });
+
+  await t.test("o CSP do vercel.json não bloqueia nada na página", async () => {
+    assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).headers[0].headers.some((h) => h.key === "Content-Security-Policy"));
+    for (const h of ["hoje", "cronograma", "simulado", "erros", "resumos", "tecnica", "ajustes"]) { await ev(`location.hash="${h}"`); await sleep(150); }
+    assert.deepStrictEqual(await ev("window.__csp"), []);
   });
 
   await t.test("sem erros de JavaScript em todo o percurso", async () => {
