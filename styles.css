@@ -250,3 +250,31 @@ main{padding-bottom:110px}
 @media(prefers-reduced-motion:no-preference){@keyframes pulse{50%{transform:scale(.86)}}@keyframes ding{to{transform:translateY(-5px) rotate(-3deg)}}}
 @media(max-width:600px){.stat:has(> div:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.stat:has(> div:nth-child(4)) div:nth-child(3){padding-left:0;border-left:0}.stat:has(> div:nth-child(4)) div:nth-child(n+3){border-top:2px dotted var(--line)}
  .pbear{width:80px}.seg{grid-template-columns:1fr}.ev{grid-template-columns:90px 1fr}.pomo-ph{display:none}}
+/* cenas do pomodoro (pomo-cena.js) */
+.pp-stage{margin:12px 0 0;border-radius:18px;background:light-dark(#EAF3F8,#16265F);border:2px solid var(--line);padding:4px 0 0;overflow:hidden}
+.cena-svg{display:block;width:100%;height:auto;max-height:150px}
+.cena-svg .cd-cera,.cena-svg .ic-cubo,.cena-svg .cd-poca,.cena-svg .ic-poca,.cena-svg .cd-fogo{transform-box:fill-box}
+.cena-svg .cd-cera{transform-origin:50% 100%;transform:scaleY(max(.015,calc(1 - var(--p,0))))}
+.cena-svg .cd-fogo{transform:translateY(calc(var(--p,0) * 56px))}
+.cena-svg .cd-poca{transform-origin:50% 50%;transform:scale(calc(.35 + var(--p,0) * .65),calc(.5 + var(--p,0) * .5))}
+.cena-svg .ic-cubo{transform-origin:50% 100%;transform:scale(max(.02,calc(1 - var(--p,0))))}
+.cena-svg .ic-poca{transform-origin:50% 50%;transform:scale(calc(.4 + var(--p,0) * .6),calc(.5 + var(--p,0) * .5))}
+.pp-stage.fim .cd-fogo,.pp-stage.fim .cd-cera,.pp-stage.fim .ic-cubo{opacity:0}.pp-stage.fim .ic-gota,.pp-stage.fim .cd-cera .face,.pp-stage.fim .ic-cubo .face{display:none}
+.ic-gota{opacity:0}
+.pomo[data-ph=foco] .cb-rest,.pomo:not([data-ph=foco]) .cb-study{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .cena-svg .cd-cera,.cena-svg .cd-fogo,.cena-svg .cd-poca,.cena-svg .ic-cubo,.cena-svg .ic-poca{transition:transform 1s linear,opacity .6s}
+ .pomo.run .cb-head{animation:cb-bob 2.4s ease-in-out infinite}
+ .cb-head,.cb-pen,.cd-chama,.cb-eyes{transform-box:fill-box}
+ .cb-pen{transform-origin:0 100%}.cb-head{transform-origin:50% 100%}.cd-chama{transform-origin:50% 100%}.cb-eyes{transform-origin:50% 50%}
+ .pomo.run .cb-pen{animation:cb-write .55s ease-in-out infinite alternate}
+ .pomo.run .cb-eyes{animation:cb-blink 4s infinite}
+ .pomo.run .cb-steam{animation:cb-steam 2.2s ease-in-out infinite}
+ .pomo.run .cd-chama{animation:cd-flame .5s ease-in-out infinite alternate}
+ .pomo.run .ic-gota{animation:ic-drop 2.4s ease-in infinite}.pomo.run .ic-gota.g2{animation-delay:1.1s}
+ @keyframes cb-bob{50%{transform:translateY(2px) rotate(-1.5deg)}}
+ @keyframes cb-write{from{transform:rotate(-7deg)}to{transform:rotate(5deg) translateX(-2px)}}
+ @keyframes cb-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+ @keyframes cb-steam{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+ @keyframes cd-flame{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.93,1.07) rotate(2deg)}}
+ @keyframes ic-drop{0%{opacity:0;transform:translateY(-6px)}20%{opacity:1}80%{opacity:1;transform:translateY(6px)}100%{opacity:0;transform:translateY(8px)}}}

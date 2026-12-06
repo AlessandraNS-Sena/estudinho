@@ -30,7 +30,7 @@ The exam is multiple choice across five areas (Math, UX, Computing, Business and
 | FR-05 | Encourage active recall | Optional "cover the options" mode: answer in your head before the options appear |
 | FR-06 | Review mistakes | **Meus erros** shows the trap profile, accuracy per topic and a "redo mistakes" set |
 | FR-07 | Interactive summaries per topic | **Resumos**: key idea, flip cards, formulas, "don't confuse X with Y", quick self-test and a status (confused / almost / mastered) that feeds the question picker |
-| FR-08 | Pomodoro timer | Configurable focus and break lengths, optional chime, sessions counted per day |
+| FR-08 | Pomodoro timer | Configurable focus and break lengths, optional chime, sessions counted per day, and an optional animation in the panel (a bear studying, a melting candle or a melting ice cube that is fully melted when the time ends, or none) chosen under Ajustes |
 | FR-09 | Sync progress across devices | Answers, summary status and pomodoros are stored in a cloud database once the device is connected with a sync code |
 | FR-10 | Reuse for other modules | All exam content lives in one data file per module (`modulos/m8.js`); the app itself is generic. A module can also be imported as JSON under Ajustes → Módulo (validated, stored in that browser only); see [docs/COMO-CRIAR-MODULO.md](docs/COMO-CRIAR-MODULO.md) |
 
@@ -61,7 +61,7 @@ Browser (index.html, app.js)                       Vercel
 └───────────────────────────┘      └──────────────────────────┘      └──────────────┘
 ```
 
-- **Front end:** `index.html` (markup), `styles.css` and `app.js`, with no framework and no build. There are no inline scripts, so the Content-Security-Policy in `vercel.json` allows scripts only from this site and Google sign-in (inline styles are still allowed). The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
+- **Front end:** `index.html` (markup), `styles.css`, `app.js` and `pomo-cena.js` (the pomodoro scenes), with no framework and no build. There are no inline scripts, so the Content-Security-Policy in `vercel.json` allows scripts only from this site and Google sign-in (inline styles are still allowed). The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
 - **Sync layer:** the app talks to storage through a tiny interface (`collection(name).get()` and `collection(name).doc(id).set(data)`). The same code runs against a different backend when the page is opened inside Claude, which is where the first version lived.
 - **API:** `api/progress.js` keeps one Redis hash per collection (`sm:respostas`, `sm:resumos`, `sm:pomodoros`).
 - **Merge rule:** on load, the device merges cloud and local data. Answers are a union by id, summary status keeps the newest timestamp, and pomodoro counts keep the higher number for each day. Then the device uploads whatever the cloud is missing or has older (a newer local summary status or a higher pomodoro count is sent too). The app shows when answers are not yet confirmed in the cloud or the device is offline.

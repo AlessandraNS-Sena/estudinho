@@ -296,6 +296,44 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
     for (const x of r) { assert.ok(x.fs >= 16, `${x.id}: fonte ${x.fs}px`); assert.ok(x.h >= 44, `${x.id}: altura ${x.h}px`); }
   });
 
+  await t.test("pomodoro: ursinho por padrão; vela e gelo derretem com o tempo; 'nada' tira o desenho", async () => {
+    await open("ajustes");
+    await waitFor("!!document.querySelector('[data-act=pomoanim]')", "opções de animação");
+    assert.strictEqual(await ev("document.querySelectorAll('[data-act=pomoanim]').length"), 4);
+    assert.strictEqual(await ev("document.querySelector('[data-act=pomoanim][aria-pressed=true]').dataset.v"), "ursinho");
+    await click("#pomoBtn");
+    await waitFor("!!document.getElementById('pomoStage')", "cena do pomodoro");
+    assert.strictEqual(await ev("document.getElementById('pomoStage').dataset.cena"), "ursinho");
+    await click("[data-pact=close]");
+    for (const k of ["vela", "gelo"]) {
+      await open("ajustes", { clear: false });
+      await waitFor("!!document.querySelector('[data-act=pomoanim]')", "opções de animação");
+      await click(`[data-act=pomoanim][data-v=${k}]`);
+      assert.strictEqual(await ev("JSON.parse(localStorage.getItem('pomo-cfg')).anim"), k);
+      await click("#pomoBtn");
+      await waitFor(`document.getElementById('pomoStage')?.dataset.cena==='${k}'`, `cena ${k}`);
+      for (const [left, want] of [[1, 0], [0.5, 0.5], [0, 1]]) {
+        // estado do relógio parado com `left` do tempo restante (25 min de foco), carregado pela página
+        await ev(`localStorage.setItem('pomo',JSON.stringify({ph:'foco',run:false,end:0,left:${Math.round(25 * 6e4 * left)},done:0}));1`);
+        await open("hoje", { clear: false });
+        await click("#pomoBtn");
+        await waitFor(`document.getElementById('pomoStage')?.dataset.cena==='${k}'`, `cena ${k}`);
+        const p = await ev("+document.getElementById('pomoStage').style.getPropertyValue('--p')");
+        assert.ok(Math.abs(p - want) < 0.01, `${k}: --p ${p}, esperado ${want}`);
+      }
+      assert.strictEqual(await ev("document.getElementById('pomoStage').classList.contains('fim')"), true, "no fim, derreteu por completo");
+      await click("[data-pact=close]");
+    }
+    await open("ajustes", { clear: false });
+    await waitFor("!!document.querySelector('[data-act=pomoanim]')", "opções de animação");
+    await click("[data-act=pomoanim][data-v=nada]");
+    await click("#pomoBtn");
+    await waitFor("!document.getElementById('pomoPanel').hidden", "painel");
+    assert.strictEqual(await ev("!!document.getElementById('pomoStage')"), false);
+    await click("[data-pact=close]");
+    await ev("localStorage.removeItem('pomo');localStorage.removeItem('pomo-cfg');1");
+  });
+
   await t.test("o CSP do vercel.json não bloqueia nada na página", async () => {
     assert.ok(JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).headers[0].headers.some((h) => h.key === "Content-Security-Policy"));
     for (const h of ["hoje", "cronograma", "simulado", "erros", "resumos", "tecnica", "ajustes"]) { await ev(`location.hash="${h}"`); await sleep(150); }

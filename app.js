@@ -366,6 +366,7 @@ function vAjustes(){const t=lsGet("tema","auto");const c=pomoCfg();
  <div class="set"><h3>Pomodoro</h3><div class="nums">
  ${[["foco","Foco",5,90],["pausa","Pausa curta",1,30],["longa","Pausa longa",5,60],["ciclo","Pausa longa a cada",2,8]].map(([k,n,mi,ma])=>`<label><span>${n}</span><span class="numw"><input type="number" min="${mi}" max="${ma}" data-pc="${k}" value="${c[k]}"><em>${k==="ciclo"?"focos":"min"}</em></span></label>`).join("")}</div>
  <label class="row" style="margin-top:10px"><input type="checkbox" id="pomoSom" ${c.som?"checked":""} style="width:22px;height:22px"> Tocar um sino quando o tempo acabar</label></div>
+ <div class="set"><h3>Animação do pomodoro</h3><div class="seg" role="group" aria-label="Animação do pomodoro">${Object.entries(PomoCena.KINDS).map(([k,n])=>`<button data-act="pomoanim" data-v="${k}" aria-pressed="${PomoCena.kind(c.anim)===k}"><b>${n}</b><span>${PomoCena.DESC[k]}</span></button>`).join("")}</div></div>
  <div class="set"><h3>Simulado completo</h3>${M.duracaoCompleto!=null?`<p class="note">Este módulo define o limite: ${+M.duracaoCompleto>0?M.duracaoCompleto+" minutos":"sem limite"}.</p>`:`<div class="nums"><label><span>Limite de tempo</span><span class="numw"><input type="number" min="0" max="240" id="fullMin" value="${lsGet("full-min",90)}"><em>min</em></span></label></div><p class="note">0 = sem limite. Ao acabar o tempo, o simulado é encerrado e só valem as questões já respondidas. Ajuste para a duração real da sua prova.</p>`}</div>
  <div class="set"><h3>Agenda</h3>${calBar()}<p class="note">A página lê os eventos da semana da prova para mostrar o que já está marcado, avisar quando algo choca com um bloco de estudo e criar o evento quando você toca em "Pôr na agenda". Ela nunca apaga nem altera eventos.</p>${IN_CLAUDE?"":`<p class="note" style="margin-top:12px">Fora do Claude, a agenda usa o login do Google direto no seu navegador. O acesso dura cerca de 1 hora, fica só na memória da página e nunca passa pelo servidor do site. Pede-se só leitura; a permissão para criar eventos só aparece quando você toca em "Pôr na agenda".</p>
  <div class="row" style="flex-wrap:wrap;gap:8px;align-items:flex-end"><label style="flex:1;min-width:220px"><span class="note" style="display:block">ID de cliente do Google (público, não é senha)</span><input type="text" id="gcalId" value="${esc(GCAL.id())}" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false" style="width:100%"></label>
@@ -409,7 +410,7 @@ const MOD_TEMPLATE=JSON.stringify({id:"m9",nome:"Módulo 9",titulo:"Módulo 9: p
 
 /* ---------- pomodoro ---------- */
 const PH={foco:"Foco",pausa:"Pausa",longa:"Pausa longa"};
-function pomoCfg(){return Object.assign({foco:25,pausa:5,longa:15,ciclo:4,som:true},lsGet("pomo-cfg",{}))}
+function pomoCfg(){return Object.assign({foco:25,pausa:5,longa:15,ciclo:4,som:true,anim:"ursinho"},lsGet("pomo-cfg",{}))}
 function pomoLog(){return lsGet(K("pomolog"),{})}
 let P=lsGet("pomo",null);
 if(!P||!PH[P.ph])P={ph:"foco",run:false,end:0,left:pomoCfg().foco*6e4,done:0};
@@ -431,13 +432,14 @@ function paintPomo(){const l=pLeft();const mm=Math.floor(l/6e4),ss=Math.floor(l%
  const c=pomoCfg();const tot=c[P.ph]*6e4;
  $("#pomoT").textContent=txt;$("#pomoPh").textContent=PH[P.ph];$("#pomo").dataset.ph=P.ph;$("#pomo").classList.toggle("run",P.run);
  const big=$("#pomoBig");if(big){big.textContent=txt;$("#pomoBar").style.width=(100-pct(l,tot))+"%";
+  const st=$("#pomoStage");if(st)PomoCena.paint(st,tot?1-l/tot:0);
   $("#pomoGo").textContent=P.run?"Pausar":(l<tot?"Continuar":"Começar");
   document.querySelectorAll("[data-pph]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pph===P.ph));
   const L=pomoLog()[todayStr()]||{n:0,min:0};$("#pomoDots").innerHTML=Array.from({length:c.ciclo},(_,i)=>`<i class="${i<(P.done%c.ciclo)?"on":""}"></i>`).join("")+`<span class="note">Hoje: ${L.n} ${L.n===1?"pomodoro":"pomodoros"} · ${L.min} min de foco</span>`}
  document.title=P.run?`${txt} · ${PH[P.ph]} — ${BASE_TITLE}`:BASE_TITLE}
 function buildPomo(){$("#pomoPanel").innerHTML=`<div class="pp-head">${bear("var(--c-pink)","relogio","mini")}<div><h3>Pomodoro</h3><p class="note">${pomoCfg().foco} min de foco, ${pomoCfg().pausa} de pausa.</p></div><button class="pp-x" data-pact="close" aria-label="Fechar pomodoro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
  <div class="seg sm" role="group" aria-label="Fase">${Object.entries(PH).map(([k,v])=>`<button data-pph="${k}" aria-pressed="${P.ph===k}">${v}</button>`).join("")}</div>
- <div class="pp-big" id="pomoBig" aria-hidden="true"></div><div class="pp-bar"><i id="pomoBar"></i></div>
+ ${PomoCena.html(pomoCfg().anim)}<div class="pp-big" id="pomoBig" aria-hidden="true"></div><div class="pp-bar"><i id="pomoBar"></i></div>
  <div class="row" style="justify-content:center"><button class="btn" id="pomoGo" data-pact="go"></button><button class="btn alt" data-pact="reset">Zerar</button><button class="btn alt" data-pact="skip">Pular</button></div>
  <div class="pp-dots" id="pomoDots"></div><p class="note" id="pomoMsg" style="text-align:center;margin:6px 0 0"></p>`;paintPomo()}
 $("#pomoBtn").addEventListener("click",()=>{const p=$("#pomoPanel");const open=p.hidden;p.hidden=!open;$("#pomoBtn").setAttribute("aria-expanded",open);if(open){buildPomo();$("#pomoGo").focus()}});
@@ -475,6 +477,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b
  else if(a==="rst"){setRS(b.dataset.t,b.dataset.v);render()}
  else if(a==="rfilt"){resFilt=b.dataset.e;render()}
  else if(a==="goresumo"){resOpen=b.dataset.t;resFilt="all";resQ="";S=null;location.hash="resumos";setTimeout(()=>{const el=$("#rt-"+resOpen);el&&el.scrollIntoView({block:"start"})},30)}
+ else if(a==="pomoanim"){const c=pomoCfg();c.anim=PomoCena.kind(b.dataset.v);lsSet("pomo-cfg",c);render();if(!$("#pomoPanel").hidden)buildPomo()}
  else if(a==="theme"){setTheme(b.dataset.v);render()}
  else if(a==="syncon"){const v=($("#syncCode").value||"").trim();const m=$("#syncMsg");if(!v){m.textContent="Digite o código.";return}b.disabled=true;m.textContent="Conferindo…";syncPing(v).then(r=>{b.disabled=false;
   if(r==="ok"){lsSet("sync-code",v);location.reload()}
