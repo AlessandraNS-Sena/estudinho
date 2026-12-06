@@ -62,41 +62,31 @@ svg .cl .f *{fill:var(--ld32)}
  .pomo.run .pomo-pill .dot{animation:pulse 2s ease-in-out infinite}
  .pomo.ding .pomo-pill{animation:ding .4s ease-in-out 5 alternate}}
 /* cenas do pomodoro (pomo-cena.js): Estudinho, Cubinho e Lumi. Estados: foco (data-ph=foco), pausa (curta/longa) e concluído (.fim) */
-.cena-svg{display:block;width:100%;height:auto;max-height:150px}
-.cena-svg .cd-cera,.cena-svg .ic-cubo,.cena-svg .cd-poca,.cena-svg .ic-poca,.cena-svg .cd-fogo{transform-box:fill-box}
-.cena-svg .cd-cera{transform-origin:50% 100%;transform:scaleY(max(.015,calc(1 - var(--p,0))))}
-.cena-svg .cd-fogo{transform:translateY(calc(var(--p,0) * 56px))}
-.cena-svg .cd-poca{transform-origin:50% 50%;transform:scale(calc(.35 + var(--p,0) * .65),calc(.5 + var(--p,0) * .5))}
-.cena-svg .ic-cubo{transform-origin:50% 100%;transform:scale(calc(1 - var(--p,0) * .3),max(.02,calc(1 - var(--p,0))))}
-.cena-svg .ic-poca{transform-origin:50% 50%;transform:scale(calc(.4 + var(--p,0) * .6),calc(.5 + var(--p,0) * .5))}
-.ic-pf,.lm-brilho,.cb-win{display:none}.ic-gota{opacity:0}
-.pp-stage.fim .cd-fogo,.pp-stage.fim .cd-cera,.pp-stage.fim .ic-cubo,.is-fim .cd-fogo,.is-fim .cd-cera,.is-fim .ic-cubo{opacity:0}
-.pp-stage.fim .ic-gota,.is-fim .ic-gota{display:none}
-.pp-stage.fim .ic-pf,.pp-stage.fim .lm-brilho,.pp-stage.fim .cb-win,.is-fim .ic-pf,.is-fim .lm-brilho{display:block}
+.cena-sp{display:grid;justify-items:center;align-items:end;margin:0 auto;width:fit-content}
+.cena-sp img{grid-area:1/1;display:block;width:auto;height:128px;max-width:100%;opacity:0;transform-origin:50% 100%;user-select:none;pointer-events:none}
+.cena-sp.lumi img{height:150px}
+/* a etapa (data-est) vem do pomo-cena.js; só a pose da etapa aparece, a troca é uma transição suave de opacidade */
+.pp-stage[data-est="0"] .s0,.pp-stage[data-est="1"] .s1,.pp-stage[data-est="2"] .s2,.pp-stage[data-est="3"] .s3,.pp-stage[data-est="4"] .s4{opacity:1}
+/* pausa do Cubinho: nas etapas iniciais ele tira uma sonequinha (a pose derretendo já tem os olhinhos fechados) */
+.pomo:not([data-ph=foco]) .pp-stage[data-cena=gelo][data-est="0"] .s0,.pomo:not([data-ph=foco]) .pp-stage[data-cena=gelo][data-est="1"] .s1{opacity:0}
+.pomo:not([data-ph=foco]) .pp-stage[data-cena=gelo][data-est="0"] .s2,.pomo:not([data-ph=foco]) .pp-stage[data-cena=gelo][data-est="1"] .s2{opacity:1}
+/* pausa da Lumi: mesma arte, mais calma e mais suave */
+.pomo:not([data-ph=foco]) .cena-sp.lumi img{filter:saturate(.85) brightness(.97)}
+.pp-stage.fim .cena-sp.lumi img{filter:drop-shadow(0 0 10px #F7ACC6)}
+.cb-win{display:none}
+.pp-stage.fim .cb-win{display:block}
 .pp-stage.fim .cb-rest,.pp-stage.fim .cb-study{display:none}
 .pomo[data-ph=foco] .cb-rest,.pomo:not([data-ph=foco]) .cb-study,.pomo[data-ph=foco] .f-pausa,.pomo:not([data-ph=foco]) .f-foco{display:none}
-.pomo:not([data-ph=foco]) .cd-chama{transform:scale(.62)}
-.cd-chama,.cb-head,.cb-pen,.cb-eyes{transform-box:fill-box}.cd-chama{transform-origin:50% 100%}
 @media(prefers-reduced-motion:no-preference){
- .cena-svg .cd-cera,.cena-svg .cd-fogo,.cena-svg .cd-poca,.cena-svg .ic-cubo,.cena-svg .ic-poca{transition:transform 1s linear,opacity .6s}
- .pomo.run .cb-head{animation:cb-bob 2.4s ease-in-out infinite}
- .cb-pen{transform-origin:0 100%}.cb-head{transform-origin:50% 100%}.cb-eyes{transform-origin:50% 50%}
- .pomo.run .cb-pen{animation:cb-write .55s ease-in-out infinite alternate}
- .pomo.run .cb-eyes{animation:cb-blink 4s infinite}
- .pomo.run .cb-steam{animation:cb-steam 2.2s ease-in-out infinite}
- .pomo.run .cd-chama{animation:cd-flame .5s ease-in-out infinite alternate}
- .pomo.run:not([data-ph=foco]) .cd-chama{animation:cd-calma 2.4s ease-in-out infinite alternate}
- .pp-stage.fim .lm-brilho{animation:lm-brilho 1.6s ease-in-out infinite alternate}
- @keyframes cb-jump{40%{transform:translateY(-9px)}}
- @keyframes cd-calma{from{transform:scale(.62)}to{transform:scale(.58,.67)}}
- @keyframes lm-brilho{from{opacity:.6}to{opacity:1}}
- .pomo.run .ic-gota{animation:ic-drop 2.4s ease-in infinite}.pomo.run .ic-gota.g2{animation-delay:1.1s}
- @keyframes cb-bob{50%{transform:translateY(2px) rotate(-1.5deg)}}
- @keyframes cb-write{from{transform:rotate(-7deg)}to{transform:rotate(5deg) translateX(-2px)}}
- @keyframes cb-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
- @keyframes cb-steam{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
- @keyframes cd-flame{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.93,1.07) rotate(2deg)}}
- @keyframes ic-drop{0%{opacity:0;transform:translateY(-6px)}20%{opacity:1}80%{opacity:1;transform:translateY(6px)}100%{opacity:0;transform:translateY(8px)}}}
+ .cena-sp img{transition:opacity .25s ease-out}
+ @keyframes sonequinha{50%{transform:scale(1.03,.97)}}
+ @keyframes vela-viva{from{transform:scale(1) rotate(-.6deg)}to{transform:scale(.99,1.015) rotate(.6deg)}}
+ .pomo.run .cena-sp.cubinho img{animation:respira 4s ease-in-out infinite}
+ .pomo.run:not([data-ph=foco]) .cena-sp.cubinho img{animation:sonequinha 4s ease-in-out infinite}
+ .pomo.run .cena-sp.lumi img{animation:vela-viva .9s ease-in-out infinite alternate}
+ .pomo.run:not([data-ph=foco]) .cena-sp.lumi img{animation:respira 4s ease-in-out infinite}
+ .pp-stage.fim .cena-sp img{animation:pulo .6s ease-out 3}
+}
 
 /* logo: versão para fundo escuro */
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lc{display:none}:root:not([data-theme=light]) .brand .ld{display:block}}
@@ -106,8 +96,8 @@ svg .cl .f *{fill:var(--ld32)}
  @keyframes toast-in{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}.toast{animation:toast-in .22s ease-out}
  @keyframes carrega{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}.carrega i{animation:carrega 1.1s ease-in-out infinite}.carrega i:nth-child(2){animation-delay:.15s}.carrega i:nth-child(3){animation-delay:.3s}
  @keyframes conq-pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:none}}.conq.novo{animation:conq-pop .25s ease-out}
- @keyframes inicio{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}.pp-stage.inicio .cena-svg{animation:inicio .25s ease-out}
- @keyframes volta{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}.pp-stage.volta .cena-svg{animation:volta .25s ease-out}
+ @keyframes inicio{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}.pp-stage.inicio .cena-sp{animation:inicio .25s ease-out}
+ @keyframes volta{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}.pp-stage.volta .cena-sp{animation:volta .25s ease-out}
  @keyframes modal-in{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}.modal{animation:modal-in .2s ease-out}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

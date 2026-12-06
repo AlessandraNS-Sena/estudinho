@@ -96,3 +96,13 @@ test("movimento reduzido: animações e transições são desligadas com prefers
     assert.ok(css.lastIndexOf("prefers-reduced-motion:no-preference", i) > css.lastIndexOf("prefers-reduced-motion:reduce", i) || css.lastIndexOf("prefers-reduced-motion:no-preference", i) > 0, k + " fora do bloco no-preference");
   }
 });
+
+test("Cubinho e Lumi são as ilustrações oficiais (WebP do GIF aprovado), sem desenho em SVG, e cada etapa da cena aponta para um arquivo que existe", () => {
+  const M = require("../mascotes.js"), src = lerArq("pomo-cena.js");
+  for (const k of ["cubinho", "cubinhoInner", "lumi", "lumiInner"]) assert.strictEqual(M[k], undefined, "mascotes.js não pode desenhar " + k);
+  assert.ok(!/<svg|Mascotes\./.test(src), "pomo-cena.js não pode desenhar mascotes");
+  const nomes = [...src.matchAll(/"((?:cubinho|lumi)-[a-z-]+)"/g)].map(m => m[1]);
+  assert.ok(nomes.length >= 8, "etapas do Cubinho e da Lumi em pomo-cena.js");
+  for (const n of nomes) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", n + ".webp")), "falta assets/mascotes/" + n + ".webp");
+  for (const g of ["cubinho-lumi-1.gif", "cubinho-lumi-2.gif"]) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", "originais", g)), "o GIF original fica guardado: " + g);
+});

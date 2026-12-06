@@ -19,21 +19,22 @@ const derivadas = [
   ["Verde escuro", "#2F5D12", "bg-estudinho-lime-deep text-white", "Texto de acerto"]
 ];
 const sw = l => l.map(([n, h, c, u]) => `<div class="sw ${c}"><span>${n}</span><span class="font-normal">${h}</span><span class="font-normal">${u}</span></div>`).join("");
-const cena = (k, estado) => `<div class="pomo" data-ph="${estado === "pausa" ? "pausa" : "foco"}" style="position:static;display:block"><div class="pp-stage${estado === "fim" ? " fim" : ""}" style="--p:${estado === "meio" ? .5 : estado === "fim" ? 1 : estado === "pausa" ? .5 : .15};margin:0;border:0;background:none">${PomoCena.html(k).replace(/^<div[^>]*>|<\/div>$/g, "")}</div></div>`;
+const cena = (k, estado) => `<div class="pomo" data-ph="${estado === "pausa" ? "pausa" : "foco"}" data-p="${estado === "meio" || estado === "pausa" ? .5 : estado === "fim" ? 1 : .15}" style="position:static;display:block">${PomoCena.html(k)}</div>`;
 let h = "";
 h += `<section class="sec" aria-labelledby="t-cores"><h2 id="t-cores">Cores oficiais</h2><p>As seis cores-base nunca são trocadas. Os derivados existem só para contraste e estão documentados em tailwind.config.js.</p><div class="grade">${sw(cores)}</div><h3 class="mt-6 mb-2">Derivados documentados</h3><div class="grade">${sw(derivadas)}</div></section>`;
 h += `<section class="sec" aria-labelledby="t-tipo"><h2 id="t-tipo">Tipografia</h2><div class="demo"><p class="font-heading text-[40px] leading-none m-0">Fredoka: títulos e chamadas</p><p class="font-body m-0 mt-3">Nunito Sans: corpo, menus, formulários, botões e números. O temporizador usa números tabulares em peso 700.</p><p class="font-heading text-[56px] font-bold tabular-nums m-0 mt-2">25:00</p></div></section>`;
 h += `<section class="sec" aria-labelledby="t-est"><h2 id="t-est">Estudinho, o mascote oficial</h2><p>Estas são as ilustrações aprovadas, usadas exatamente como foram entregues (só recortadas e reduzidas). Nenhuma foi redesenhada. Pose nova só com arte nova.</p>
 <div class="grade" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">${E.POSES.filter(p => p !== "rosto").map(p => tile(E.img(p, { label: E.ROTULOS[p] }), p, "")).join("")}</div></section>`;
-h += `<section class="sec" aria-labelledby="t-pomo"><h2 id="t-pomo">A turma do Pomodoro</h2><p>Foco, pausa e concluído. O Estudinho é a arte oficial; o Cubinho e a Lumi são desenhos provisórios até chegarem as artes oficiais deles.</p><div class="grade">
+h += `<section class="sec" aria-labelledby="t-pomo"><h2 id="t-pomo">A turma do Pomodoro</h2><p>Foco, pausa e concluído. Os três são as artes oficiais, usadas como imagens. O movimento é só uma troca suave entre poses, mais um leve flutuar.</p><div class="grade">
 ${tile(cena("ursinho", "foco"), "Estudinho", "foco: escrevendo")}
 ${tile(cena("ursinho", "pausa").replace('data-ph="foco"', 'data-ph="pausa"'), "Estudinho", "pausa: relaxado na nuvem")}
 ${tile(cena("ursinho", "fim"), "Estudinho", "concluído: comemorando")}
-${tile(cena("gelo", "meio"), "Cubinho (provisório)", "foco: derretendo devagar")}
-${tile(cena("gelo", "fim"), "Cubinho (provisório)", "concluído: poça sorridente")}
-${tile(cena("vela", "meio"), "Lumi (provisória)", "foco: chama estável")}
-${tile(cena("vela", "pausa").replace('data-ph="foco"', 'data-ph="pausa"'), "Lumi (provisória)", "pausa: chama calma")}
-${tile(cena("vela", "fim"), "Lumi (provisória)", "concluído: brilho suave")}
+${tile(cena("gelo", "meio"), "Cubinho", "foco: derretendo devagar")}
+${tile(cena("gelo", "pausa").replace('data-ph="foco"', 'data-ph="pausa"'), "Cubinho", "pausa: sonequinha")}
+${tile(cena("gelo", "fim"), "Cubinho", "concluído: poça sorridente")}
+${tile(cena("vela", "meio"), "Lumi", "foco: vela acesa")}
+${tile(cena("vela", "pausa").replace('data-ph="foco"', 'data-ph="pausa"'), "Lumi", "pausa: calma")}
+${tile(cena("vela", "fim"), "Lumi", "concluído: brilho suave")}
 </div></section>`;
 h += `<section class="sec" aria-labelledby="t-logo"><h2 id="t-logo">Logotipo</h2><p>Principal, compacto e símbolo, para fundo claro e escuro. O favicon usa o rosto oficial (16, 32, 48, 180 e 512 px).</p>
 <div class="painel">${["logo/estudinho-logo.svg", "logo/estudinho-compacto.svg", "logo/estudinho-simbolo.svg"].map(f => `<img src="${f}" alt="Estudinho" height="110" style="height:110px">`).join("")}</div>
@@ -53,6 +54,7 @@ h += `<section class="sec" aria-labelledby="t-comp"><h2 id="t-comp">Componentes<
 <ul class="conqs" style="list-style:none;padding:0"><li class="conq on"><span class="ti">${I ? I.svg("concluir", { tam: 18 }) : ""}</span><span><b>Primeiro foco</b><small>Conquistada. Completou um pomodoro</small></span></li><li class="conq"><span class="ti">${I ? I.svg("conquistas", { tam: 18 }) : ""}</span><span><b>Ritmo bom</b><small>A caminho: 3 dias seguidos</small></span></li></ul>
 <div class="modal" role="dialog" aria-label="Exemplo de janela" style="position:static"><h3>Janela (modal)</h3><p>Texto curto e acolhedor. Nunca cobrança ou culpa.</p><p class="row m-0"><button class="btn" type="button">Continuar</button><button class="btn alt" type="button">Agora não</button></p></div></div></section>`;
 $("#conteudo").innerHTML = h;
+document.querySelectorAll("#conteudo .pomo[data-p]").forEach(o => { const st = o.querySelector(".pp-stage"); if (st) { PomoCena.paint(st, +o.dataset.p); st.style.cssText += ";margin:0;border:0;background:none"; } });
 document.querySelectorAll("#conteudo img").forEach(i => { i.loading = "eager"; }); /* é uma vitrine: carrega tudo de uma vez */
 const t = $("#tema");
 t.addEventListener("click", () => {
