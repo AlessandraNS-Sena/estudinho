@@ -35,17 +35,55 @@ O Estudinho é uma plataforma web de estudo para uma prova de múltipla escolha 
 
 ---
 
+## LISTA DE FIGURAS
+
+Figura 1 – Arquitetura geral do sistema  
+Figura 2 – Diagrama de classes do conteúdo do módulo  
+Figura 3 – Diagrama de classes do progresso e das sessões de estudo  
+Figura 4 – Diagrama de classes do armazenamento e da sincronização  
+Figura 5 – Diagrama de atividade de uma sessão de simulado  
+Figura 6 – Diagrama de atividade da abertura da página e da sincronização do progresso  
+Figura 7 – Diagrama de atividade do pomodoro  
+Figura 8 – Diagrama de entidade e relacionamento  
+
+## LISTA DE QUADROS
+
+Quadro 1 – Sintomas observados e suas consequências  
+Quadro 2 – Elementos presentes em todas as telas  
+Quadro 3 – Formatos de simulado  
+Quadro 4 – Ajustes disponíveis  
+Quadro 5 – Termos da prioridade de uma questão  
+Quadro 6 – Tipos de alternativa  
+Quadro 7 – Campos de armazenamento e sincronização  
+Quadro 8 – Coleções do Redis e entidades correspondentes  
+Quadro 9 – Elementos do site, princípios de estudo e referências principais  
+Quadro 10 – Pontos de acesso da API  
+Quadro 11 – Regras dos campos da API  
+Quadro 12 – Códigos de erro da API  
+Quadro 13 – Verificações de qualidade e resultados  
+Quadro 14 – Limitações e evolução possível  
+
+---
+
 ## 1. VISÃO GERAL
 
 **Estudinho** (antes, Simulados Módulo 8) é uma plataforma web de estudo para uma prova de múltipla escolha com cinco eixos de conteúdo: Matemática, User Experience, Computação, Negócios e Liderança. Nessa prova, as alternativas erradas são escritas para parecerem quase certas. O erro, portanto, quase nunca é aleatório: tem um padrão, e o padrão pode ser treinado.
 
 ### 1.1 Problema
 
-| Sintoma observado | Consequência |
-|---|---|
-| Reler o material dá a sensação de domínio, mas não evita o erro na prova | Tempo de estudo mal aproveitado |
-| Os erros se repetem em tipos parecidos: conceito vizinho, meia-verdade, generalização | Não ficava claro *por que* errou, só *que* errou |
-| O tempo até a prova é curto e dividido com aulas e compromissos | Sem plano, o estudo vira improviso |
+<p align="center"><b>Quadro 1 – Sintomas observados e suas consequências</b></p>
+
+<table align="center">
+<thead><tr><th>Sintoma observado</th><th>Consequência</th></tr></thead>
+<tbody>
+<tr><td>Reler o material dá a sensação de domínio, mas não evita o erro na prova</td><td>Tempo de estudo mal aproveitado</td></tr>
+<tr><td>Os erros se repetem em tipos parecidos: conceito vizinho, meia-verdade, generalização</td><td>Não ficava claro <i>por que</i> errou, só <i>que</i> errou</td></tr>
+<tr><td>O tempo até a prova é curto e dividido com aulas e compromissos</td><td>Sem plano, o estudo vira improviso</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 ### 1.2 Objetivos
 
@@ -70,13 +108,21 @@ O site é uma página única. A navegação é por abas (`#hoje`, `#cronograma`,
 
 ### 2.1 Elementos presentes em todas as telas
 
-| Elemento | O que faz | Por que existe |
-|---|---|---|
-| **Cabeçalho** com título, subtítulo da prova e ilustração de ursinhos e arco-íris | Mostra o módulo ativo e o contexto (data da prova) | Identidade visual calma e acolhedora; estudar sob pressão se beneficia de um ambiente que não aumenta a ansiedade |
-| **Barra de abas** | Leva a cada seção. A aba atual fica destacada e marcada com `aria-current="page"` | Navegação previsível; cada aba responde a uma pergunta ("o que faço hoje?", "o que erro?") |
-| **Botão de tema** (sol/lua) | Alterna entre claro e escuro | Conforto visual em horários diferentes; respeita a preferência do sistema quando está em "Automático" |
-| **Link "Pular para o conteúdo"** | Aparece ao receber foco do teclado e leva o foco para a área principal | Acessibilidade: quem navega pelo teclado não precisa percorrer as sete abas em toda página |
-| **Pomodoro** (botão fixo no canto, com o tempo restante) | Abre o painel do cronômetro de foco | Está sempre à mão, sem mudar de aba |
+<p align="center"><b>Quadro 2 – Elementos presentes em todas as telas</b></p>
+
+<table align="center">
+<thead><tr><th>Elemento</th><th>O que faz</th><th>Por que existe</th></tr></thead>
+<tbody>
+<tr><td><b>Cabeçalho</b> com título, subtítulo da prova e ilustração de ursinhos e arco-íris</td><td>Mostra o módulo ativo e o contexto (data da prova)</td><td>Identidade visual calma e acolhedora; estudar sob pressão se beneficia de um ambiente que não aumenta a ansiedade</td></tr>
+<tr><td><b>Barra de abas</b></td><td>Leva a cada seção. A aba atual fica destacada e marcada com <code>aria-current="page"</code></td><td>Navegação previsível; cada aba responde a uma pergunta ("o que faço hoje?", "o que erro?")</td></tr>
+<tr><td><b>Botão de tema</b> (sol/lua)</td><td>Alterna entre claro e escuro</td><td>Conforto visual em horários diferentes; respeita a preferência do sistema quando está em "Automático"</td></tr>
+<tr><td><b>Link "Pular para o conteúdo"</b></td><td>Aparece ao receber foco do teclado e leva o foco para a área principal</td><td>Acessibilidade: quem navega pelo teclado não precisa percorrer as sete abas em toda página</td></tr>
+<tr><td><b>Pomodoro</b> (botão fixo no canto, com o tempo restante)</td><td>Abre o painel do cronômetro de foco</td><td>Está sempre à mão, sem mudar de aba</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 ### 2.2 Aba **Hoje**
 
@@ -98,12 +144,20 @@ O site é uma página única. A navegação é por abas (`#hoje`, `#cronograma`,
 
 Quatro formatos de treino e uma tabela de treino por assunto:
 
-| Formato | Questões | Correção | Escolha das questões |
-|---|---|---|---|
-| **Mini do dia** | 8 a 10, dos assuntos do dia | Imediata | Por prioridade (seção 3.1) |
-| **Refazer erros** | até 15 | Imediata | Só as que estão pendentes de revisão (seção 3.2) |
-| **Simulado misto** | 30 | Imediata | Distribuídas por eixo, proporcionalmente ao peso |
-| **Simulado completo** | 45 | **Só no final**, como na prova; mostra o tempo decorrido | Mesma regra do misto |
+<p align="center"><b>Quadro 3 – Formatos de simulado</b></p>
+
+<table align="center">
+<thead><tr><th>Formato</th><th>Questões</th><th>Correção</th><th>Escolha das questões</th></tr></thead>
+<tbody>
+<tr><td><b>Mini do dia</b></td><td>8 a 10, dos assuntos do dia</td><td>Imediata</td><td>Por prioridade (seção 3.1)</td></tr>
+<tr><td><b>Refazer erros</b></td><td>até 15</td><td>Imediata</td><td>Só as que estão pendentes de revisão (seção 3.2)</td></tr>
+<tr><td><b>Simulado misto</b></td><td>30</td><td>Imediata</td><td>Distribuídas por eixo, proporcionalmente ao peso</td></tr>
+<tr><td><b>Simulado completo</b></td><td>45</td><td><b>Só no final</b>, como na prova; mostra o tempo decorrido</td><td>Mesma regra do misto</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 **Tela de uma questão:**
 
@@ -139,13 +193,21 @@ Guia curto de como fugir da "quase certa": um passo a passo de leitura da quest�
 
 ### 2.8 Aba **Ajustes**
 
-| Ajuste | Descrição |
-|---|---|
-| **Tema** | Automático, Claro ou Escuro |
-| **Pomodoro** | Foco (5 a 90 min), pausa curta (1 a 30), pausa longa (5 a 60), pausa longa a cada N focos (2 a 8) e som de sino |
-| **Agenda** | Estado da conexão com o Google Calendar (só no Claude) |
-| **Banco de dados** | Campo para o código de sincronização (só no site publicado) |
-| **Módulo** | Troca de módulo (cada um tem progresso separado), **Importar módulo (JSON)**, **Baixar modelo** e, para um módulo importado, **Remover este módulo**. Formato em [COMO-CRIAR-MODULO.md](COMO-CRIAR-MODULO.md) |
+<p align="center"><b>Quadro 4 – Ajustes disponíveis</b></p>
+
+<table align="center">
+<thead><tr><th>Ajuste</th><th>Descrição</th></tr></thead>
+<tbody>
+<tr><td><b>Tema</b></td><td>Automático, Claro ou Escuro</td></tr>
+<tr><td><b>Pomodoro</b></td><td>Foco (5 a 90 min), pausa curta (1 a 30), pausa longa (5 a 60), pausa longa a cada N focos (2 a 8) e som de sino</td></tr>
+<tr><td><b>Agenda</b></td><td>Estado da conexão com o Google Calendar (só no Claude)</td></tr>
+<tr><td><b>Banco de dados</b></td><td>Campo para o código de sincronização (só no site publicado)</td></tr>
+<tr><td><b>Módulo</b></td><td>Troca de módulo (cada um tem progresso separado), <b>Importar módulo (JSON)</b>, <b>Baixar modelo</b> e, para um módulo importado, <b>Remover este módulo</b>. Formato em <a href="COMO-CRIAR-MODULO.md">COMO-CRIAR-MODULO.md</a></td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 ### 2.9 **Pomodoro**
 
@@ -166,17 +228,25 @@ O mascote é a **ilustração oficial aprovada**, usada como imagem (`assets/mas
 
 Ao montar uma sessão, cada questão recebe uma pontuação e as de maior pontuação entram primeiro. A pontuação soma:
 
-| Termo | Valor |
-|---|---|
-| Peso do eixo da questão (`w`) | `+ w × 4` (eixos mais pesados e mais fracos aparecem mais) |
-| Nunca respondida | `+ 1,5` |
-| Última resposta foi errada | `+ 4` |
-| Última resposta foi certa **e hoje** | `− 3` (não repetir no mesmo dia) |
-| Cada erro anterior | `+ 0,8` |
-| Taxa de erro do assunto (com pelo menos 2 respostas) | `+ (1 − acertos/respostas) × 2,5` |
-| Resumo marcado "Ainda confuso" | `+ 1,5` |
-| Resumo marcado "Domino" | `− 0,8` |
-| Sorteio | `+ 0 a 1,2` (para o treino não ficar sempre na mesma ordem) |
+<p align="center"><b>Quadro 5 – Termos da prioridade de uma questão</b></p>
+
+<table align="center">
+<thead><tr><th>Termo</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Peso do eixo da questão (<code>w</code>)</td><td><code>+ w × 4</code> (eixos mais pesados e mais fracos aparecem mais)</td></tr>
+<tr><td>Nunca respondida</td><td><code>+ 1,5</code></td></tr>
+<tr><td>Última resposta foi errada</td><td><code>+ 4</code></td></tr>
+<tr><td>Última resposta foi certa <b>e hoje</b></td><td><code>− 3</code> (não repetir no mesmo dia)</td></tr>
+<tr><td>Cada erro anterior</td><td><code>+ 0,8</code></td></tr>
+<tr><td>Taxa de erro do assunto (com pelo menos 2 respostas)</td><td><code>+ (1 − acertos/respostas) × 2,5</code></td></tr>
+<tr><td>Resumo marcado "Ainda confuso"</td><td><code>+ 1,5</code></td></tr>
+<tr><td>Resumo marcado "Domino"</td><td><code>− 0,8</code></td></tr>
+<tr><td>Sorteio</td><td><code>+ 0 a 1,2</code> (para o treino não ficar sempre na mesma ordem)</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 ### 3.2 Revisão espaçada de erros
 
@@ -193,14 +263,22 @@ Para cada eixo, entram `round(N × peso do eixo)` questões (no mínimo 1), esco
 
 ### 3.4 Tipos de alternativa
 
-| Código | Nome | O que significa |
-|---|---|---|
-| `ok` | Correta | Única alternativa certa |
-| `viz` | Conceito vizinho | Definição certa, mas de **outro** termo parecido |
-| `par` | Meia-verdade | Verdadeira, porém incompleta ou fora do que foi pedido |
-| `inv` | Inversão | Troca ordem, direção ou causa e efeito |
-| `abs` | Generalização | Exagera com "sempre", "nunca", "todos" |
-| `ctx` | Fora de contexto | Seria certa em outra etapa, camada ou situação |
+<p align="center"><b>Quadro 6 – Tipos de alternativa</b></p>
+
+<table align="center">
+<thead><tr><th>Código</th><th>Nome</th><th>O que significa</th></tr></thead>
+<tbody>
+<tr><td><code>ok</code></td><td>Correta</td><td>Única alternativa certa</td></tr>
+<tr><td><code>viz</code></td><td>Conceito vizinho</td><td>Definição certa, mas de <b>outro</b> termo parecido</td></tr>
+<tr><td><code>par</code></td><td>Meia-verdade</td><td>Verdadeira, porém incompleta ou fora do que foi pedido</td></tr>
+<tr><td><code>inv</code></td><td>Inversão</td><td>Troca ordem, direção ou causa e efeito</td></tr>
+<tr><td><code>abs</code></td><td>Generalização</td><td>Exagera com "sempre", "nunca", "todos"</td></tr>
+<tr><td><code>ctx</code></td><td>Fora de contexto</td><td>Seria certa em outra etapa, camada ou situação</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 ### 3.5 Registro de uma resposta
 
@@ -210,7 +288,9 @@ Cada resposta confirmada guarda: questão, assunto, eixo, se acertou, tipo da al
 
 ## 4. ARQUITETURA
 
-**Figura 1 – Arquitetura geral do sistema**
+<p align="center"><b>Figura 1 – Arquitetura geral do sistema</b></p>
+
+<div align="center">
 
 ```mermaid
 flowchart LR
@@ -237,7 +317,9 @@ flowchart LR
     UI -.->|"leitura e criação de eventos"| GCAL
 ```
 
-Fonte: elaborado pela autora (2026).
+</div>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
 
 
 **Decisões principais**
@@ -274,7 +356,9 @@ O código é escrito com funções e objetos simples (sem a palavra-chave `class
 
 O que vem do arquivo `modulos/<id>.js`. É somente leitura para o aplicativo.
 
-**Figura 2 – Diagrama de classes do conteúdo do módulo**
+<p align="center"><b>Figura 2 – Diagrama de classes do conteúdo do módulo</b></p>
+
+<div align="center">
 
 ```mermaid
 classDiagram
@@ -357,14 +441,18 @@ classDiagram
     Bloco "*" ..> "*" Assunto : treina
 ```
 
-Fonte: elaborado pela autora (2026).
+</div>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
 
 
 ### 5.2 Progresso da aluna e sessões de estudo
 
 O que o aplicativo cria enquanto a pessoa estuda: respostas, status dos resumos, pomodoros e a sessão em andamento.
 
-**Figura 3 – Diagrama de classes do progresso e das sessões de estudo**
+<p align="center"><b>Figura 3 – Diagrama de classes do progresso e das sessões de estudo</b></p>
+
+<div align="center">
 
 ```mermaid
 classDiagram
@@ -469,14 +557,18 @@ classDiagram
     PomodoroEstado ..> PomodoroDia : soma ao terminar um foco
 ```
 
-Fonte: elaborado pela autora (2026).
+</div>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
 
 
 ### 5.3 Armazenamento e sincronização
 
 Como o progresso chega ao banco. A interface é a mesma para os dois bancos.
 
-**Figura 4 – Diagrama de classes do armazenamento e da sincronização**
+<p align="center"><b>Figura 4 – Diagrama de classes do armazenamento e da sincronização</b></p>
+
+<div align="center">
 
 ```mermaid
 classDiagram
@@ -533,23 +625,33 @@ classDiagram
     Aplicacao ..> BancoDeProgresso : grava quando conectado
 ```
 
-Fonte: elaborado pela autora (2026).
+</div>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
 
 
 **Nomes abreviados dos campos** (como estão no código):
 
-| Campo | Significado | Campo | Significado |
-|---|---|---|---|
-| `n` | nome do eixo | `w` | peso do eixo na prova |
-| `d` | data (`AAAA-MM-DD`) | `l`, `dd` | dia da semana, dia/mês |
-| `t` | id do assunto | `q` | id da questão (em `Resposta`) ou enunciado (em `Questao`) |
-| `ax` | id do eixo | `ok` | acertou? |
-| `trap` | tipo da alternativa escolhida | `conf` | confiança |
-| `elimOk` | eliminou a certa por engano? | `ch` | índice da alternativa escolhida |
-| `mode` | modo da sessão | `ts` | hora em milissegundos |
-| `st` | status do resumo | `fb` | correção imediata (`now`) ou no fim (`end`) |
-| `ph` | fase do pomodoro | `run`, `end`, `left`, `done` | rodando, fim previsto, tempo restante, focos feitos |
-| `n`, `min` (em `PomodoroDia`) | pomodoros e minutos do dia | | |
+<p align="center"><b>Quadro 7 – Campos de armazenamento e sincronização</b></p>
+
+<table align="center">
+<thead><tr><th>Campo</th><th>Significado</th><th>Campo</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><code>n</code></td><td>nome do eixo</td><td><code>w</code></td><td>peso do eixo na prova</td></tr>
+<tr><td><code>d</code></td><td>data (<code>AAAA-MM-DD</code>)</td><td><code>l</code>, <code>dd</code></td><td>dia da semana, dia/mês</td></tr>
+<tr><td><code>t</code></td><td>id do assunto</td><td><code>q</code></td><td>id da questão (em <code>Resposta</code>) ou enunciado (em <code>Questao</code>)</td></tr>
+<tr><td><code>ax</code></td><td>id do eixo</td><td><code>ok</code></td><td>acertou?</td></tr>
+<tr><td><code>trap</code></td><td>tipo da alternativa escolhida</td><td><code>conf</code></td><td>confiança</td></tr>
+<tr><td><code>elimOk</code></td><td>eliminou a certa por engano?</td><td><code>ch</code></td><td>índice da alternativa escolhida</td></tr>
+<tr><td><code>mode</code></td><td>modo da sessão</td><td><code>ts</code></td><td>hora em milissegundos</td></tr>
+<tr><td><code>st</code></td><td>status do resumo</td><td><code>fb</code></td><td>correção imediata (<code>now</code>) ou no fim (<code>end</code>)</td></tr>
+<tr><td><code>ph</code></td><td>fase do pomodoro</td><td><code>run</code>, <code>end</code>, <code>left</code>, <code>done</code></td><td>rodando, fim previsto, tempo restante, focos feitos</td></tr>
+<tr><td><code>n</code>, <code>min</code> (em <code>PomodoroDia</code>)</td><td>pomodoros e minutos do dia</td><td></td><td></td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 **Como ler**
 
@@ -566,7 +668,9 @@ Fonte: elaborado pela autora (2026).
 
 Cobre desde a escolha do formato até o resultado e a revisão. O trecho em que a pessoa "pensa antes de ver as alternativas" só existe quando o modo **cobrir as alternativas** está ligado (o padrão).
 
-**Figura 5 – Diagrama de atividade de uma sessão de simulado**
+<p align="center"><b>Figura 5 – Diagrama de atividade de uma sessão de simulado</b></p>
+
+<div align="center">
 
 ```mermaid
 flowchart TD
@@ -600,14 +704,18 @@ flowchart TD
     U -- não --> V(((" Fim ")))
 ```
 
-Fonte: elaborado pela autora (2026).
+</div>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
 
 
 ### 6.2 Abertura da página e sincronização do progresso
 
 Mostra como o navegador e o banco chegam ao mesmo estado.
 
-**Figura 6 – Diagrama de atividade da abertura da página e da sincronização do progresso**
+<p align="center"><b>Figura 6 – Diagrama de atividade da abertura da página e da sincronização do progresso</b></p>
+
+<div align="center">
 
 ```mermaid
 flowchart TD
@@ -632,12 +740,16 @@ flowchart TD
     K --> W
 ```
 
-Fonte: elaborado pela autora (2026).
+</div>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
 
 
 ### 6.3 Pomodoro
 
-**Figura 7 – Diagrama de atividade do pomodoro**
+<p align="center"><b>Figura 7 – Diagrama de atividade do pomodoro</b></p>
+
+<div align="center">
 
 ```mermaid
 flowchart TD
@@ -663,7 +775,9 @@ flowchart TD
     N --> B
 ```
 
-Fonte: elaborado pela autora (2026).
+</div>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
 
 
 ---
@@ -675,7 +789,9 @@ O modelo tem duas partes:
 - **Conteúdo do módulo** (`MODULO`, `EIXO`, `ASSUNTO`, `DIA`, `BLOCO`, `QUESTAO`, `ALTERNATIVA`, `RESUMO_CONTEUDO`): vem do arquivo `modulos/<id>.js`, é lido pelo navegador e **não é gravado no banco**.
 - **Progresso da aluna:** `RESPOSTA`, `STATUS_RESUMO` e `POMODORO_DIA`, que são gravados no `localStorage` e no banco.
 
-**Figura 8 – Diagrama de entidade e relacionamento**
+<p align="center"><b>Figura 8 – Diagrama de entidade e relacionamento</b></p>
+
+<div align="center">
 
 ```mermaid
 erDiagram
@@ -764,19 +880,29 @@ erDiagram
     }
 ```
 
-Fonte: elaborado pela autora (2026).
+</div>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
 
 
 ### 7.1 Como o progresso é guardado no Redis
 
 Cada coleção é um **hash** do Redis. A chave é `sm:<coleção>`, o campo é o `id` do documento e o valor é o documento em JSON.
 
-| Coleção (chave no Redis) | Campo (id) | Valor | Entidade |
-|---|---|---|---|
-| `sm:respostas` | `<carimbo>-<id da questão>` | Resposta em JSON | `RESPOSTA` |
-| `sm:resumos` | id do assunto | `{t, st, ts}` | `STATUS_RESUMO` |
-| `sm:pomodoros` | data `AAAA-MM-DD` | `{d, n, min}` | `POMODORO_DIA` |
-| `sm:extras` | id da questão | Questão extra criada dentro do Claude | `QUESTAO` (opcional) |
+<p align="center"><b>Quadro 8 – Coleções do Redis e entidades correspondentes</b></p>
+
+<table align="center">
+<thead><tr><th>Coleção (chave no Redis)</th><th>Campo (id)</th><th>Valor</th><th>Entidade</th></tr></thead>
+<tbody>
+<tr><td><code>sm:respostas</code></td><td><code>&lt;carimbo&gt;-&lt;id da questão&gt;</code></td><td>Resposta em JSON</td><td><code>RESPOSTA</code></td></tr>
+<tr><td><code>sm:resumos</code></td><td>id do assunto</td><td><code>{t, st, ts}</code></td><td><code>STATUS_RESUMO</code></td></tr>
+<tr><td><code>sm:pomodoros</code></td><td>data <code>AAAA-MM-DD</code></td><td><code>{d, n, min}</code></td><td><code>POMODORO_DIA</code></td></tr>
+<tr><td><code>sm:extras</code></td><td>id da questão</td><td>Questão extra criada dentro do Claude</td><td><code>QUESTAO</code> (opcional)</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 **Módulos diferentes:** o Módulo 8 usa os nomes acima. Os demais módulos usam o prefixo do próprio id, por exemplo `sm:m9-respostas`. Assim, o progresso de cada módulo fica separado, sem coluna extra.
 
@@ -854,21 +980,29 @@ As escolhas de projeto do site seguem o que a pesquisa em psicologia cognitiva e
 
 Dunlosky et al. (2013) classificam releitura e grifar como técnicas de baixa utilidade. Por isso a aba **Resumos** foi desenhada para **recuperação**: o verso do cartão fica escondido, o teste rápido pede a resposta antes de mostrá-la, e a seção "Não confunda" ataca diretamente o erro de conceito vizinho.
 
-### 8.12 Quadro-resumo
+### 8.12 Resumo das metodologias
 
-| Elemento do site | Princípio | Referência principal |
-|---|---|---|
-| Simulados, cobrir alternativas, cartões, teste rápido | Prática de recuperação | Roediger e Karpicke (2006); Karpicke e Blunt (2011) |
-| Refazer erros, revisão em outro dia | Prática distribuída | Cepeda et al. (2006); Ebbinghaus (1885) |
-| Simulado misto e completo, mini intercalado | Intercalação | Rohrer e Taylor (2007); Kornell e Bjork (2008) |
-| Estudo "menos confortável" que reler | Dificuldades desejáveis | Bjork (1994) |
-| Explicação por alternativa | Feedback em testes de múltipla escolha | Butler e Roediger (2008) |
-| Confiança e prioridade de erros com certeza | Metacognição e hipercorreção | Butterfield e Metcalfe (2001) |
-| Tipos de armadilha | Análise de erros (decisão de projeto) | Sem estudo específico |
-| Cronograma e agenda | Intenções de implementação | Gollwitzer (1999) |
-| Pomodoro | Pausas breves (evidência indireta) | Ariga e Lleras (2011); Cirillo |
-| Hora de dormir em todas as noites do plano | Consolidação da memória | Diekelmann e Born (2010) |
-| Resumos para recuperar, não reler | Técnicas de baixa utilidade | Dunlosky et al. (2013) |
+<p align="center"><b>Quadro 9 – Elementos do site, princípios de estudo e referências principais</b></p>
+
+<table align="center">
+<thead><tr><th>Elemento do site</th><th>Princípio</th><th>Referência principal</th></tr></thead>
+<tbody>
+<tr><td>Simulados, cobrir alternativas, cartões, teste rápido</td><td>Prática de recuperação</td><td>Roediger e Karpicke (2006); Karpicke e Blunt (2011)</td></tr>
+<tr><td>Refazer erros, revisão em outro dia</td><td>Prática distribuída</td><td>Cepeda et al. (2006); Ebbinghaus (1885)</td></tr>
+<tr><td>Simulado misto e completo, mini intercalado</td><td>Intercalação</td><td>Rohrer e Taylor (2007); Kornell e Bjork (2008)</td></tr>
+<tr><td>Estudo "menos confortável" que reler</td><td>Dificuldades desejáveis</td><td>Bjork (1994)</td></tr>
+<tr><td>Explicação por alternativa</td><td>Feedback em testes de múltipla escolha</td><td>Butler e Roediger (2008)</td></tr>
+<tr><td>Confiança e prioridade de erros com certeza</td><td>Metacognição e hipercorreção</td><td>Butterfield e Metcalfe (2001)</td></tr>
+<tr><td>Tipos de armadilha</td><td>Análise de erros (decisão de projeto)</td><td>Sem estudo específico</td></tr>
+<tr><td>Cronograma e agenda</td><td>Intenções de implementação</td><td>Gollwitzer (1999)</td></tr>
+<tr><td>Pomodoro</td><td>Pausas breves (evidência indireta)</td><td>Ariga e Lleras (2011); Cirillo</td></tr>
+<tr><td>Hora de dormir em todas as noites do plano</td><td>Consolidação da memória</td><td>Diekelmann e Born (2010)</td></tr>
+<tr><td>Resumos para recuperar, não reler</td><td>Técnicas de baixa utilidade</td><td>Dunlosky et al. (2013)</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 > **Cautela:** a maior parte desses estudos usa estudantes universitários em laboratório ou em sala de aula, com materiais e prazos diferentes dos de uma prova real. Os efeitos são consistentes, mas o tamanho do benefício varia de pessoa para pessoa e de conteúdo para conteúdo. O site aplica os princípios; ele não garante nota.
 
@@ -882,31 +1016,55 @@ Endpoint único: `/api/progress` (função serverless Node.js na Vercel).
 
 **Limites do cadastro:** 5 cadastros por hora por IP (`429`), no máximo 2000 pessoas (`503`), nome com até 30 caracteres (sinais `<` e `>` são removidos), 4000 documentos por coleção e 16 KB por pedido. O banco guarda o nome escolhido, a data do cadastro e o progresso da pessoa; peça aos usuários para não usarem o nome completo se não quiserem.
 
-| Método e URL | Corpo | Resposta de sucesso |
-|---|---|---|
-| `POST /api/progress?register=1` | `{"nome":"Ana"}` | `200 {"ok":true,"code":"XXXX-XXXX-XXXX-XXXX","nome":"Ana"}` |
-| `GET /api/progress?ping=1` | n/d | `200 {"ok":true,"configured":true,"owner":false,"nome":"Ana"}` |
-| `GET /api/progress?col=<coleção>` | n/d | `200 {"docs":[{"id":"…","data":{…}}]}` |
-| `PUT /api/progress?col=<coleção>&id=<id>` | Objeto JSON de até 16 KB | `200 {"ok":true}` |
+<p align="center"><b>Quadro 10 – Pontos de acesso da API</b></p>
+
+<table align="center">
+<thead><tr><th>Método e URL</th><th>Corpo</th><th>Resposta de sucesso</th></tr></thead>
+<tbody>
+<tr><td><code>POST /api/progress?register=1</code></td><td><code>{"nome":"Ana"}</code></td><td><code>200 {"ok":true,"code":"XXXX-XXXX-XXXX-XXXX","nome":"Ana"}</code></td></tr>
+<tr><td><code>GET /api/progress?ping=1</code></td><td>n/d</td><td><code>200 {"ok":true,"configured":true,"owner":false,"nome":"Ana"}</code></td></tr>
+<tr><td><code>GET /api/progress?col=&lt;coleção&gt;</code></td><td>n/d</td><td><code>200 {"docs":[{"id":"…","data":{…}}]}</code></td></tr>
+<tr><td><code>PUT /api/progress?col=&lt;coleção&gt;&amp;id=&lt;id&gt;</code></td><td>Objeto JSON de até 16 KB</td><td><code>200 {"ok":true}</code></td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 **Validações**
 
-| Campo | Regra |
-|---|---|
-| `col` | `^[a-z0-9-]{1,40}$` |
-| `id` | `^[\w.:-]{1,100}$` |
-| corpo | Objeto JSON (não lista), até 16 KB |
+<p align="center"><b>Quadro 11 – Regras dos campos da API</b></p>
+
+<table align="center">
+<thead><tr><th>Campo</th><th>Regra</th></tr></thead>
+<tbody>
+<tr><td><code>col</code></td><td><code>^[a-z0-9-]{1,40}$</code></td></tr>
+<tr><td><code>id</code></td><td><code>^[\w.:-]{1,100}$</code></td></tr>
+<tr><td>corpo</td><td>Objeto JSON (não lista), até 16 KB</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 **Erros**
 
-| Código | `error` | Quando |
-|---|---|---|
-| 400 | `colecao`, `id`, `corpo` | Parâmetro ou corpo inválido |
-| 401 | `codigo` | Código ausente ou errado |
-| 405 | `metodo` | Método diferente de GET e PUT |
-| 413 | `grande` | Corpo acima de 16 KB |
-| 500 | `falha` | Erro ao falar com o Redis |
-| 503 | `banco_desligado` | Variáveis do Upstash ausentes |
+<p align="center"><b>Quadro 12 – Códigos de erro da API</b></p>
+
+<table align="center">
+<thead><tr><th>Código</th><th><code>error</code></th><th>Quando</th></tr></thead>
+<tbody>
+<tr><td>400</td><td><code>colecao</code>, <code>id</code>, <code>corpo</code></td><td>Parâmetro ou corpo inválido</td></tr>
+<tr><td>401</td><td><code>codigo</code></td><td>Código ausente ou errado</td></tr>
+<tr><td>405</td><td><code>metodo</code></td><td>Método diferente de GET e PUT</td></tr>
+<tr><td>413</td><td><code>grande</code></td><td>Corpo acima de 16 KB</td></tr>
+<tr><td>500</td><td><code>falha</code></td><td>Erro ao falar com o Redis</td></tr>
+<tr><td>503</td><td><code>banco_desligado</code></td><td>Variáveis do Upstash ausentes</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 Toda resposta traz `Cache-Control: no-store`.
 
@@ -942,15 +1100,23 @@ Toda resposta traz `Cache-Control: no-store`.
 
 ## 11. QUALIDADE E VALIDAÇÃO
 
-| Verificação | Resultado |
-|---|---|
-| Exploração de todas as abas, no site publicado | Sem erros no console |
-| Fluxo completo do simulado (iniciar, responder, confirmar, resultado, refazer erros, ir ao resumo) | Funciona |
-| Celular (375 px de largura) | Sem rolagem horizontal, exceto o seletor de dias, que é de propósito. Um defeito de sobreposição do título foi corrigido |
-| Contraste de cores (877 textos, 7 telas, 2 temas) | Nenhuma falha |
-| API: sem código, coleção inválida, corpo inválido, método não permitido | 401, 400, 400 e 405, como previsto |
-| Dois aparelhos: respostas e resumos gravados em um aparecem no outro | Funciona |
-| Cabeçalhos de segurança no site publicado | Presentes |
+<p align="center"><b>Quadro 13 – Verificações de qualidade e resultados</b></p>
+
+<table align="center">
+<thead><tr><th>Verificação</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Exploração de todas as abas, no site publicado</td><td>Sem erros no console</td></tr>
+<tr><td>Fluxo completo do simulado (iniciar, responder, confirmar, resultado, refazer erros, ir ao resumo)</td><td>Funciona</td></tr>
+<tr><td>Celular (375 px de largura)</td><td>Sem rolagem horizontal, exceto o seletor de dias, que é de propósito. Um defeito de sobreposição do título foi corrigido</td></tr>
+<tr><td>Contraste de cores (877 textos, 7 telas, 2 temas)</td><td>Nenhuma falha</td></tr>
+<tr><td>API: sem código, coleção inválida, corpo inválido, método não permitido</td><td>401, 400, 400 e 405, como previsto</td></tr>
+<tr><td>Dois aparelhos: respostas e resumos gravados em um aparecem no outro</td><td>Funciona</td></tr>
+<tr><td>Cabeçalhos de segurança no site publicado</td><td>Presentes</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 **Melhorias feitas na última rodada:** link para pular ao conteúdo, foco no título ao navegar, descrição da página, cor do tema do navegador e pré-visualização ao compartilhar o link, além dos cabeçalhos de segurança.
 
@@ -960,16 +1126,24 @@ Toda resposta traz `Cache-Control: no-store`.
 
 ## 12. LIMITAÇÕES E EVOLUÇÃO
 
-| Limitação | Evolução possível |
-|---|---|
-| Cadastro por código pessoal, sem e-mail nem senha (quem perde o código perde os dados) | Login por conta, com recuperação |
-| Tailwind no build Play (gera o CSS no navegador, ~400 KB de script) | Compilar o CSS com o Tailwind CLI (sem mexer no HTML) |
-| Sem testes automatizados | Testes unitários da pontuação, da revisão espaçada e da mescla; um teste de ponta a ponta do simulado |
-| Em conflito, o resumo mais novo vence ("último que escreve ganha") | Modelo de mesclagem por campo, se houver mais de uma pessoa |
-| Banco de questões escrito à mão (82 questões, 20 resumos) | Importação de questões por arquivo; geração assistida com revisão humana |
-| Espaçamento simples (2 acertos seguidos em dias diferentes) | Intervalos crescentes (1, 3, 7 dias) por questão |
-| Sem exportação de backup | Botão "Exportar e importar" do progresso em JSON |
-| A integração com o Google Calendar só existe dentro do Claude | Autorização OAuth própria no site publicado |
+<p align="center"><b>Quadro 14 – Limitações e evolução possível</b></p>
+
+<table align="center">
+<thead><tr><th>Limitação</th><th>Evolução possível</th></tr></thead>
+<tbody>
+<tr><td>Cadastro por código pessoal, sem e-mail nem senha (quem perde o código perde os dados)</td><td>Login por conta, com recuperação</td></tr>
+<tr><td>Tailwind no build Play (gera o CSS no navegador, ~400 KB de script)</td><td>Compilar o CSS com o Tailwind CLI (sem mexer no HTML)</td></tr>
+<tr><td>Sem testes automatizados</td><td>Testes unitários da pontuação, da revisão espaçada e da mescla; um teste de ponta a ponta do simulado</td></tr>
+<tr><td>Em conflito, o resumo mais novo vence ("último que escreve ganha")</td><td>Modelo de mesclagem por campo, se houver mais de uma pessoa</td></tr>
+<tr><td>Banco de questões escrito à mão (82 questões, 20 resumos)</td><td>Importação de questões por arquivo; geração assistida com revisão humana</td></tr>
+<tr><td>Espaçamento simples (2 acertos seguidos em dias diferentes)</td><td>Intervalos crescentes (1, 3, 7 dias) por questão</td></tr>
+<tr><td>Sem exportação de backup</td><td>Botão "Exportar e importar" do progresso em JSON</td></tr>
+<tr><td>A integração com o Google Calendar só existe dentro do Claude</td><td>Autorização OAuth própria no site publicado</td></tr>
+</tbody>
+</table>
+
+<p align="center">Fonte: elaborado pela autora (2026).</p>
+
 
 ---
 
