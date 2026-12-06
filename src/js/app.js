@@ -254,7 +254,7 @@ function extraEvents(d){if(CAL.state!=="ok")return"";const evs=(CAL.byDay[d]||[]
 function blocksHtml(day){return day.b.map((b,i)=>{const [t,k,ti,de,tp]=b;let act="";
  if(tp&&tp[0]==="mix30")act=`<button class="btn pink" data-act="start" data-mode="mix">Começar simulado misto</button>`;
  else if(tp&&/^full/.test(tp[0]))act=`<button class="btn pink" data-act="start" data-mode="full">Começar simulado completo</button>`;
- else if(tp)act=`<button class="btn" data-act="start" data-mode="topics" data-t="${tp.join(",")}">Fazer mini-simulado (${miniN(tp)} questões)</button>`;
+ else if(tp)act=`<button class="btn" data-act="start" data-mode="topics" data-t="${tp.join(",")}">Mini-simulado deste assunto (${miniN(tp)} questões)</button>`;
  else if(k==="revisao")act=`<button class="btn alt" data-act="start" data-mode="review">Refazer erros</button>`;
  return `<div class="blk"><time>${esc(t)}</time><div class="k ${k}"><h3>${esc(ti)}</h3>${de?`<p>${esc(de)}</p>`:""}${calChip(day.d,i,b)}${act}</div></div>`}).join("")}
 function findDay(s){return DAYS.find(d=>d.d===s)}
@@ -275,10 +275,10 @@ function vHoje(){const t=todayStr();const ms=DEADLINE-Date.now();const dleft=Dia
  const conv=!lsGet("sync-code","")&&!IN_CLAUDE?`<div class="card" style="margin:0 0 18px"><h3 style="margin-top:0">Guarde o seu progresso</h3><p>Crie um cadastro rápido para o seu plano e as suas respostas ficarem salvos e aparecerem em qualquer aparelho.</p><a class="btn sm" href="#ajustes">Criar meu cadastro</a></div>`:"";
  return `${ph(`${saudacao()}${nome?", "+esc(nome):""}!`,esc(msg),"","feliz")}${aviso}
  <div class="stat"><div><b>${ms>0?dleft:0}</b>${dleft===1?"dia":"dias"} até a prova</div><div><b>${R.length}</b>questões respondidas${R.length?` (${tot}% de acerto)`:""}</div><div><b>${dom}/${totTop}</b>resumos que você domina</div><div><b>${pl.n}</b>pomodoros hoje${pl.min?` (${pl.min} min)`:""}</div></div>
- ${conv}
  <h3 style="font-size:20px;margin:0 0 6px">Seu próximo passo</h3>
  ${due?`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 10px"><b>${due}</b> ${due===1?"questão está esperando":"questões estão esperando"} uma segunda chance. Rever o que errou é o que mais rende.</p><button class="btn" data-act="start" data-mode="review">Refazer erros</button></div>`:""}
- ${prox?`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 4px"><b>${esc(prox[2])}</b></p><p class="note" style="margin:0 0 10px">${esc(prox[3]||"")}</p><button class="btn ${due?"alt":""}" data-act="start" data-mode="topics" data-t="${prox[4].join(",")}">Fazer mini-simulado (${miniN(prox[4])} questões)</button> <a class="btn alt" href="#cronograma">Ver o dia todo</a></div>`:`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 10px">${DAYS.length?"Hoje não há assunto novo no plano. Que tal um simulado misto?":"Escolha um simulado para começar."}</p><button class="btn pink" data-act="start" data-mode="mix">Simulado misto</button> <a class="btn alt" href="#cronograma">Ver o plano</a></div>`}
+ ${prox?`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 4px"><b>${esc(prox[2])}</b></p><p class="note" style="margin:0 0 10px">${esc(prox[3]||"")}</p><button class="btn ${due?"alt":""}" data-act="start" data-mode="topics" data-t="${prox[4].join(",")}">Mini-simulado deste assunto (${miniN(prox[4])} questões)</button> <a class="btn alt" href="#cronograma">Ver o dia todo</a></div>`:`<div class="card" style="margin:0 0 12px"><p style="margin:0 0 10px">${DAYS.length?"Hoje não há assunto novo no plano. Que tal um simulado misto?":"Escolha um simulado para começar."}</p><button class="btn pink" data-act="start" data-mode="mix">Simulado misto</button> <a class="btn alt" href="#cronograma">Ver o plano</a></div>`}
+ ${conv}
  ${conquistasHtml()}
  <h3 style="font-size:20px;margin:22px 0 6px">Como você está indo, por eixo</h3>
  ${R.length?Object.keys(AX).map(k=>{const h=R.filter(r=>r.ax===k),ok=h.filter(r=>r.ok).length;return `<div class="ax"><span>${esc(AX[k].n)}</span><div class="bar"><i style="width:${pct(ok,h.length)}%"></i></div><span>${h.length?pct(ok,h.length)+"%":"–"}</span></div>`}).join(""):`<p class="note">Assim que você responder as primeiras questões, o seu progresso por eixo aparece aqui.</p>`}
@@ -294,7 +294,7 @@ function vModes(){const due=dueReview().length;const todays=(findDay(todayStr())
  return `${ph("Simulados","Escolha um formato. A correção mostra em qual armadilha você caiu.","var(--c-pink)","lapis")}
  <label class="row" style="margin:-4px 0 6px"><input type="checkbox" id="cov" ${cover?"checked":""} style="width:22px;height:22px"> Cobrir as alternativas até eu pensar na resposta</label>
  <div class="modes">
- <div class="card"><h3>Mini do dia</h3><p>${miniN([...new Set(todays)])} questões dos assuntos de hoje, com correção na hora.</p><button class="btn" data-act="start" data-mode="topics" data-t="${[...new Set(todays)].join(",")}">Começar</button></div>
+ <div class="card"><h3>Mini do dia</h3><p>${miniN([...new Set(todays)])} questões misturando todos os assuntos de hoje, com correção na hora.</p><button class="btn" data-act="start" data-mode="topics" data-t="${[...new Set(todays)].join(",")}">Começar</button></div>
  <div class="card"><h3>Refazer erros</h3><p>${due?`${due} questões que você errou, as de "tenho certeza" primeiro.`:"Nenhum erro pendente. Ótimo sinal!"}</p><button class="btn alt" data-act="start" data-mode="review" ${due?"":"disabled"}>Começar</button></div>
  <div class="card"><h3>Simulado misto</h3><p>30 questões de todos os eixos, com mais peso nos eixos e assuntos onde você mais erra. Correção na hora.</p><button class="btn pink" data-act="start" data-mode="mix">Começar</button></div>
  <div class="card"><h3>Simulado completo</h3><p>${fullDesc()}, cronometrado. Correção só no final, como na prova.</p><button class="btn pink" data-act="start" data-mode="full">Começar</button></div></div>
