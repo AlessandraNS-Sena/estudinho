@@ -1,5 +1,5 @@
 /* Cenas do pomodoro. Cada cena tem três estados ligados ao relógio: foco, pausa e concluído. Todas usam as ILUSTRAÇÕES OFICIAIS
-   (assets/mascotes/*.webp), nunca desenhos refeitos. O movimento é só transformação e troca suave entre poses (styles.css, variável --p).
+   (assets/mascotes/*.webp), nunca desenhos refeitos. O movimento é só transformação e troca suave entre poses (css/styles.css, variável --p).
    Estudinho:  foco = escrevendo na mesa · pausa = relaxado na nuvem · concluído = comemorando com estrelinhas
    Cubinho:    foco = derrete aos poucos (inteiro → rindo → derretendo → derretido) · pausa = pose de sonequinha · concluído = poça sorridente
    Lumi:       foco = vela acesa que vai ficando baixinha · pausa = chama calma · concluído = brilho suave

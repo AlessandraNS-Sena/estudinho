@@ -122,7 +122,7 @@ function conquistas(){const pt=Object.values(pomoLog()).reduce((n,x)=>n+(x.n||0)
 function conquistasHtml(){const L=conquistas(),vistas=lsGet("conq-vistas",[]),novas=L.filter(c=>c[3]&&!vistas.includes(c[0]));
  if(novas.length){lsSet("conq-vistas",L.filter(c=>c[3]).map(c=>c[0]));setTimeout(()=>novas.forEach(c=>toast("Conquista: "+c[1]+"!","ok","conquistas")),400)}
  return `<h3 style="font-size:20px;margin:22px 0 6px">Suas conquistas</h3><ul class="conqs" style="list-style:none;padding:0">${L.map(c=>`<li class="conq${c[3]?" on":""}${novas.includes(c)?" novo":""}"><span class="ti">${ico(c[3]?"concluir":"conquistas",18)}</span><span><b>${c[1]}</b><small>${c[3]?"Conquistada. "+c[2]:"A caminho: "+c[2]}</small></span></li>`).join("")}</ul>`}
-/* ---------- Estudinho nas telas (mascotes.js) ---------- */
+/* ---------- Estudinho nas telas (js/mascotes.js) ---------- */
 /* cada tela mostra o Estudinho com a expressão que combina com ela; o 2º argumento antigo ("prop") escolhe a expressão */
 const POSE={livro:"lendo-2",agenda:"livro-rosa",relogio:"anotando",lapis:"anotando",lupa:"pensativo",lampada:"joinha",lua:"dormindo-lua",estrela:"comemorando",feliz:"boas-vindas"};
 function bear(fur,prop,extra=""){return Estudinho.img(POSE[prop]||"boas-vindas",{cls:"pbear "+extra,eager:true})}

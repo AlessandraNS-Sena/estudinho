@@ -218,7 +218,7 @@ Guia curto de como fugir da "quase certa": um passo a passo de leitura da quest�
 
 ### 2.10 Estudinho (mascote oficial) e a turma do Pomodoro
 
-O mascote é a **ilustração oficial aprovada**, usada como imagem (`assets/mascotes/*.webp`), nunca redesenhada em SVG ou CSS. `estudinho.js` escolhe a pose de cada lugar: Hoje (boas-vindas), Cronograma (livro rosa), Simulados (anotando), Meus erros (pensativo), Resumos (lendo), Técnica (joinha), Ajustes (dormindo sob a lua), estados vazios (pensativo), conquistas (troféu) e Pomodoro (foco: escrevendo na mesa; pausa: relaxado na nuvem; concluído: comemorando). As imagens são decorativas (`alt=""`). Os movimentos (flutuar, respirar, pular) são só transformações CSS sobre a imagem e desligam com `prefers-reduced-motion`. **Pose nova = arte oficial nova** (peça; não desenhe). As originais ficam em `assets/mascotes/originais/`; `tools/separar-poses.py` e `tools/exportar-poses.py` geram os WebP. **Cubinho (gelinho) e Lumi (velinha) também são as artes oficiais** (GIFs aprovados guardados em `assets/mascotes/originais/cubinho-lumi-1.gif` e `-2.gif`; `tools/exportar-turma.py` recorta os quadros inteiros do GIF 1 em `cubinho-*.webp` e `lumi-*.webp`). O `pomo-cena.js` troca a pose conforme o progresso (`data-est` + `--p`): Cubinho inteiro, rindo, derretendo, derretido e, ao concluir, poça sorridente (na pausa ele fica na pose de sonequinha); Lumi acesa, piscando e derretida (ao concluir, com brilho suave). A troca é uma transição suave de opacidade, mais flutuar/respirar, e some com `prefers-reduced-motion`. Os quadros do GIF 2 vêm cortados, por isso não são usados. Se quiser uma pose de pausa própria para a Lumi ou etapas intermediárias, é preciso arte oficial nova.
+O mascote é a **ilustração oficial aprovada**, usada como imagem (`assets/mascotes/*.webp`), nunca redesenhada em SVG ou CSS. `js/estudinho.js` escolhe a pose de cada lugar: Hoje (boas-vindas), Cronograma (livro rosa), Simulados (anotando), Meus erros (pensativo), Resumos (lendo), Técnica (joinha), Ajustes (dormindo sob a lua), estados vazios (pensativo), conquistas (troféu) e Pomodoro (foco: escrevendo na mesa; pausa: relaxado na nuvem; concluído: comemorando). As imagens são decorativas (`alt=""`). Os movimentos (flutuar, respirar, pular) são só transformações CSS sobre a imagem e desligam com `prefers-reduced-motion`. **Pose nova = arte oficial nova** (peça; não desenhe). As originais ficam em `assets/mascotes/originais/`; `tools/separar-poses.py` e `tools/exportar-poses.py` geram os WebP. **Cubinho (gelinho) e Lumi (velinha) também são as artes oficiais** (GIFs aprovados guardados em `assets/mascotes/originais/cubinho-lumi-1.gif` e `-2.gif`; `tools/exportar-turma.py` recorta os quadros inteiros do GIF 1 em `cubinho-*.webp` e `lumi-*.webp`). O `js/pomo-cena.js` troca a pose conforme o progresso (`data-est` + `--p`): Cubinho inteiro, rindo, derretendo, derretido e, ao concluir, poça sorridente (na pausa ele fica na pose de sonequinha); Lumi acesa, piscando e derretida (ao concluir, com brilho suave). A troca é uma transição suave de opacidade, mais flutuar/respirar, e some com `prefers-reduced-motion`. Os quadros do GIF 2 vêm cortados, por isso não são usados. Se quiser uma pose de pausa própria para a Lumi ou etapas intermediárias, é preciso arte oficial nova.
 
 ---
 
@@ -295,7 +295,7 @@ Cada resposta confirmada guarda: questão, assunto, eixo, se acertou, tipo da al
 ```mermaid
 flowchart LR
     subgraph NAV["Navegador da aluna"]
-        UI["index.html, styles.css, app.js<br/>interface e regras (JavaScript puro)"]
+        UI["index.html, css/styles.css, js/app.js<br/>interface e regras (JavaScript puro)"]
         MOD["modulos/m8.js<br/>conteúdo do módulo"]
         LS[("localStorage<br/>progresso e ajustes")]
         UI --- MOD
@@ -324,16 +324,35 @@ flowchart LR
 
 **Decisões principais**
 
-- **Sem framework e sem build.** Um `index.html` com `styles.css` e `app.js`, e um arquivo de conteúdo. Menos peças para quebrar e para explicar.
-- **Estilo com Tailwind CSS (build Play, hospedado no próprio site em `vendor/tailwindcss-3.4.17.js`).** O tema (cores, fontes, raios, sombras) está em `tailwind.config.js`; os componentes (botões, cartões, abas, questões, pomodoro) são classes que o JavaScript já usava, mapeadas para utilitários do Tailwind com `@apply` no bloco `<style type="text/tailwindcss">` do `index.html`. O *preflight* do Tailwind fica desligado para não mudar o comportamento de botões, títulos e SVGs. `styles.css` guarda só o que o Tailwind não cobre: as variáveis de cor claro/escuro, os desenhos SVG (ursinhos, nuvens, arco-íris), as cenas do pomodoro e os `@keyframes`.
-- **Paleta oficial (identidade v1.2):** azul profundo `#203F9A`, rosa `#EB4797`, rosa claro `#F7ACC6`, azul céu `#94C2DA`, verde-limão `#C4E87D` (só acertos e conquistas) e areia `#EFE8E0` (fundo). Tokens no Tailwind: `estudinho.blue`, `.pink`, `.pink-light`, `.sky`, `.lime`, `.sand` (ex.: `bg-estudinho-blue`). Derivados documentados em `tailwind.config.js`, só para contraste: `ink #0F1B45` (texto sobre rosa e fundo do tema escuro), `pink-deep #AD1259` (rosa como texto sobre areia), `sand-light #FAF7F2`, `sand-dark #CFC4B6`, `lime-deep #2F5D12`, `blue-dark #1A2B66`, `gold #F2C14E`. Fontes: Fredoka (`font-heading`) e Nunito Sans (`font-body`). Botão primário: azul profundo com texto branco; secundário: rosa com texto `ink` (branco sobre rosa não passa no contraste AA). O tema escuro deriva da mesma paleta. A vitrine `identidade.html` mostra tudo (cores, mascote, logos, ícones, componentes); `tools/sync-estilos.js` a mantém igual ao site; `tools/gerar-assets.js` gera logos, favicon e PNGs (16, 32, 48, 180, 512). O `tailwind.config.js` precisa vir DEPOIS do script do Tailwind (testado: o Play CDN descarta config feito antes) e fica em arquivo próprio porque a CSP não permite script inline.
+- **Sem framework e sem build.** Um `index.html` com `css/styles.css` e `js/app.js`, e um arquivo de conteúdo. Menos peças para quebrar e para explicar.
+- **Estilo com Tailwind CSS (build Play, hospedado no próprio site em `vendor/tailwindcss-3.4.17.js`).** O tema (cores, fontes, raios, sombras) está em `js/tailwind.config.js`; os componentes (botões, cartões, abas, questões, pomodoro) são classes que o JavaScript já usava, mapeadas para utilitários do Tailwind com `@apply` no bloco `<style type="text/tailwindcss">` do `index.html`. O *preflight* do Tailwind fica desligado para não mudar o comportamento de botões, títulos e SVGs. `css/styles.css` guarda só o que o Tailwind não cobre: as variáveis de cor claro/escuro, os desenhos SVG (ursinhos, nuvens, arco-íris), as cenas do pomodoro e os `@keyframes`.
+- **Paleta oficial (identidade v1.2):** azul profundo `#203F9A`, rosa `#EB4797`, rosa claro `#F7ACC6`, azul céu `#94C2DA`, verde-limão `#C4E87D` (só acertos e conquistas) e areia `#EFE8E0` (fundo). Tokens no Tailwind: `estudinho.blue`, `.pink`, `.pink-light`, `.sky`, `.lime`, `.sand` (ex.: `bg-estudinho-blue`). Derivados documentados em `js/tailwind.config.js`, só para contraste: `ink #0F1B45` (texto sobre rosa e fundo do tema escuro), `pink-deep #AD1259` (rosa como texto sobre areia), `sand-light #FAF7F2`, `sand-dark #CFC4B6`, `lime-deep #2F5D12`, `blue-dark #1A2B66`, `gold #F2C14E`. Fontes: Fredoka (`font-heading`) e Nunito Sans (`font-body`). Botão primário: azul profundo com texto branco; secundário: rosa com texto `ink` (branco sobre rosa não passa no contraste AA). O tema escuro deriva da mesma paleta. A vitrine `identidade.html` mostra tudo (cores, mascote, logos, ícones, componentes); `tools/sync-estilos.js` a mantém igual ao site; `tools/gerar-assets.js` gera logos, favicon e PNGs (16, 32, 48, 180, 512). O `js/tailwind.config.js` precisa vir DEPOIS do script do Tailwind (testado: o Play CDN descarta config feito antes) e fica em arquivo próprio porque a CSP não permite script inline.
 - **O navegador é a fonte da verdade.** O banco é uma cópia: se a rede cair, nada se perde.
 - **Mesma interface de armazenamento para dois bancos.** O código chama `collection(nome).get()` e `collection(nome).doc(id).set(dados)`. No site publicado isso vai para a API da Vercel; dentro do Claude, para o banco do próprio artifact.
 - **Conteúdo separado da lógica.** Para criar o Módulo 9, copia-se `modulos/m8.js`.
 
 ---
 
-### 4.1 Colocar o banco no ar (produção)
+### 4.1 Estrutura de pastas
+
+```text
+index.html, identidade.html   páginas (o site e a página viva de identidade visual)
+vercel.json                   cabeçalhos de segurança (CSP) da Vercel
+css/styles.css                variáveis de cor, cenas do pomodoro, animações
+js/                           app.js (lógica), estudinho.js, pomo-cena.js, icones.js, mascotes.js,
+                              tailwind.config.js, theme-init.js, identidade.js, modulos-importados.js
+lib/merge.js                  mescla do progresso (navegador e servidor)
+modulos/                      conteúdo de cada módulo (m8.js)
+api/progress.js               função serverless: cadastro e progresso (Upstash Redis)
+assets/mascotes/              ilustrações oficiais (Estudinho, Cubinho, Lumi); originais/ guarda as fontes
+assets/logo/, assets/icones/  logotipos, favicon e ícones de aplicativo
+vendor/                       Tailwind 3.4.17 (Play CDN hospedado no próprio site)
+tools/                        geradores de imagens e de estilos (rodam na máquina, não no site)
+tests/                        testes (node --test tests/*.test.js)
+docs/                         documentação
+```
+
+### 4.2 Colocar o banco no ar (produção)
 
 Feito uma vez, no painel da Vercel, sem mudar código:
 

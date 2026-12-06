@@ -52,7 +52,7 @@ The tabs are grouped by what the student is doing, with the same URLs as before 
 ## Architecture
 
 ```
-Browser (index.html, app.js)                       Vercel
+Browser (index.html, js/app.js)                       Vercel
 ┌───────────────────────────┐      ┌──────────────────────────┐      ┌──────────────┐
 │ UI + logic (vanilla JS)   │      │ /api/progress (Node)     │      │ Upstash      │
 │ modulos/m8.js (content)   │ ───► │ - checks x-sync-code     │ ───► │ Redis        │
@@ -61,7 +61,7 @@ Browser (index.html, app.js)                       Vercel
 └───────────────────────────┘      └──────────────────────────┘      └──────────────┘
 ```
 
-- **Front end:** `index.html` (markup and the Tailwind component layer), `tailwind.config.js` (theme), `styles.css` (colour variables, pomodoro scenes (official mascot images), keyframes), `app.js` and `pomo-cena.js` (the pomodoro scenes), with no framework and no build step. Styling uses Tailwind CSS 3.4.17 in its Play CDN build, self-hosted in `vendor/tailwindcss-3.4.17.js` (preflight off), so no third-party script runs on the page. The JavaScript still builds its markup with the same class names (`.btn`, `.card`, `[data-act]`…); `index.html` maps them to Tailwind utilities with `@apply`, so no selector the JS relies on changed. There are no inline scripts, so the Content-Security-Policy in `vercel.json` allows scripts only from this site and Google sign-in (inline styles are still allowed, which the Tailwind Play build needs). That build is meant for prototyping: it generates CSS in the browser on every visit (about 400 KB of script) and prints a console warning. Compiling the CSS with the Tailwind CLI would remove both without touching the markup. The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
+- **Front end:** `index.html` (markup and the Tailwind component layer), `js/tailwind.config.js` (theme), `css/styles.css` (colour variables, pomodoro scenes (official mascot images), keyframes), `js/app.js` and `js/pomo-cena.js` (the pomodoro scenes), with no framework and no build step. Styling uses Tailwind CSS 3.4.17 in its Play CDN build, self-hosted in `vendor/tailwindcss-3.4.17.js` (preflight off), so no third-party script runs on the page. The JavaScript still builds its markup with the same class names (`.btn`, `.card`, `[data-act]`…); `index.html` maps them to Tailwind utilities with `@apply`, so no selector the JS relies on changed. There are no inline scripts, so the Content-Security-Policy in `vercel.json` allows scripts only from this site and Google sign-in (inline styles are still allowed, which the Tailwind Play build needs). That build is meant for prototyping: it generates CSS in the browser on every visit (about 400 KB of script) and prints a console warning. Compiling the CSS with the Tailwind CLI would remove both without touching the markup. The module file registers itself on `window.MODULOS`, so adding a module means adding one data file and one `<script>` tag.
 - **Sync layer:** the app talks to storage through a tiny interface (`collection(name).get()` and `collection(name).doc(id).set(data)`). The same code runs against a different backend when the page is opened inside Claude, which is where the first version lived.
 - **API:** `api/progress.js` keeps one Redis hash per collection (`sm:respostas`, `sm:resumos`, `sm:pomodoros`).
 - **Merge rule:** on load, the device merges cloud and local data. Answers are a union by id, summary status keeps the newest timestamp, and pomodoro counts keep the higher number for each day. Then the device uploads whatever the cloud is missing or has older (a newer local summary status or a higher pomodoro count is sent too). The app shows when answers are not yet confirmed in the cloud or the device is offline.
@@ -89,7 +89,26 @@ npx serve .            # static site only (progress stays in the browser)
 vercel dev             # site + API, needs KV_REST_API_URL, KV_REST_API_TOKEN and SYNC_CODE
 ```
 
-To enable sync in production, connect an Upstash Redis database to the Vercel project (Storage → Create Database → Upstash Redis, all environments), then **redeploy** so the new `KV_REST_API_*` variables apply; `SYNC_CODE` is optional (owner access only, `vercel env add SYNC_CODE production`). Step by step: section 4.1 of [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md). Anyone can register under **Ajustes → Banco de dados**: they pick a name, get a personal code (shown once, only its hash is stored) and see only their own data. The site owner keeps using `SYNC_CODE` and the original collections. A module can set `cronogramaDe: "dono"` so the file's schedule is the default only for the owner (a display choice, not a privacy control: the module file is public); everyone else gets a plan generated from today to the exam date. The full mock exam has 22 questions (20 multiple-choice and 2 open-ended with a reference answer).
+To enable sync in production, connect an Upstash Redis database to the Vercel project (Storage → Create Database → Upstash Redis, all environments), then **redeploy** so the new `KV_REST_API_*` variables apply; `SYNC_CODE` is optional (owner access only, `vercel env add SYNC_CODE production`). Step by step: section 4.2 of [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md). Anyone can register under **Ajustes → Banco de dados**: they pick a name, get a personal code (shown once, only its hash is stored) and see only their own data. The site owner keeps using `SYNC_CODE` and the original collections. A module can set `cronogramaDe: "dono"` so the file's schedule is the default only for the owner (a display choice, not a privacy control: the module file is public); everyone else gets a plan generated from today to the exam date. The full mock exam has 22 questions (20 multiple-choice and 2 open-ended with a reference answer).
+
+## Folder structure
+
+```text
+index.html, identidade.html   pages (the site and the living brand page)
+vercel.json                   cabeçalhos de segurança (CSP) da Vercel
+css/styles.css                variáveis de cor, cenas do pomodoro, animações
+js/                           app.js (lógica), estudinho.js, pomo-cena.js, icones.js, mascotes.js,
+                              tailwind.config.js, theme-init.js, identidade.js, modulos-importados.js
+lib/merge.js                  mescla do progresso (navegador e servidor)
+modulos/                      conteúdo de cada módulo (m8.js)
+api/progress.js               função serverless: cadastro e progresso (Upstash Redis)
+assets/mascotes/              ilustrações oficiais (Estudinho, Cubinho, Lumi); originais/ guarda as fontes
+assets/logo/, assets/icones/  logotipos, favicon e ícones de aplicativo
+vendor/                       Tailwind 3.4.17 (Play CDN hospedado no próprio site)
+tools/                        geradores de imagens e de estilos (rodam na máquina, não no site)
+tests/                        testes (node --test tests/*.test.js)
+docs/                         documentação
+```
 
 ## Calendar
 

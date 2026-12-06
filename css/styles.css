@@ -1,9 +1,9 @@
 /* Estilos do Estudinho. A parte de componentes (botões, cartões, abas, questões…) está em Tailwind:
-   tailwind.config.js (tema) + o bloco <style type="text/tailwindcss"> do index.html.
+   js/tailwind.config.js (tema) + o bloco <style type="text/tailwindcss"> do index.html.
    Aqui ficam só as coisas que o Tailwind não cobre bem: as cores claro/escuro (variáveis), os desenhos SVG
    (ursinhos, nuvens, arco-íris), as cenas do pomodoro e as animações (@keyframes).
    IDENTIDADE: Estudinho v1.2. Seis cores oficiais (azul profundo #203F9A, rosa #EB4797, rosa claro #F7ACC6, azul céu #94C2DA,
-   verde-limão #C4E87D, areia #EFE8E0) + derivados documentados em tailwind.config.js. Os valores abaixo vêm só dessa lista. */
+   verde-limão #C4E87D, areia #EFE8E0) + derivados documentados em js/tailwind.config.js. Os valores abaixo vêm só dessa lista. */
 :root{color-scheme:light dark;
 --c-pink:#EB4797;--c-pinkl:#F7ACC6;--c-lemon:#F2C14E;--c-mint:#C4E87D;--c-icy:#94C2DA;--c-mauve:#F7ACC6;--c-bear:#94C2DA;--c-blue:#203F9A;--c-ink:#0F1B45;--c-sand:#EFE8E0;--c-cream:#FAF7F2;
 --bg:var(--ld1);--card:var(--ld2);--ink:var(--ld3);--mut:var(--ld4);
@@ -38,7 +38,7 @@ svg .ht{fill:var(--c-pink);stroke:var(--outline);stroke-width:1.8;stroke-linejoi
  .sky .wave{transform-box:fill-box;transform-origin:30% 90%;animation:wave .5s ease-in-out .9s 3 alternate}
  @keyframes wave{to{transform:rotate(-22deg)}}
  @keyframes twinkle{from{opacity:.3;filter:blur(2px)}to{opacity:1;filter:none}}}
-/* mascotes (mascotes.js): cores só por classe, para seguir a paleta e o tema */
+/* mascotes (js/mascotes.js): cores só por classe, para seguir a paleta e o tema */
 :root{--mline:#203F9A}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--mline:#0F1B45}}
 :root[data-theme=dark]{--mline:#0F1B45}
@@ -61,11 +61,11 @@ svg .cl .f *{fill:var(--ld32)}
 @media(prefers-reduced-motion:no-preference){@keyframes pulse{50%{transform:scale(.86)}}@keyframes ding{to{transform:translateY(-5px) rotate(-3deg)}}
  .pomo.run .pomo-pill .dot{animation:pulse 2s ease-in-out infinite}
  .pomo.ding .pomo-pill{animation:ding .4s ease-in-out 5 alternate}}
-/* cenas do pomodoro (pomo-cena.js): Estudinho, Cubinho e Lumi. Estados: foco (data-ph=foco), pausa (curta/longa) e concluído (.fim) */
+/* cenas do pomodoro (js/pomo-cena.js): Estudinho, Cubinho e Lumi. Estados: foco (data-ph=foco), pausa (curta/longa) e concluído (.fim) */
 .cena-sp{display:grid;justify-items:center;align-items:end;margin:0 auto;width:fit-content}
 .cena-sp img{grid-area:1/1;display:block;width:auto;height:128px;max-width:100%;opacity:0;transform-origin:50% 100%;user-select:none;pointer-events:none}
 .cena-sp.lumi img{height:150px}
-/* a etapa (data-est) vem do pomo-cena.js; só a pose da etapa aparece, a troca é uma transição suave de opacidade */
+/* a etapa (data-est) vem do js/pomo-cena.js; só a pose da etapa aparece, a troca é uma transição suave de opacidade */
 .pp-stage[data-est="0"] .s0,.pp-stage[data-est="1"] .s1,.pp-stage[data-est="2"] .s2,.pp-stage[data-est="3"] .s3,.pp-stage[data-est="4"] .s4{opacity:1}
 /* pausa do Cubinho: nas etapas iniciais ele tira uma sonequinha (a pose derretendo já tem os olhinhos fechados) */
 .pomo:not([data-ph=foco]) .pp-stage[data-cena=gelo][data-est="0"] .s0,.pomo:not([data-ph=foco]) .pp-stage[data-cena=gelo][data-est="1"] .s1{opacity:0}

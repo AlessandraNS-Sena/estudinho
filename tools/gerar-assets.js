@@ -1,6 +1,6 @@
-/* Gera os logos, o favicon e os PNGs da identidade (v1.2) a partir de mascotes.js e do lettering em tools/lettering-estudinho.json.
+/* Gera os logos, o favicon e os PNGs da identidade (v1.2) a partir de js/mascotes.js e do lettering em tools/lettering-estudinho.json.
    Uso: node tools/gerar-assets.js        (precisa de Chrome/Edge só para os PNGs; defina CHROME_PATH se não achar)
-   Saída: logo/estudinho-logo.svg, -compacto, -simbolo (+ versões -escuro), favicon.svg, favicon-16/32/48.png, apple-touch-icon.png (180), icon-512.png. */
+   Saída: assets/logo/estudinho-logo.svg, -compacto, -simbolo (+ versões -escuro), assets/icones/favicon.svg, favicon-16/32/48.png, assets/icones/apple-touch-icon.png (180), assets/icones/icon-512.png. */
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const M = { CSS_SOLTO: "" };
 const raiz = path.join(__dirname, "..");
@@ -37,11 +37,11 @@ function favicon() {
   return svg("0 0 64 64", `<rect x="2" y="2" width="60" height="60" rx="15" fill="${areia}" stroke="${azul}" stroke-width="3"/>${imagem("rosto-160.webp", 8, 8, 48, 48)}`, "Estudinho");
 }
 const w = (f, s) => { fs.writeFileSync(path.join(raiz, f), s); console.log("ok", f); };
-fs.mkdirSync(path.join(raiz, "logo"), { recursive: true });
-w("logo/estudinho-logo.svg", principal(false)); w("logo/estudinho-logo-escuro.svg", principal(true));
-w("logo/estudinho-compacto.svg", compacto(false)); w("logo/estudinho-compacto-escuro.svg", compacto(true));
-w("logo/estudinho-simbolo.svg", simbolo(false)); w("logo/estudinho-simbolo-escuro.svg", simbolo(true));
-w("favicon.svg", favicon());
+fs.mkdirSync(path.join(raiz, "assets", "logo"), { recursive: true });
+w("assets/logo/estudinho-logo.svg", principal(false)); w("assets/logo/estudinho-logo-escuro.svg", principal(true));
+w("assets/logo/estudinho-compacto.svg", compacto(false)); w("assets/logo/estudinho-compacto-escuro.svg", compacto(true));
+w("assets/logo/estudinho-simbolo.svg", simbolo(false)); w("assets/logo/estudinho-simbolo-escuro.svg", simbolo(true));
+w("assets/icones/favicon.svg", favicon());
 const tmp = path.join(raiz, ".gstack", "tmp-assets"); fs.mkdirSync(tmp, { recursive: true });
 w(".gstack/tmp-assets/fav-simples.svg", favicon());
 /* PNGs pelo Chrome headless */
@@ -54,6 +54,6 @@ function png(origem, destino, tam) {
   cp.execFileSync(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--default-background-color=00000000", `--window-size=${tam},${tam}`, `--screenshot=${path.join(raiz, destino)}`, "file:///" + html.split(path.sep).join("/")], { stdio: "ignore" });
   console.log("ok", destino, tam + "px");
 }
-const completo = path.join(raiz, "favicon.svg"), simples = path.join(tmp, "fav-simples.svg");
-png(simples, "favicon-16.png", 16); png(simples, "favicon-32.png", 32);
-png(completo, "favicon-48.png", 48); png(completo, "apple-touch-icon.png", 180); png(completo, "icon-512.png", 512);
+const completo = path.join(raiz, "assets/icones/favicon.svg"), simples = path.join(tmp, "fav-simples.svg");
+png(simples, "assets/icones/favicon-16.png", 16); png(simples, "assets/icones/favicon-32.png", 32);
+png(completo, "assets/icones/favicon-48.png", 48); png(completo, "assets/icones/apple-touch-icon.png", 180); png(completo, "assets/icones/icon-512.png", 512);

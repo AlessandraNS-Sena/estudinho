@@ -1,6 +1,6 @@
 /* Só o cenário do cabeçalho (arco-íris, nuvens, estrelinhas) e as cores dos SVGs soltos.
    ATENÇÃO: nenhum mascote é desenhado aqui. Estudinho, Cubinho e Lumi são as ilustrações oficiais em assets/mascotes/ (nunca redesenhar em SVG/CSS).
-   As cores vêm de classes (.mf-*, .ml, .mth em styles.css), então o tema claro/escuro e a paleta ficam num lugar só.
+   As cores vêm de classes (.mf-*, .ml, .mth em css/styles.css), então o tema claro/escuro e a paleta ficam num lugar só.
    Funciona no navegador (window.Mascotes) e no Node (tools/gerar-assets.js usa o mesmo código para o cabeçalho, logos e favicon).
    Tudo aqui é decoração: por padrão o SVG sai com aria-hidden; passe {label:"…"} para dar nome acessível. */
 (function (root) {
@@ -31,7 +31,7 @@ function cabecalho() {
 <g class="tw">${SP(40, 24, 8)}</g><g class="tw">${SP(300, 16, 6)}</g><g class="tw">${SP(318, 70, 5)}</g><g class="tw">${SP(16, 76, 5)}</g>
 `;
 }
-/* mesmas cores em CSS solto, para SVGs que viajam sozinhos (logos, favicon): não há styles.css lá dentro */
+/* mesmas cores em CSS solto, para SVGs que viajam sozinhos (logos, favicon): não há css/styles.css lá dentro */
 const CSS_SOLTO = ".ml,.ml1,.mth{stroke:#203F9A;stroke-linejoin:round;stroke-linecap:round}.ml{stroke-width:3}.ml1{stroke-width:1.6}.mth{fill:none;stroke-width:2.4}.mf-sky{fill:#94C2DA}.mf-pl{fill:#F7ACC6}.mf-pink{fill:#EB4797}.mf-cream{fill:#FAF7F2}.mf-blue{fill:#203F9A}.mf-gold{fill:#F2C14E}.mf-lime{fill:#C4E87D}.mf-ink{fill:#0F1B45}.mf-white{fill:#fff}";
 const api = { CSS_SOLTO, cabecalho, star, SP, ARCOIRIS, wrap };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Mascotes = api;

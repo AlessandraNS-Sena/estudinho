@@ -346,7 +346,7 @@ test("e2e: fluxo completo no navegador", { skip, timeout: 180000 }, async (t) =>
       assert.notStrictEqual(after, before, `${w}px: o clique não trocou o tema`);
     }
     await send("Emulation.clearDeviceMetricsOverride");
-    const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const css = fs.readFileSync(path.join(ROOT, "css/styles.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     assert.ok(!/light-dark\(/.test(css), "light-dark() não funciona em celulares mais antigos");
   });
 

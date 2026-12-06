@@ -6,9 +6,9 @@
    PALETA OFICIAL: as seis cores abaixo são a única fonte de verdade. Elas não são trocadas por tons pastéis.
    TONS DERIVADOS (documentados, só para contraste e profundidade; nunca substituem as seis): ink, blue-dark, pink-deep, sand-light,
    sand-dark, lime-deep, gold (estrela dourada do mascote). Cada um existe por um motivo de acessibilidade, descrito ao lado.
-   Cores "semânticas" (fundo, cartao, texto…) apontam para variáveis CSS (styles.css) e trocam sozinhas entre claro e escuro. */
+   Cores "semânticas" (fundo, cartao, texto…) apontam para variáveis CSS (css/styles.css) e trocam sozinhas entre claro e escuro. */
 tailwind.config = {
-  /* segue o botão de tema (data-theme="dark"); sem escolha, o styles.css segue o sistema */
+  /* segue o botão de tema (data-theme="dark"); sem escolha, o css/styles.css segue o sistema */
   darkMode: ["selector", '[data-theme="dark"]'],
   /* o app já tem seu próprio reset; ligar o preflight mudaria botões, títulos e SVGs */
   corePlugins: { preflight: false },
@@ -60,7 +60,7 @@ tailwind.config = {
         pilula: "0 6px 18px var(--ld38)",
         painel: "0 14px 40px var(--ld39)"
       },
-      /* animações curtas (150 a 250 ms nas interações); o styles.css as desliga com prefers-reduced-motion */
+      /* animações curtas (150 a 250 ms nas interações); o css/styles.css as desliga com prefers-reduced-motion */
       transitionDuration: { 150: "150ms", 200: "200ms", 250: "250ms" },
       keyframes: {
         pop: { from: { transform: "translateY(8px) scale(.99)", opacity: ".5" }, to: { transform: "none", opacity: "1" } }

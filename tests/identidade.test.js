@@ -6,9 +6,9 @@ const lerArq = f => fs.readFileSync(path.join(raiz, f), "utf8");
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 
-// valores do tema claro e escuro, lidos do styles.css (variáveis --ldN)
+// valores do tema claro e escuro, lidos do css/styles.css (variáveis --ldN)
 function temas() {
-  const css = lerArq("styles.css");
+  const css = lerArq("css/styles.css");
   const pega = linha => Object.fromEntries([...linha.matchAll(/--ld(\d+):(#[0-9A-Fa-f]{6})/g)].map(m => [+m[1], m[2].toUpperCase()]));
   const claro = pega(css.split("\n").find(l => l.startsWith(":root{--ld1:")));
   const escuro = pega(css.split("\n").find(l => l.startsWith(":root[data-theme=dark]{--ld1:")));
@@ -16,12 +16,12 @@ function temas() {
 }
 const paleta = { blue: "#203F9A", pink: "#EB4797", "pink-light": "#F7ACC6", sky: "#94C2DA", lime: "#C4E87D", sand: "#EFE8E0" };
 
-test("a paleta oficial está no tailwind.config.js e no styles.css, sem cores pastel antigas", () => {
-  const cfg = lerArq("tailwind.config.js"), css = lerArq("styles.css");
-  for (const [k, v] of Object.entries(paleta)) assert.ok(cfg.includes(`"${k}": "${v}"`) || cfg.includes(`${k}: "${v}"`), "falta no tailwind.config.js: " + k);
+test("a paleta oficial está no js/tailwind.config.js e no css/styles.css, sem cores pastel antigas", () => {
+  const cfg = lerArq("js/tailwind.config.js"), css = lerArq("css/styles.css");
+  for (const [k, v] of Object.entries(paleta)) assert.ok(cfg.includes(`"${k}": "${v}"`) || cfg.includes(`${k}: "${v}"`), "falta no js/tailwind.config.js: " + k);
   assert.ok(/fredoka/i.test(cfg) && /Nunito Sans/.test(cfg), "fontes Fredoka e Nunito Sans no config");
   assert.ok(cfg.includes("heading") && cfg.includes("body"), "font-heading e font-body");
-  for (const f of ["index.html", "styles.css", "app.js", "pomo-cena.js", "icones.js", "tailwind.config.js", "identidade.js"])
+  for (const f of ["index.html", "css/styles.css", "js/app.js", "js/pomo-cena.js", "js/icones.js", "js/tailwind.config.js", "js/identidade.js"])
     for (const velho of ["#FF9CEE", "#FF7BD8", "#85D7FF", "#9BF6FF", "#C5A3FF", "#FFE66D", "#2D234A", "#FFFDF7", "#1A1433"])
       assert.ok(!lerArq(f).toUpperCase().includes(velho), `${f} ainda usa a cor pastel antiga ${velho}`);
   assert.ok(css.includes("--c-pink:#EB4797") && css.includes("--c-icy:#94C2DA") && css.includes("--c-blue:#203F9A"));
@@ -29,7 +29,7 @@ test("a paleta oficial está no tailwind.config.js e no styles.css, sem cores pa
 
 test("contraste WCAG AA (4,5:1 em texto) nos pares reais, nos temas claro e escuro", () => {
   const { claro, escuro } = temas();
-  // [nome, cor do texto, fundo]  (números = variáveis --ldN; ver styles.css)
+  // [nome, cor do texto, fundo]  (números = variáveis --ldN; ver css/styles.css)
   const pares = (t, nome) => [
     [`${nome}: texto sobre fundo`, t[3], t[1]], [`${nome}: texto sobre cartão`, t[3], t[2]], [`${nome}: texto suave sobre fundo`, t[4], t[1]],
     [`${nome}: texto suave sobre cartão`, t[4], t[2]], [`${nome}: rosa de destaque sobre fundo`, t[8], t[1]], [`${nome}: rosa de destaque sobre cartão`, t[8], t[2]],
@@ -46,9 +46,9 @@ test("contraste WCAG AA (4,5:1 em texto) nos pares reais, nos temas claro e escu
 });
 
 test("o Estudinho é só a ilustração oficial: nenhuma pose é desenhada em SVG/CSS e todas as imagens existem", () => {
-  const E = require("../estudinho.js"), M = require("../mascotes.js");
-  for (const k of ["estudinho", "estudinhoInner", "estudinhoRosto", "rosto"]) assert.strictEqual(M[k], undefined, "mascotes.js não pode desenhar o Estudinho: " + k);
-  for (const f of ["app.js", "pomo-cena.js", "index.html", "identidade.js"]) assert.ok(!/Mascotes\.(estudinho|rosto)/.test(lerArq(f)), f + " desenha o Estudinho");
+  const E = require("../js/estudinho.js"), M = require("../js/mascotes.js");
+  for (const k of ["estudinho", "estudinhoInner", "estudinhoRosto", "rosto"]) assert.strictEqual(M[k], undefined, "js/mascotes.js não pode desenhar o Estudinho: " + k);
+  for (const f of ["js/app.js", "js/pomo-cena.js", "index.html", "js/identidade.js"]) assert.ok(!/Mascotes\.(estudinho|rosto)/.test(lerArq(f)), f + " desenha o Estudinho");
   for (const p of E.POSES) {
     const tam = p === "rosto" ? [160, 320] : [320, 640];
     for (const t of tam) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", `${p}-${t}.webp`)), `falta assets/mascotes/${p}-${t}.webp`);
@@ -61,15 +61,15 @@ test("o Estudinho é só a ilustração oficial: nenhuma pose é desenhada em SV
 
 function tamanhoPng(f) { const b = fs.readFileSync(path.join(raiz, f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
 test("logotipos, favicon e PNGs nos tamanhos pedidos (16, 32, 48, 180, 512)", () => {
-  for (const f of ["logo/estudinho-logo.svg", "logo/estudinho-logo-escuro.svg", "logo/estudinho-compacto.svg", "logo/estudinho-compacto-escuro.svg", "logo/estudinho-simbolo.svg", "logo/estudinho-simbolo-escuro.svg", "favicon.svg"])
+  for (const f of ["assets/logo/estudinho-logo.svg", "assets/logo/estudinho-logo-escuro.svg", "assets/logo/estudinho-compacto.svg", "assets/logo/estudinho-compacto-escuro.svg", "assets/logo/estudinho-simbolo.svg", "assets/logo/estudinho-simbolo-escuro.svg", "assets/icones/favicon.svg"])
     assert.ok(/^<svg/.test(lerArq(f)) && /<title>Estudinho<\/title>/.test(lerArq(f)), f);
-  for (const [f, n] of [["favicon-16.png", 16], ["favicon-32.png", 32], ["favicon-48.png", 48], ["apple-touch-icon.png", 180], ["icon-512.png", 512]]) assert.deepStrictEqual(tamanhoPng(f), [n, n], f);
+  for (const [f, n] of [["assets/icones/favicon-16.png", 16], ["assets/icones/favicon-32.png", 32], ["assets/icones/favicon-48.png", 48], ["assets/icones/apple-touch-icon.png", 180], ["assets/icones/icon-512.png", 512]]) assert.deepStrictEqual(tamanhoPng(f), [n, n], f);
   const idx = lerArq("index.html");
-  assert.ok(idx.includes('href="favicon.svg"') && idx.includes("favicon-32.png") && idx.includes("apple-touch-icon.png"));
+  assert.ok(idx.includes('href="assets/icones/favicon.svg"') && idx.includes("assets/icones/favicon-32.png") && idx.includes("assets/icones/apple-touch-icon.png"));
 });
 
 test("biblioteca de ícones: grade 24x24, nome acessível e uma cor de acento", () => {
-  const I = require("../icones.js");
+  const I = require("../js/icones.js");
   for (const n of ["inicio", "tarefas", "pomodoro", "calendario", "estatisticas", "conquistas", "configuracoes", "perfil", "musica", "som", "pausa", "ajuda", "livros", "concluir"]) {
     assert.ok(I.NOMES.includes(n), "falta o ícone " + n);
     const com = I.svg(n, { label: I.ROTULOS[n] }), sem = I.svg(n);
@@ -81,7 +81,7 @@ test("biblioteca de ícones: grade 24x24, nome acessível e uma cor de acento", 
 
 test("o Tailwind 3.4.17 continua pelo Play CDN local, com o config carregado logo depois da biblioteca", () => {
   for (const f of ["index.html", "identidade.html"]) {
-    const h = lerArq(f), a = h.indexOf("vendor/tailwindcss-3.4.17.js"), b = h.indexOf('src="tailwind.config.js"');
+    const h = lerArq(f), a = h.indexOf("vendor/tailwindcss-3.4.17.js"), b = h.indexOf('src="js/tailwind.config.js"');
     assert.ok(a > 0 && b > a, f + ": o config tem de vir depois da biblioteca (o Play CDN descarta config feito antes)");
     assert.ok(!/<script>[^<]/.test(h), f + ": sem script inline (CSP)");
   }
@@ -89,7 +89,7 @@ test("o Tailwind 3.4.17 continua pelo Play CDN local, com o config carregado log
 });
 
 test("movimento reduzido: animações e transições são desligadas com prefers-reduced-motion", () => {
-  const css = lerArq("styles.css");
+  const css = lerArq("css/styles.css");
   assert.ok(/prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation-duration:\.01ms!important/.test(css));
   for (const k of ["flutua", "respira", "pulo", "toast-in", "conq-pop"]) {
     const i = css.indexOf("@keyframes " + k); assert.ok(i > 0, k);
@@ -98,11 +98,11 @@ test("movimento reduzido: animações e transições são desligadas com prefers
 });
 
 test("Cubinho e Lumi são as ilustrações oficiais (WebP do GIF aprovado), sem desenho em SVG, e cada etapa da cena aponta para um arquivo que existe", () => {
-  const M = require("../mascotes.js"), src = lerArq("pomo-cena.js");
-  for (const k of ["cubinho", "cubinhoInner", "lumi", "lumiInner"]) assert.strictEqual(M[k], undefined, "mascotes.js não pode desenhar " + k);
-  assert.ok(!/<svg|Mascotes\./.test(src), "pomo-cena.js não pode desenhar mascotes");
+  const M = require("../js/mascotes.js"), src = lerArq("js/pomo-cena.js");
+  for (const k of ["cubinho", "cubinhoInner", "lumi", "lumiInner"]) assert.strictEqual(M[k], undefined, "js/mascotes.js não pode desenhar " + k);
+  assert.ok(!/<svg|Mascotes\./.test(src), "js/pomo-cena.js não pode desenhar mascotes");
   const nomes = [...src.matchAll(/"((?:cubinho|lumi)-[a-z-]+)"/g)].map(m => m[1]);
-  assert.ok(nomes.length >= 8, "etapas do Cubinho e da Lumi em pomo-cena.js");
+  assert.ok(nomes.length >= 8, "etapas do Cubinho e da Lumi em js/pomo-cena.js");
   for (const n of nomes) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", n + ".webp")), "falta assets/mascotes/" + n + ".webp");
   for (const g of ["cubinho-lumi-1.gif", "cubinho-lumi-2.gif"]) assert.ok(fs.existsSync(path.join(raiz, "assets", "mascotes", "originais", g)), "o GIF original fica guardado: " + g);
 });
